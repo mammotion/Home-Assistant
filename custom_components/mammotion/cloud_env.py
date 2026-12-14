@@ -9,5 +9,5 @@ from robotmower_sdk.config import CloudEnvironment, resolve_cloud_environment
 
 
 def active_cloud() -> CloudEnvironment:
-    """Current cloud (``MAMMOTION_CLOUD_ENV`` → test | production)."""
+    """Current cloud (``MAMMOTION_CLOUD_ENV`` -> sandbox | production)."""
     return resolve_cloud_environment(None)

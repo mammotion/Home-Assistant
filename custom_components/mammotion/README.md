@@ -102,16 +102,16 @@ In Local mode every mower with Local Access on, a supported model and a known IP
 3. Restart Home Assistant (or reload the integration).
 4. Ensure the version in `manifest.json` matches the published **`mammotion-cloud-sdk`** on PyPI (see `requirements`).
 
-### Before PyPI publish / offline clone
+### Before the first PyPI publish / offline clone
 
-`manifest.json` requires **`mammotion-cloud-sdk`**. Home Assistant will `pip install` that name on first load. If the package is not on PyPI yet, install the bundled wheel **before** starting HA (filename must be `mammotion_cloud_sdk-*.whl`, not the old typo `mamotion_sdk-*.whl`):
+`manifest.json` requires **`mammotion-cloud-sdk`**. Home Assistant runs `pip install` on it at first load, so the version in `requirements` must already exist on PyPI. When that release is not published yet, install it into the HA Python environment once:
 
 ```bash
 # inside the HA container
-sh /config/scripts/install_mammotion_sdk_wheel.sh
+python3 -m pip install --upgrade mammotion-cloud-sdk
 ```
 
-Or from Windows with Docker: `.\config\scripts\install_mammotion_sdk_wheel.ps1`
+For the SDK sandbox endpoints, set `MAMMOTION_CLOUD_ENV=sandbox` on the Home Assistant process. Production is the default.
 
 ## Local SDK development (optional)
 
@@ -141,5 +141,5 @@ Use the parent `custom_components/pytest.ini` so Python's stdlib `select` module
 
 ## Requirements
 
-- Home Assistant (Python version must match wheels you publish for the SDK)
+- Home Assistant on any supported Python version (the SDK wheel is pure Python)
 - **`mammotion-cloud-sdk`** (installed automatically via `manifest.json`)
