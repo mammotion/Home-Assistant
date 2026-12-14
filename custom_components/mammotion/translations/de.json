@@ -1,0 +1,786 @@
+{
+    "exceptions": {
+        "firmware_upgrading": {
+            "message": "Der Mäher wird aktualisiert. Warten Sie, bis die Aktualisierung abgeschlossen ist, bevor Sie einen Befehl senden."
+        },
+        "unbound": {
+            "message": "Dieser Mäher ist nicht mehr mit dem Konto verbunden. Binden Sie ihn in der App erneut, bevor Sie ihn verwenden."
+        },
+        "battery": {
+            "message": "Der Akku ist zum Starten zu schwach. Laden Sie ihn auf mindestens 30 % und versuchen Sie es erneut."
+        },
+        "offline": {
+            "message": "Der Mäher ist offline. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+        },
+        "network_dns": {
+            "message": "Verbindung zu Mammotion nicht möglich. Prüfen Sie Netzwerk und DNS von Home Assistant und versuchen Sie es erneut."
+        },
+        "network_unreachable": {
+            "message": "Home Assistant kann das Internet nicht erreichen. Prüfen Sie das Netzwerk und versuchen Sie es erneut."
+        },
+        "network_disconnected": {
+            "message": "Die Cloud-Verbindung wurde unterbrochen. Versuchen Sie es später erneut."
+        },
+        "local_disconnected": {
+            "message": "Die lokale Verbindung ist getrennt. Prüfen Sie die Verbindung des Mähers und versuchen Sie es erneut."
+        },
+        "standby": {
+            "message": "Der Mäher muss sich vor dem Start im Standby befinden."
+        },
+        "status_check": {
+            "message": "Die Statusprüfung des Mähers ist fehlgeschlagen. Prüfen Sie seinen Status vor dem Start."
+        },
+        "area_missing": {
+            "message": "Keine Arbeitsbereiche verfügbar. Aktualisieren Sie die Karte und versuchen Sie es erneut."
+        },
+        "area_stale": {
+            "message": "Der gewählte Bereich ist ungültig. Aktualisieren Sie die Karte und wählen Sie ihn erneut."
+        },
+        "no_task": {
+            "message": "Kein geplanter Auftrag ausgewählt. Wählen Sie zuerst einen Auftrag."
+        },
+        "command_failed": {
+            "message": "Der Befehl konnte nicht gesendet werden. Prüfen Sie den Status des Mähers und versuchen Sie es erneut."
+        },
+        "request_failed": {
+            "message": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es später erneut."
+        },
+        "timeout": {
+            "message": "Die Anfrage hat zu lange gedauert. Prüfen Sie die Verbindung des Mähers und versuchen Sie es erneut."
+        },
+        "auth": {
+            "message": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an."
+        },
+        "knife_unsupported": {
+            "message": "Bei diesem Mäher kann die Schnitthöhe nicht über diese Steuerung eingestellt werden."
+        },
+        "unknown_device": {
+            "message": "Unbekanntes Gerät: {device}."
+        },
+        "multiple_entries": {
+            "message": "Gerät {device} ist in mehreren Mammotion-Integrationen vorhanden; geben Sie entry_id an."
+        },
+        "invalid_task": {
+            "message": "Ungültiger geplanter Auftrag: {task}."
+        },
+        "height_range": {
+            "message": "Die Schnitthöhe muss zwischen {minimum} und {maximum} mm in Schritten von {step} mm liegen."
+        }
+    },
+    "config": {
+        "auth": {
+            "description": "Melden Sie sich mit **Mammotion App-Konto und Passwort** an (wie in der App). Danach kehren Sie automatisch hierher zurück. Falls sich kein Browser öffnet, tippen Sie unten auf **Website öffnen**."
+        },
+        "step": {
+            "user": {
+                "title": "Verbindung",
+                "description": "Bestätigen Sie den Verbindungsmodus und melden Sie sich anschließend im Browser mit Ihrem Mammotion-Konto an.",
+                "data": {
+                    "connection_mode": "Verbindung"
+                },
+                "submit": "Zur Anmeldung"
+            },
+            "connection_mode": {
+                "title": "Verbindung",
+                "description": "Bestätigen Sie den Verbindungsmodus und melden Sie sich anschließend im Browser mit Ihrem Mammotion-Konto an.",
+                "data": {
+                    "connection_mode": "Verbindung"
+                },
+                "submit": "Zur Anmeldung"
+            },
+            "auth": {
+                "title": "Bei Mammotion anmelden",
+                "description": "Melden Sie sich mit **Mammotion App-Konto und Passwort** an (wie in der App). Danach kehren Sie automatisch hierher zurück. Falls sich kein Browser öffnet, tippen Sie unten auf **Website öffnen**."
+            },
+            "local_device": {
+                "title": "Lokalen Mäher auswählen",
+                "description": "Wählen Sie einen erkannten Mäher. Optional: Geben Sie die für den Mäher erreichbare LAN-IP von Home Assistant an (für Docker/Bridge).",
+                "data": {
+                    "local_device": "Mäher",
+                    "local_client_ip": "Vom Mäher erreichbare HA-LAN-IP (Pflicht bei Docker oder Bridge-Netzwerk)",
+                    "local_device_name": "Gerätekennung"
+                },
+                "data_description": {
+                    "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20); ohne sie kann der Mäher Home Assistant nicht erreichen und der lokale Modus verbindet sich nicht.",
+                    "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat."
+                }
+            },
+            "local_scan_failed": {
+                "title": "Kein lokaler Mäher gefunden",
+                "description": "Prüfen Sie, ob der Mäher eingeschaltet und im selben LAN ist. Geben Sie bei Docker zunächst die HA-LAN-IP manuell ein und suchen Sie erneut, oder geben Sie die Mäher-IP manuell ein.",
+                "menu_options": {
+                    "retry_local_scan": "Erneut suchen",
+                    "enter_manual_local": "Mäher-IP manuell eingeben"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Mammotion erneut authentifizieren",
+                "description": "Ihre Sitzung ist abgelaufen. Bitte geben Sie client_id und client_secret erneut ein, um sich anzumelden.",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "cloud_login": {
+                "title": "Mammotion SDK Einrichtung",
+                "description": "Melden Sie sich mit Ihren Mammotion Open-API-Zugangsdaten an.",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "app_login": {
+                "title": "Bei der Mammotion-App anmelden",
+                "description": "Geben Sie Ihr Mammotion-App-Konto und Passwort ein.",
+                "data": {
+                    "username": "App-Konto",
+                    "password": "App-Passwort"
+                }
+            },
+            "enter_manual_local": {
+                "title": "Mäher manuell verbinden",
+                "description": "Geben Sie die LAN-IPv4-Adresse und die tatsächliche Gerätekennung des Mähers ein. Läuft Home Assistant in Docker oder einem Bridge-Netzwerk, geben Sie zusätzlich seine LAN-IP an.",
+                "data": {
+                    "local_device_host": "IP-Adresse des Mähers",
+                    "local_device_name": "Gerätekennung",
+                    "local_client_ip": "Vom Mäher erreichbare HA-LAN-IP (Pflicht bei Docker oder Bridge-Netzwerk)"
+                },
+                "data_description": {
+                    "local_device_name": "Verwenden Sie die tatsächliche Luba-…- oder Yuka-…-Kennung, keinen selbst vergebenen Namen.",
+                    "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20) und stellen Sie sicher, dass der Mäher sie erreichen kann."
+                }
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "Lokale Authentifizierung fehlgeschlagen (auth_timeout): Der Mäher hat innerhalb von 10 Sekunden keine gültige Authentifizierung erhalten. Versuchen Sie es erneut und prüfen Sie bei wiederholtem Auftreten die Protokolle der lokalen Verbindung.",
+            "local_auth_subnet_mismatch": "Lokale Verbindung fehlgeschlagen (subnet_mismatch): Der Mäher hat die lokale Verbindung abgelehnt, weil die Quelladresse von Home Assistant außerhalb des erlaubten Subnetzes liegt. Prüfen Sie IP-Adressen und Subnetzmasken sowie bei Docker, virtuellen Maschinen oder VLANs die vom Mäher erkannte Ausgangs-IP und die Netzwerkkonfiguration.",
+            "local_auth_invalid_json": "Lokale Authentifizierung fehlgeschlagen (invalid_json): Der Mäher hat das Format der Authentifizierungsnachricht abgelehnt. Prüfen Sie die Kompatibilität von Integration und Firmware.",
+            "local_auth_invalid_ticket_fields": "Lokale Authentifizierung fehlgeschlagen (invalid_ticket_fields): Felder des lokalen Tickets fehlen, sind leer oder zu lang. Melden Sie sich erneut an, um ein neues Ticket zu erhalten. Prüfen Sie bei wiederholtem Auftreten die Versionskompatibilität.",
+            "local_auth_invalid_ticket": "Lokale Authentifizierung fehlgeschlagen (invalid_ticket): Das lokale Ticket ist ungültig. Melden Sie sich erneut an, um ein gültiges Ticket zu erhalten.",
+            "local_auth_no_device_cred": "Lokale Authentifizierung fehlgeschlagen (no_device_cred): Dem Mäher fehlen IoT-Zugangsdaten zur Prüfung der Ticketsignatur. Prüfen Sie die Bereitstellung der Gerätezugangsdaten oder wenden Sie sich an den Gerätesupport.",
+            "local_auth_device_name_mismatch": "Lokale Authentifizierung fehlgeschlagen (device_name_mismatch): Der Gerätename im Ticket stimmt nicht mit dem Mäher überein. Prüfen Sie, ob der ausgewählte Gerätename und die lokale IP zum selben Mäher gehören.",
+            "local_auth_product_key_mismatch": "Lokale Authentifizierung fehlgeschlagen (product_key_mismatch): Der Produktschlüssel im Ticket stimmt nicht mit dem Mäher überein. Prüfen Sie die Gerätebindung und Produktinformationen und fordern Sie ein neues Ticket an.",
+            "local_auth_sign_mismatch": "Lokale Authentifizierung fehlgeschlagen (sign_mismatch): Die Prüfung der Ticketsignatur ist fehlgeschlagen. Fordern Sie ein neues Ticket an. Prüfen Sie bei wiederholtem Auftreten, ob Geräte- und Cloud-Zugangsdaten übereinstimmen.",
+            "local_auth_ticket_expired": "Lokale Authentifizierung fehlgeschlagen (ticket_expired): Das lokale Ticket ist abgelaufen oder liegt außerhalb seines Gültigkeitszeitraums. Fordern Sie ein neues Ticket an und prüfen Sie die Geräte- und Serverzeit.",
+            "local_auth_ticket_iat_invalid": "Lokale Authentifizierung fehlgeschlagen (ticket_iat_invalid): Die Ausstellungszeit des Tickets liegt außerhalb des erlaubten Zeitfensters. Synchronisieren Sie die Geräte- und Serverzeit und fordern Sie ein neues Ticket an.",
+            "local_auth_allowed_ip_mismatch": "Lokale Authentifizierung fehlgeschlagen (allowed_ip_mismatch): Die IP im Ticket stimmt nicht mit der vom Mäher erkannten Quell-IP überein. Prüfen Sie die lokale Client-IP und die Docker-/NAT-Ausgangsadresse und fordern Sie ein Ticket für die vom Mäher erkannte Adresse an.",
+            "local_auth_too_many_clients": "Der Mäher hat die lokale Verbindung abgelehnt (too_many_clients): Es sind bereits zu viele lokale Clients verbunden. Versuchen Sie es später erneut.",
+            "local_auth_non_ipv4": "Der Mäher hat die lokale Verbindung abgelehnt (non_ipv4): Die Gegenadresse ist kein IPv4. Prüfen Sie den Netzwerkpfad von Home Assistant zum Mäher.",
+            "local_auth_ticket_invalid": "Das lokale Ticket ist nicht mehr gültig (ticket_invalid). Wenn die lokale Steuerung am Mäher ausgeschaltet wurde, schalten Sie sie wieder ein und laden Sie die Integration neu.",
+            "local_auth_ticket_revoked": "Dieses lokale Ticket wurde widerrufen (ticket_revoked). Ein neues Ticket wird angefordert.",
+            "local_auth_ticket_stale": "Das neue Ticket läuft nicht später ab als das aktuelle (ticket_stale). Ein neues Ticket wird angefordert.",
+            "local_auth_relogin": "Lokale Verbindung fehlgeschlagen. Bitte erneut anmelden.",
+            "local_auth_unknown": "Lokale Authentifizierung fehlgeschlagen (unknown): Der Mäher hat die lokale Authentifizierung ohne erkennbaren Fehlercode abgelehnt. Prüfen Sie die Authentifizierungsprotokolle des Geräts.",
+            "cannot_connect": "Verbindung zu Mammotion-Servern fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+            "invalid_auth": "Authentifizierung fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Anmeldedaten und versuchen Sie es erneut.",
+            "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+            "invalid_input": "Ung鐪塴tige Eingabe bereitgestellt. Bitte 鐪塨erpr鐪塮en Sie Ihre Eingaben.",
+            "empty_client_id": "Client ID darf nicht leer sein",
+            "client_id_too_short": "Client ID muss mindestens 3 Zeichen lang sein",
+            "client_id_too_long": "Client ID darf 200 Zeichen nicht 鐪塨erschreiten",
+            "empty_client_secret": "Client Secret darf nicht leer sein",
+            "client_secret_too_short": "Client Secret muss mindestens 6 Zeichen lang sein",
+            "client_secret_too_long": "Client Secret darf 500 Zeichen nicht 鐪塨erschreiten",
+            "no_local_devices": "Kein Luba oder Yuka in der Nähe gefunden. Stellen Sie sicher, dass sich das Gerät im selben LAN befindet.",
+            "local_device_not_found": "Der ausgewählte Mäher ist nicht mehr verfügbar. Suchen Sie erneut.",
+            "local_network_unavailable": "Der Mäher wurde gefunden, aber Home Assistant konnte keine lokale Verbindung herstellen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob AP-Isolierung, VLAN, Firewall oder Regeln für TCP-Port 7681 den Zugriff blockieren.",
+            "device_bound_other_user": "Dieser Mäher ist mit einem anderen Mammotion-Konto verknüpft. Bitten Sie den Eigentümer, die Bindung aufzuheben.",
+            "local_device_name_missing": "Nur die Geräte-IP wurde gefunden. Wiederholen Sie die Suche oder geben Sie die tatsächliche Gerätekennung ein."
+        },
+        "abort": {
+            "already_configured": "Mammotion kann nur einmal hinzugefügt werden. Wechseln Sie zwischen Cloud und Lokal in den Einstellungen des vorhandenen Eintrags.",
+            "reauth_successful": "Erneute Authentifizierung war erfolgreich.",
+            "missing_configuration": "Die Einrichtung ist unvollständig. Starten Sie die Einrichtung der Integration erneut."
+        }
+    },
+    "selector": {
+        "connection_mode": {
+            "options": {
+                "cloud": "Cloud",
+                "local": "Lokal"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Einstellungen",
+                "description": "Wählen Sie, was für dieses Mammotion-Konto geändert werden soll.",
+                "data": {
+                    "connection_mode": "Verbindungsmodus"
+                },
+                "menu_options": {
+                    "connection_mode": "Verbindungseinstellungen (Cloud / Lokal)",
+                    "local_access": "Mäher dieses Kontos",
+                    "logout": "Abmelden"
+                }
+            },
+            "local_device": {
+                "title": "Lokalen Mäher auswählen",
+                "description": "Wählen Sie einen erkannten Mäher. Optional: Geben Sie die für den Mäher erreichbare LAN-IP von Home Assistant an (für Docker/Bridge).",
+                "data": {
+                    "local_device": "Mäher",
+                    "local_client_ip": "Vom Mäher erreichbare HA-LAN-IP (Pflicht bei Docker oder Bridge-Netzwerk)",
+                    "local_device_name": "Gerätekennung"
+                },
+                "data_description": {
+                    "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20); ohne sie kann der Mäher Home Assistant nicht erreichen und der lokale Modus verbindet sich nicht.",
+                    "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat."
+                }
+            },
+            "local_scan_failed": {
+                "title": "Kein lokaler Mäher gefunden",
+                "description": "Prüfen Sie, ob der Mäher eingeschaltet und im selben LAN ist. Geben Sie bei Docker zunächst die HA-LAN-IP manuell ein und suchen Sie erneut, oder geben Sie die Mäher-IP manuell ein.",
+                "menu_options": {
+                    "retry_local_scan": "Erneut suchen",
+                    "enter_manual_local": "Mäher-IP manuell eingeben"
+                }
+            },
+            "login": {
+                "title": "Anmelden",
+                "description": "Geben Sie für Lokal Ihr App-Konto und Passwort ein, für Cloud Ihre Entwicklerzugangsdaten.",
+                "data": {
+                    "username": "App-Konto",
+                    "password": "App-Passwort",
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "enter_manual_local": {
+                "title": "Mäher manuell verbinden",
+                "description": "Geben Sie die LAN-IPv4-Adresse und die tatsächliche Gerätekennung des Mähers ein. Läuft Home Assistant in Docker oder einem Bridge-Netzwerk, geben Sie zusätzlich seine LAN-IP an.",
+                "data": {
+                    "local_device_host": "IP-Adresse des Mähers",
+                    "local_device_name": "Gerätekennung",
+                    "local_client_ip": "Vom Mäher erreichbare HA-LAN-IP (Pflicht bei Docker oder Bridge-Netzwerk)"
+                },
+                "data_description": {
+                    "local_device_name": "Verwenden Sie die tatsächliche Luba-…- oder Yuka-…-Kennung, keinen selbst vergebenen Namen.",
+                    "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20) und stellen Sie sicher, dass der Mäher sie erreichen kann."
+                }
+            },
+            "connection_mode": {
+                "title": "Verbindungseinstellungen",
+                "description": "Der Modus gilt für alle Mäher dieses Kontos.\n\n**Cloud**: Die Mäher verbinden sich über die Mammotion Cloud.\n**Lokal**: Mäher mit aktiviertem Local Access verbinden sich über Ihr LAN. Mindestens ein unterstützter Mäher muss Local Access aktiviert haben. Ein gerade nicht erreichbarer Mäher versucht es weiter.\n\nLocal Access wird unter [Kontoauthentifizierung]({integration_device_url}) verwaltet.",
+                "data": {
+                    "connection_mode": "Verbindungsmodus"
+                }
+            },
+            "confirm_cloud": {
+                "title": "Zum Cloud-Modus wechseln?",
+                "description": "Im Cloud-Modus werden keine lokalen Verbindungen mehr genutzt; unterstützte Geräte verbinden sich über die Mammotion Cloud neu.\n\nLocal Access ist auf diesen Geräten noch aktiviert:\n{devices}\n\nSie können ihn unter [Kontoauthentifizierung]({integration_device_url}) deaktivieren.",
+                "submit": "Zu Cloud wechseln"
+            },
+            "confirm_cloud_plain": {
+                "title": "Zum Cloud-Modus wechseln?",
+                "description": "Im Cloud-Modus werden keine lokalen Verbindungen mehr genutzt; unterstützte Geräte verbinden sich über die Mammotion Cloud neu.",
+                "submit": "Zu Cloud wechseln"
+            },
+            "local_access_cloud": {
+                "title": "Mäher dieses Kontos",
+                "description": "Verbindungsmodus: **Cloud**. Local Access wird unter [Kontoauthentifizierung]({integration_device_url}) ein- und ausgeschaltet; Home Assistant ändert ihn nicht.\n\n{device_rows}\n\nLocal Access ist im Cloud-Modus aktiviert. Deaktivieren Sie ihn, um den lokalen WebSocket-Dienst zu stoppen. Im Cloud-Modus kann Local Access nicht aktiviert werden.",
+                "submit": "Schließen"
+            },
+            "local_access_local": {
+                "title": "Mäher dieses Kontos",
+                "description": "Verbindungsmodus: **Lokal**. Local Access wird unter [Kontoauthentifizierung]({integration_device_url}) ein- und ausgeschaltet; Home Assistant ändert ihn nicht.\n\n{device_rows}\n\nDiese Mäher verbinden sich über Ihr LAN. Wird Local Access deaktiviert, trennt sich der Mäher. Zum Aktivieren melden Sie sich unter [Kontoauthentifizierung]({integration_device_url}) erneut an und schalten ihn dort ein. Tippen Sie dann im Mammotion-Panel auf Aktualisieren.",
+                "submit": "Schließen"
+            },
+            "logout": {
+                "title": "Abmelden?",
+                "description": "Home Assistant meldet sich von diesem Mammotion-Konto ab und beendet alle Mäherverbindungen. Die Integration bleibt installiert; melden Sie sich im Mammotion-Panel erneut an. Um das Konto zu wechseln, melden Sie sich ab und mit dem anderen Konto an; die Mäher des aktuellen Kontos werden dann aus Home Assistant entfernt. Auf diesem Home Assistant gespeicherte Karten, Mähberichte und Fehlerprotokolle werden gelöscht.\n\nLocal Access ist noch aktiviert auf:\n{devices}\n\nHome Assistant kann ihn nicht ausschalten. Deaktivieren Sie ihn unter [Kontoauthentifizierung]({integration_device_url}), wenn Sie den lokalen Modus nicht mehr nutzen.",
+                "submit": "Abmelden"
+            },
+            "logout_plain": {
+                "title": "Abmelden?",
+                "description": "Home Assistant meldet sich von diesem Mammotion-Konto ab und beendet alle Mäherverbindungen. Die Integration bleibt installiert; melden Sie sich im Mammotion-Panel erneut an. Um das Konto zu wechseln, melden Sie sich ab und mit dem anderen Konto an; die Mäher des aktuellen Kontos werden dann aus Home Assistant entfernt. Auf diesem Home Assistant gespeicherte Karten, Mähberichte und Fehlerprotokolle werden gelöscht.",
+                "submit": "Abmelden"
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "Lokale Authentifizierung fehlgeschlagen (auth_timeout): Der Mäher hat innerhalb von 10 Sekunden keine gültige Authentifizierung erhalten. Versuchen Sie es erneut und prüfen Sie bei wiederholtem Auftreten die Protokolle der lokalen Verbindung.",
+            "local_auth_subnet_mismatch": "Lokale Verbindung fehlgeschlagen (subnet_mismatch): Der Mäher hat die lokale Verbindung abgelehnt, weil die Quelladresse von Home Assistant außerhalb des erlaubten Subnetzes liegt. Prüfen Sie IP-Adressen und Subnetzmasken sowie bei Docker, virtuellen Maschinen oder VLANs die vom Mäher erkannte Ausgangs-IP und die Netzwerkkonfiguration.",
+            "local_auth_invalid_json": "Lokale Authentifizierung fehlgeschlagen (invalid_json): Der Mäher hat das Format der Authentifizierungsnachricht abgelehnt. Prüfen Sie die Kompatibilität von Integration und Firmware.",
+            "local_auth_invalid_ticket_fields": "Lokale Authentifizierung fehlgeschlagen (invalid_ticket_fields): Felder des lokalen Tickets fehlen, sind leer oder zu lang. Melden Sie sich erneut an, um ein neues Ticket zu erhalten. Prüfen Sie bei wiederholtem Auftreten die Versionskompatibilität.",
+            "local_auth_invalid_ticket": "Lokale Authentifizierung fehlgeschlagen (invalid_ticket): Das lokale Ticket ist ungültig. Melden Sie sich erneut an, um ein gültiges Ticket zu erhalten.",
+            "local_auth_no_device_cred": "Lokale Authentifizierung fehlgeschlagen (no_device_cred): Dem Mäher fehlen IoT-Zugangsdaten zur Prüfung der Ticketsignatur. Prüfen Sie die Bereitstellung der Gerätezugangsdaten oder wenden Sie sich an den Gerätesupport.",
+            "local_auth_device_name_mismatch": "Lokale Authentifizierung fehlgeschlagen (device_name_mismatch): Der Gerätename im Ticket stimmt nicht mit dem Mäher überein. Prüfen Sie, ob der ausgewählte Gerätename und die lokale IP zum selben Mäher gehören.",
+            "local_auth_product_key_mismatch": "Lokale Authentifizierung fehlgeschlagen (product_key_mismatch): Der Produktschlüssel im Ticket stimmt nicht mit dem Mäher überein. Prüfen Sie die Gerätebindung und Produktinformationen und fordern Sie ein neues Ticket an.",
+            "local_auth_sign_mismatch": "Lokale Authentifizierung fehlgeschlagen (sign_mismatch): Die Prüfung der Ticketsignatur ist fehlgeschlagen. Fordern Sie ein neues Ticket an. Prüfen Sie bei wiederholtem Auftreten, ob Geräte- und Cloud-Zugangsdaten übereinstimmen.",
+            "local_auth_ticket_expired": "Lokale Authentifizierung fehlgeschlagen (ticket_expired): Das lokale Ticket ist abgelaufen oder liegt außerhalb seines Gültigkeitszeitraums. Fordern Sie ein neues Ticket an und prüfen Sie die Geräte- und Serverzeit.",
+            "local_auth_ticket_iat_invalid": "Lokale Authentifizierung fehlgeschlagen (ticket_iat_invalid): Die Ausstellungszeit des Tickets liegt außerhalb des erlaubten Zeitfensters. Synchronisieren Sie die Geräte- und Serverzeit und fordern Sie ein neues Ticket an.",
+            "local_auth_allowed_ip_mismatch": "Lokale Authentifizierung fehlgeschlagen (allowed_ip_mismatch): Die IP im Ticket stimmt nicht mit der vom Mäher erkannten Quell-IP überein. Prüfen Sie die lokale Client-IP und die Docker-/NAT-Ausgangsadresse und fordern Sie ein Ticket für die vom Mäher erkannte Adresse an.",
+            "local_auth_too_many_clients": "Der Mäher hat die lokale Verbindung abgelehnt (too_many_clients): Es sind bereits zu viele lokale Clients verbunden. Versuchen Sie es später erneut.",
+            "local_auth_non_ipv4": "Der Mäher hat die lokale Verbindung abgelehnt (non_ipv4): Die Gegenadresse ist kein IPv4. Prüfen Sie den Netzwerkpfad von Home Assistant zum Mäher.",
+            "local_auth_ticket_invalid": "Das lokale Ticket ist nicht mehr gültig (ticket_invalid). Wenn die lokale Steuerung am Mäher ausgeschaltet wurde, schalten Sie sie wieder ein und laden Sie die Integration neu.",
+            "local_auth_ticket_revoked": "Dieses lokale Ticket wurde widerrufen (ticket_revoked). Ein neues Ticket wird angefordert.",
+            "local_auth_ticket_stale": "Das neue Ticket läuft nicht später ab als das aktuelle (ticket_stale). Ein neues Ticket wird angefordert.",
+            "local_auth_relogin": "Lokale Verbindung fehlgeschlagen. Bitte erneut anmelden.",
+            "local_auth_unknown": "Lokale Authentifizierung fehlgeschlagen (unknown): Der Mäher hat die lokale Authentifizierung ohne erkennbaren Fehlercode abgelehnt. Prüfen Sie die Authentifizierungsprotokolle des Geräts.",
+            "no_local_devices": "Kein Mäher in der Nähe gefunden.",
+            "local_device_not_found": "Der ausgewählte Mäher ist nicht mehr verfügbar.",
+            "local_network_unavailable": "Der Mäher wurde gefunden, aber Home Assistant konnte keine lokale Verbindung herstellen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob AP-Isolierung, VLAN, Firewall oder Regeln für TCP-Port 7681 den Zugriff blockieren.",
+            "device_bound_other_user": "Dieser Mäher ist mit einem anderen Konto verknüpft. Bitten Sie den Eigentümer, die Bindung aufzuheben.",
+            "cannot_connect": "Verbindung zu Mammotion-Servern fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+            "invalid_auth": "Authentifizierung fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Anmeldedaten und versuchen Sie es erneut.",
+            "invalid_input": "Ung鐪塴tige Eingabe bereitgestellt. Bitte 鐪塨erpr鐪塮en Sie Ihre Eingaben.",
+            "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+            "local_device_name_missing": "Nur die Geräte-IP wurde gefunden. Wiederholen Sie die Suche oder geben Sie die tatsächliche Gerätekennung ein.",
+            "reauth_required": "Ihre Mammotion-Anmeldung ist nicht mehr gültig. Melden Sie sich erneut an (Hinweis im Mammotion-Panel oder unter Einstellungen → Geräte & Dienste) und versuchen Sie es dann erneut.",
+            "device_list_failed": "Die Mäher Ihres Kontos konnten nicht geladen werden. Prüfen Sie das Konto und versuchen Sie es erneut.",
+            "local_query_failed": "Der Local-Access-Status konnte nicht gelesen werden. Der Modus wurde nicht geändert. Versuchen Sie es erneut.",
+            "local_query_stale": "Der aktuelle Local-Access-Status konnte nicht gelesen werden. Angezeigt wird der zuletzt bekannte Stand.",
+            "no_compatible_devices": "Keine kompatiblen Geräte gefunden. Der lokale Modus ist für dieses Konto nicht verfügbar.",
+            "no_local_access_enabled": "Auf keinem Gerät ist Local Access aktiviert. Aktivieren Sie Local Access auf mindestens einem Gerät, bevor Sie in den lokalen Modus wechseln (Link oben).",
+            "no_local_mower_reachable": "Die Mäher mit aktiviertem Local Access sind offline oder haben noch keine LAN-Adresse; im lokalen Modus könnte sich kein Mäher verbinden. Schalten Sie den Mäher ein, verbinden Sie ihn mit dem WLAN und versuchen Sie es erneut.",
+            "local_device_host_required": "Geben Sie die IPv4-Adresse des Mähers ein (besonders wenn die Cloud-IP leer ist oder das LAN nicht erreichbar ist)."
+        },
+        "abort": {
+            "already_configured": "Ein Mammotion-Cloud-Eintrag ist bereits eingerichtet.",
+            "logged_out": "Abgemeldet. Melden Sie sich im Mammotion-Panel erneut an, wenn Sie wieder verbinden möchten.",
+            "already_logged_out": "Dieses Konto ist bereits abgemeldet. Melden Sie sich im Mammotion-Panel an."
+        },
+        "device_status": {
+            "device_name": "Gerät",
+            "cloud_support": "Cloud-Unterstützung",
+            "local_access": "Local Access",
+            "iot_status": "IoT-Status",
+            "lan_status": "LAN-Status",
+            "connection_status": "Verbindungsstatus",
+            "availability": "Verbindbar",
+            "supported": "Unterstützt",
+            "unsupported": "Nicht unterstützt",
+            "local_on": "Aktiviert",
+            "local_off": "Deaktiviert",
+            "online": "Online",
+            "offline": "Offline",
+            "lan_available": "Verfügbar",
+            "lan_unavailable": "Nicht verfügbar",
+            "lan_unreachable": "Nicht erreichbar",
+            "lan_subnet_mismatch": "Anderes Subnetz",
+            "connected": "Verbunden",
+            "disconnected": "Getrennt",
+            "failed": "Fehlgeschlagen",
+            "yes": "Ja",
+            "no": "Nein",
+            "unknown": "Unbekannt"
+        }
+    },
+    "entity": {
+        "button": {
+            "start_planned_mowing": {
+                "name": "Geplanten Auftrag starten"
+            },
+            "cancel_return_to_dock": {
+                "name": "Rückkehr zur Ladestation abbrechen"
+            },
+            "end_current_job": {
+                "name": "Aktuellen Auftrag beenden"
+            }
+        },
+        "number": {
+            "immediate_knife_height": {
+                "name": "Schnitthöhe des Auftrags"
+            }
+        },
+        "sensor": {
+            "device_nickname": {
+                "name": "Gerätename"
+            },
+            "model": {
+                "name": "Modell"
+            },
+            "version": {
+                "name": "Version"
+            },
+            "online": {
+                "name": "Online-Status",
+                "state": {
+                    "offline": "Offline",
+                    "online": "Online"
+                }
+            },
+            "main_status": {
+                "name": "Gerätestatus",
+                "state": {
+                    "mowing": "Mäht",
+                    "paused": "Pausiert",
+                    "returning": "Kehrt zur Ladestation zurück",
+                    "standby": "Bereit",
+                    "docked": "An der Ladestation",
+                    "charging": "Lädt",
+                    "mapping": "Kartierung",
+                    "updating": "Firmware-Update",
+                    "error": "Störung",
+                    "offline": "Offline",
+                    "other": "Sonstiges"
+                }
+            },
+            "self_check_status": {
+                "name": "Selbstprüfungsstatus",
+                "state": {
+                    "10": "Keine Störung",
+                    "11": "Not-Aus-Status aktiviert",
+                    "12": "STOP-Taste gedrückt",
+                    "13": "Sicherheitsschlüssel nicht eingesteckt",
+                    "14": "Chassis angehoben",
+                    "15": "Roboter gekippt",
+                    "16": "Roboter umgekippt",
+                    "17": "Seitenstoßfänger: Nicht installiert",
+                    "20": "Mähen bei Regen",
+                    "21": "Roboterakku schwach",
+                    "23": "Der Roboter befindet sich derzeit in der arbeitsfreien Zeit",
+                    "24": "Die RTK-Referenzstation wurde verlegt",
+                    "25": "Der Roboter ist außerhalb des Arbeitsbereichs",
+                    "26": "Fehler am Radnabenmotor",
+                    "27": "Mähmotorfehler",
+                    "29": "Die Ladestation wurde verlegt",
+                    "30": "Keine Karte",
+                    "31": "Tierschutz",
+                    "34": "Regenschutz",
+                    "35": "Akkudeckel offen",
+                    "40": "Basis getrennt",
+                    "41": "Das Satellitensignal des Roboters ist schwach",
+                    "42": "Ortung ausgefallen",
+                    "43": "iNavi nicht bereit",
+                    "44": "Kinderschutz",
+                    "45": "Fußgängerschutz"
+                }
+            },
+            "battery_level": {
+                "name": "Batteriestand"
+            },
+            "wifi_enable": {
+                "name": "WLAN-Status",
+                "state": {
+                    "connected": "Verbunden",
+                    "disconnected": "Getrennt"
+                }
+            },
+            "wifi_signal_grid": {
+                "name": "WLAN-Signal"
+            },
+            "four_g_signal_grid": {
+                "name": "4G-Signal"
+            },
+            "local_connection_status": {
+                "name": "Lokaler Verbindungsstatus",
+                "state": {
+                    "connecting": "Verbindung wird hergestellt",
+                    "connected": "Verbunden",
+                    "reconnecting": "Verbindung wird wiederhergestellt",
+                    "disconnected": "Getrennt",
+                    "failed": "Verbindung fehlgeschlagen"
+                }
+            },
+            "work_area": {
+                "name": "Bearbeitete Fläche"
+            },
+            "remain_area": {
+                "name": "Verbleibende Fläche"
+            },
+            "work_progress": {
+                "name": "Arbeitsfortschritt"
+            },
+            "elapsed_time": {
+                "name": "Verstrichene Arbeitszeit"
+            },
+            "left_time": {
+                "name": "Verbleibende Arbeitszeit"
+            },
+            "mileage": {
+                "name": "Wartungslaufleistung"
+            },
+            "work_time": {
+                "name": "Betriebszeit"
+            },
+            "bat_cycles": {
+                "name": "Batterieladezyklen"
+            },
+            "blade_used_time": {
+                "name": "Messerbetriebszeit"
+            },
+            "task_report": {
+                "name": "Auftragsbericht",
+                "state_attributes": {
+                    "report_id": {
+                        "name": "Berichts-ID"
+                    },
+                    "update_time": {
+                        "name": "Aktualisiert"
+                    },
+                    "job_name": {
+                        "name": "Auftragsname"
+                    },
+                    "job_id": {
+                        "name": "Auftrags-ID"
+                    },
+                    "device_name": {
+                        "name": "Gerätename"
+                    },
+                    "job_type": {
+                        "name": "Auftragstyp",
+                        "state": {
+                            "single": "Einmaliger Auftrag",
+                            "scheduled": "Geplanter Auftrag",
+                            "drop_mow": "Einmaliges Mähen"
+                        }
+                    },
+                    "job_status": {
+                        "name": "Auftragsstatus",
+                        "state": {
+                            "unknown": "Unbekannt",
+                            "working": "In Arbeit",
+                            "paused": "Pausiert",
+                            "user_ended": "Vom Benutzer beendet",
+                            "interrupted": "Unerwartet unterbrochen",
+                            "completed": "Abgeschlossen"
+                        }
+                    },
+                    "completion": {
+                        "name": "Fortschritt"
+                    },
+                    "start_time": {
+                        "name": "Startzeit"
+                    },
+                    "end_time": {
+                        "name": "Endzeit"
+                    },
+                    "duration": {
+                        "name": "Dauer"
+                    },
+                    "energy_consumption": {
+                        "name": "Energieverbrauch"
+                    },
+                    "area": {
+                        "name": "Fläche"
+                    },
+                    "speed": {
+                        "name": "Geschwindigkeit"
+                    },
+                    "path_spacing": {
+                        "name": "Spurabstand"
+                    },
+                    "cut_height": {
+                        "name": "Schnitthöhe"
+                    },
+                    "remaining_area": {
+                        "name": "Verbleibende Fläche"
+                    },
+                    "remaining_time": {
+                        "name": "Verbleibende Zeit"
+                    },
+                    "continue_work": {
+                        "name": "Auftrag fortsetzen",
+                        "state": {
+                            "yes": "Ja",
+                            "no": "Nein"
+                        }
+                    },
+                    "needs_new_map": {
+                        "name": "Neue Karte erforderlich"
+                    },
+                    "work_process": {
+                        "name": "Arbeitsverlauf"
+                    },
+                    "power_level": {
+                        "name": "Leistungsstufe"
+                    },
+                    "speed_level": {
+                        "name": "Geschwindigkeitsstufe"
+                    },
+                    "material": {
+                        "name": "Material"
+                    },
+                    "work_modes": {
+                        "name": "Arbeitsmodi"
+                    },
+                    "task_reports": {
+                        "name": "Letzte Berichte"
+                    },
+                    "live_connect_pending": {
+                        "name": "Live-Verbindung ausstehend"
+                    }
+                }
+            },
+            "error_code": {
+                "name": "Fehlercode"
+            },
+            "last_online": {
+                "name": "Zuletzt online"
+            },
+            "next_scheduled_job": {
+                "name": "Nächster geplanter Auftrag",
+                "state_attributes": {
+                    "task_name": {
+                        "name": "Auftragsname"
+                    },
+                    "plan_id": {
+                        "name": "Plan-ID"
+                    },
+                    "trigger_time": {
+                        "name": "Geplante Zeit"
+                    },
+                    "weekdays": {
+                        "name": "Wiederholungstage"
+                    },
+                    "zone_count": {
+                        "name": "Arbeitsbereiche"
+                    },
+                    "cutting_height_mm": {
+                        "name": "Schnitthöhe"
+                    },
+                    "speed": {
+                        "name": "Geschwindigkeit"
+                    }
+                }
+            }
+        },
+        "select": {
+            "immediate_work_area": {
+                "name": "Sofortiger Arbeitsbereich"
+            },
+            "oauth_task_select": {
+                "name": "Geplanten Auftrag auswählen",
+                "state_attributes": {
+                    "trigger_time": {
+                        "name": "Startzeit"
+                    },
+                    "weekdays": {
+                        "name": "Wiederholungstage"
+                    },
+                    "enabled": {
+                        "name": "Aktiviert"
+                    },
+                    "zone_count": {
+                        "name": "Anzahl Bereiche"
+                    },
+                    "speed": {
+                        "name": "Geschwindigkeit"
+                    },
+                    "cutting_height_mm": {
+                        "name": "Schnitthöhe"
+                    },
+                    "path_spacing_cm": {
+                        "name": "Spurabstand"
+                    },
+                    "scheduled_jobs": {
+                        "name": "Geplante Aufträge"
+                    }
+                }
+            }
+        },
+        "lawn_mower": {
+            "lawn_mower": {
+                "name": "Rasenmaher"
+            }
+        },
+        "device_tracker": {
+            "device_tracker": {
+                "name": "Standort"
+            }
+        },
+        "binary_sensor": {
+            "charging": {
+                "name": "Lädt"
+            },
+            "problem": {
+                "name": "Problem"
+            }
+        }
+    },
+    "services": {
+        "start_mowing": {
+            "name": "M鐩瞙en starten",
+            "description": "Kompatibilitaet: Mähen starten ohne gespeicherten Plan. Neue Automationen sollten lawn_mower.start_mowing verwenden.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                },
+                "areas": {
+                    "name": "Bereiche",
+                    "description": "Bereichsnamen wie im Panel angezeigt, oder \"Alle Bereiche\". Nur für diesen Auftrag; leer = im Panel gewählte Bereiche."
+                }
+            }
+        },
+        "start_planned_mowing": {
+            "name": "Geplantes M鐩瞙en starten",
+            "description": "Herstellererweiterung: gespeicherten Plan von der Select-Entitaet starten. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                },
+                "task_name": {
+                    "name": "Aufgabenname",
+                    "description": "Name des zu startenden Plans oder der Aufgabe"
+                }
+            }
+        },
+        "pause_mowing": {
+            "name": "M鐩瞙en pausieren",
+            "description": "Kompatibilitaet: Mähen pausieren. Neue Automationen sollten lawn_mower.pause verwenden.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                }
+            }
+        },
+        "resume_mowing": {
+            "name": "M鐩瞙en fortsetzen",
+            "description": "Pausierten Auftrag fortsetzen. lawn_mower.start_mowing setzt ebenfalls fort, wenn activity pausiert ist.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                }
+            }
+        },
+        "return_to_dock": {
+            "name": "Zur Ladestation zur鐪塩kkehren",
+            "description": "Kompatibilitaet: zur Ladestation zurueckkehren. Neue Automationen sollten lawn_mower.dock verwenden.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                }
+            }
+        },
+        "cancel_return_to_dock": {
+            "name": "R鐪塩kkehr zur Ladestation abbrechen",
+            "description": "Herstellererweiterung: Rueckkehr zur Ladestation abbrechen. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                }
+            }
+        },
+        "end_current_job": {
+            "name": "Aktuellen Auftrag beenden",
+            "description": "Herstellererweiterung: aktuellen Maehauftrag beenden. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
+            "fields": {
+                "device_id": {
+                    "name": "Ger鐩瞭e-ID",
+                    "description": "Die Ger鐩瞭ekennung"
+                }
+            }
+        }
+    },
+    "notification": {
+        "no_devices_title": "Mammotion SDK",
+        "no_devices_message": "Das Mammotion-Konto wurde eingerichtet, aber es wurden keine Geräte gefunden. Prüfen Sie bei einem neuen Konto oder noch nicht verknüpften Geräten, ob diese in der Mammotion-App hinzugefügt wurden.",
+        "sse_connecting_title": "Mammotion – Verbindung zu Live-Aktualisierungen",
+        "sse_connecting_message": "Die Integration wurde geladen. Der Echtzeitstatus erscheint, sobald die Cloud-Push-Verbindung hergestellt ist. Die Steuertasten bleiben deaktiviert, bis der Mäher online ist.",
+        "local_network_title": "Lokale Mammotion-Verbindung nicht verfügbar",
+        "local_network_message": "Home Assistant kann den Mäher {device_id} unter {host} nicht erreichen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob Client-Isolation, VLAN- oder Firewall-Regeln den TCP-Port 7681 blockieren. Die Integration versucht die Verbindung im Hintergrund erneut."
+    },
+    "issues": {
+        "local_network_unavailable": {
+            "title": "Lokale Mammotion-Verbindung nicht verfügbar",
+            "description": "Home Assistant kann den Mäher {device_id} unter {host} nicht erreichen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob Client-Isolation, VLAN- oder Firewall-Regeln den TCP-Port 7681 blockieren. Die Integration versucht die Verbindung im Hintergrund erneut."
+        }
+    }
+}

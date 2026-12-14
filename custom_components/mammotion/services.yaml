@@ -1,0 +1,133 @@
+select_work_areas:
+  name: Select work areas
+  description: Select one or more areas for the next immediate job, or all areas.
+  target:
+    # The work-area select is a CONFIG entity; without this the service is not listed
+    # for a mower device in the automation editor's "By target" view.
+    primary_entities_only: false
+    entity:
+      integration: mammotion
+      domain: select
+  fields:
+    areas:
+      required: true
+      example: ["区域 1", "区域 2"]
+      selector:
+        object:
+
+start_mowing:
+  # A target lists this service on its own in the automation editor's "By target" view.
+  # Old automations that pass data: device_id keep working (services.py accepts both).
+  target:
+    entity:
+      integration: mammotion
+      domain: lawn_mower
+  fields:
+    areas:
+      required: false
+      example: ["前庭", "区域二"]
+      selector:
+        text:
+          multiple: true
+    entry_id:
+      required: false
+      selector:
+        text:
+
+start_planned_mowing:
+  # A target lists this service on its own in the automation editor's "By target" view.
+  # Old automations that pass data: device_id keep working (services.py accepts both).
+  target:
+    entity:
+      integration: mammotion
+      domain: lawn_mower
+  fields:
+    task_name:
+      selector:
+        text:
+    entry_id:
+      required: false
+      selector:
+        text:
+
+pause_mowing:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: mammotion
+    entry_id:
+      required: false
+      selector:
+        text:
+
+resume_mowing:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: mammotion
+    entry_id:
+      required: false
+      selector:
+        text:
+
+return_to_dock:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: mammotion
+    entry_id:
+      required: false
+      selector:
+        text:
+
+cancel_return_to_dock:
+  # A target lists this service on its own in the automation editor's "By target" view.
+  # Old automations that pass data: device_id keep working (services.py accepts both).
+  target:
+    entity:
+      integration: mammotion
+      domain: lawn_mower
+  fields:
+    entry_id:
+      required: false
+      selector:
+        text:
+
+end_current_job:
+  # A target lists this service on its own in the automation editor's "By target" view.
+  # Old automations that pass data: device_id keep working (services.py accepts both).
+  target:
+    entity:
+      integration: mammotion
+      domain: lawn_mower
+  fields:
+    entry_id:
+      required: false
+      selector:
+        text:
+
+switch_local_device:
+  description: Switch the active local Mammotion mower (panel); probes TCP 7681 once.
+  fields:
+    key:
+      required: true
+      selector:
+        text:
+    host:
+      required: true
+      selector:
+        text:
+    entry_id:
+      required: false
+      selector:
+        text:
+    devices:
+      required: false
+      selector:
+        object:

@@ -1,0 +1,866 @@
+{
+    "exceptions": {
+        "firmware_upgrading": {
+            "message": "The mower is upgrading. Wait for the update to finish before sending commands."
+        },
+        "unbound": {
+            "message": "This mower is no longer linked to the account. Bind it again in the app before using it."
+        },
+        "battery": {
+            "message": "The mower battery is too low to start. Charge it to at least 30% and try again."
+        },
+        "offline": {
+            "message": "The mower is offline. Check its connection and try again."
+        },
+        "network_dns": {
+            "message": "Cannot connect to Mammotion. Check the Home Assistant network and DNS, then try again."
+        },
+        "network_unreachable": {
+            "message": "Home Assistant cannot reach the internet. Check the network and try again."
+        },
+        "network_disconnected": {
+            "message": "The cloud connection was interrupted. Try again later."
+        },
+        "local_disconnected": {
+            "message": "The local connection is disconnected. Check the mower connection and try again."
+        },
+        "standby": {
+            "message": "The mower must be in standby before starting a job."
+        },
+        "status_check": {
+            "message": "The mower did not pass the status check. Check its status before starting."
+        },
+        "area_missing": {
+            "message": "No work areas are available. Refresh the map and try again."
+        },
+        "area_stale": {
+            "message": "The selected area is no longer valid. Refresh the map and select it again."
+        },
+        "no_task": {
+            "message": "No scheduled job is selected. Select one first."
+        },
+        "command_failed": {
+            "message": "The command could not be sent. Check the mower status and try again."
+        },
+        "request_failed": {
+            "message": "The request failed. Try again later."
+        },
+        "timeout": {
+            "message": "The request timed out. Check the mower connection and try again."
+        },
+        "auth": {
+            "message": "Your session has expired. Sign in again."
+        },
+        "knife_unsupported": {
+            "message": "This mower does not support adjusting cutting height with this control."
+        },
+        "unknown_device": {
+            "message": "Unknown device: {device}."
+        },
+        "multiple_entries": {
+            "message": "Device {device} exists in multiple Mammotion entries; specify entry_id."
+        },
+        "invalid_task": {
+            "message": "Invalid scheduled job: {task}."
+        },
+        "height_range": {
+            "message": "Cutting height must be between {minimum} and {maximum} mm, in steps of {step} mm."
+        }
+    },
+    "config": {
+        "auth": {
+            "description": "Use your **Mammotion account** in the browser—the same one you use in the mobile app. When you're finished, you'll return here automatically. If the browser didn't open, select **Open website** below."
+        },
+        "step": {
+            "user": {
+                "title": "Connection",
+                "description": "Confirm the connection mode, then sign in to your Mammotion account in the browser.",
+                "data": {
+                    "connection_mode": "Connection"
+                },
+                "submit": "Continue to sign in"
+            },
+            "connection_mode": {
+                "title": "Connection",
+                "description": "Confirm the connection mode, then sign in to your Mammotion account in the browser.",
+                "data": {
+                    "connection_mode": "Connection"
+                },
+                "submit": "Continue to sign in"
+            },
+            "auth": {
+                "title": "Sign in to Mammotion",
+                "description": "Use your **Mammotion account** in the browser—the same one you use in the mobile app. When you're finished, you'll return here automatically. If the browser didn't open, select **Open website** below."
+            },
+            "local_device": {
+                "title": "Choose your mower",
+                "description": "Pick one mower linked to your account. Each line shows its name, IP address and cloud status. If the IP looks incomplete, you can adjust it below before continuing.",
+                "data": {
+                    "local_device": "Mower",
+                    "local_device_host": "Mower IP address",
+                    "local_client_ip": "HA LAN IP reachable by the mower (required with Docker or bridge networking)",
+                    "local_device_name": "Device identifier"
+                },
+                "data_description": {
+                    "local_device_host": "Use an IPv4 address on the same LAN as Home Assistant. Port 7681 should be reachable.",
+                    "local_client_ip": "Required if Home Assistant runs in Docker or on a bridged network. Enter your host machine's LAN IPv4 address (e.g. 192.168.1.20); without it, the mower can't reach Home Assistant and local mode won't connect.",
+                    "local_device_name": "Only needed when discovery found an IP but not a Luba-… or Yuka-… device name."
+                },
+                "lan_prefix": "LAN",
+                "local_access_disabled": "(Local Access Disabled)",
+                "status": {
+                    "online": "Online",
+                    "offline": "Offline",
+                    "lan_unreachable": "LAN unreachable",
+                    "unknown": "Unknown",
+                    "mowing": "Mowing",
+                    "working": "Working",
+                    "taskpaused": "Task paused",
+                    "paused": "Paused",
+                    "standby": "Standby",
+                    "returning": "Returning",
+                    "charging": "Charging",
+                    "idle": "Idle",
+                    "docked": "Docked"
+                }
+            },
+            "cloud_device": {
+                "title": "Choose your mower",
+                "description": "Pick one mower linked to your account. Each line shows its name and whether it is online. Every listed mower can be selected.",
+                "data": {
+                    "cloud_device": "Mower"
+                }
+            },
+            "local_scan_failed": {
+                "title": "No mower on the network yet",
+                "description": "We couldn't find a mower on your LAN. If the device isn't linked in the Mammotion app yet, add it there first. Otherwise confirm power and Wi‑Fi, and that Home Assistant shares the same network (including Docker LAN settings). You can scan again or enter the IP manually.",
+                "menu_options": {
+                    "retry_local_scan": "Scan again",
+                    "enter_manual_local": "Enter IP manually"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Sign in again",
+                "description": "Your session has expired. Enter your client ID and client secret to continue.",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "cloud_login": {
+                "title": "Mammotion SDK Setup",
+                "description": "Sign in with your Mammotion developer Open API credentials.",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "app_login": {
+                "title": "Mammotion App login",
+                "description": "Enter your Mammotion App account and password.",
+                "data": {
+                    "username": "App account",
+                    "password": "App password"
+                }
+            },
+            "enter_manual_local": {
+                "title": "Connect manually",
+                "description": "Enter the mower's LAN IPv4 address and device identifier. If Home Assistant runs in Docker or on a bridged network, enter its LAN IP as well.",
+                "data": {
+                    "local_device_host": "Mower IP address",
+                    "local_device_name": "Device identifier",
+                    "local_client_ip": "HA LAN IP reachable by the mower (required with Docker or bridge networking)"
+                },
+                "data_description": {
+                    "local_device_name": "Use the actual Luba-… or Yuka-… identifier, not a custom nickname.",
+                    "local_client_ip": "Required if Home Assistant runs in Docker or on a bridged network. Enter your host machine's LAN IPv4 address (e.g. 192.168.1.20) and make sure the mower can reach it."
+                }
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "We couldn't verify the local connection (auth_timeout): The mower did not receive valid authentication within 10 seconds. Retry and check local connection logs if it persists.",
+            "local_auth_subnet_mismatch": "(subnet_mismatch) The mower rejected the local connection because the Home Assistant peer address is outside its allowed subnet. Check both IP addresses and subnet masks; with Docker, a VM, or VLAN, check the egress IP seen by the mower and the network configuration.",
+            "local_auth_invalid_json": "We couldn't verify the local connection (invalid_json): The mower rejected the authentication message format. Check integration and firmware compatibility.",
+            "local_auth_invalid_ticket_fields": "We couldn't verify the local connection (invalid_ticket_fields): Local ticket fields are missing, empty, or too long. Sign in again for a new ticket; check version compatibility if it persists.",
+            "local_auth_invalid_ticket": "We couldn't verify the local connection (invalid_ticket): The local ticket is invalid. Sign in again to obtain a valid ticket.",
+            "local_auth_no_device_cred": "We couldn't verify the local connection (no_device_cred): The mower has no IoT credentials to verify the ticket. Check device credential provisioning or contact device support.",
+            "local_auth_device_name_mismatch": "We couldn't verify the local connection (device_name_mismatch): The ticket device name does not match the mower. Check that the selected device name and local IP refer to the same mower.",
+            "local_auth_product_key_mismatch": "We couldn't verify the local connection (product_key_mismatch): The ticket product key does not match the mower. Check device binding and product information, then obtain a new ticket.",
+            "local_auth_sign_mismatch": "We couldn't verify the local connection (sign_mismatch): Ticket signature verification failed. Obtain a new ticket; if it persists, check that device and cloud credentials match.",
+            "local_auth_ticket_expired": "We couldn't verify the local connection (ticket_expired): The local ticket has expired or is outside its validity window. Obtain a new ticket and check device and server clocks.",
+            "local_auth_ticket_iat_invalid": "We couldn't verify the local connection (ticket_iat_invalid): The ticket issue time is outside the allowed window. Synchronize device and server clocks, then obtain a new ticket.",
+            "local_auth_allowed_ip_mismatch": "We couldn't verify the local connection (allowed_ip_mismatch): The ticket IP does not match the peer IP seen by the mower. Check the local client IP and Docker/NAT egress address, then obtain a ticket for the address seen by the mower.",
+            "local_auth_too_many_clients": "The mower rejected the local connection (too_many_clients): It already has too many local clients. Retry later.",
+            "local_auth_non_ipv4": "The mower rejected the local connection (non_ipv4): The peer address is not IPv4. Check the network path from Home Assistant to the mower.",
+            "local_auth_ticket_invalid": "The local ticket is no longer valid (ticket_invalid). If local control was turned off on the mower, turn it back on and reload the integration.",
+            "local_auth_ticket_revoked": "This local ticket was revoked (ticket_revoked). A new ticket will be requested.",
+            "local_auth_ticket_stale": "The new ticket does not expire later than the current one (ticket_stale). A new ticket will be requested.",
+            "local_auth_relogin": "Local connection failed. Sign in again to continue.",
+            "local_auth_unknown": "We couldn't verify the local connection (unknown): The mower rejected local authentication without a recognized error code. Check the device authentication logs.",
+            "cannot_connect": "We couldn't reach Mammotion's servers. Please check your internet connection and try again.",
+            "invalid_auth": "We couldn't verify your sign-in details. Please review them and try again.",
+            "invalid_input": "Something in the form needs a quick review. Please check your entries.",
+            "unknown": "Something unexpected happened. You can try again in a moment.",
+            "empty_client_id": "Please enter a client ID.",
+            "client_id_too_short": "The client ID should be at least 3 characters.",
+            "client_id_too_long": "The client ID can be at most 200 characters.",
+            "empty_client_secret": "Please enter a client secret.",
+            "client_secret_too_short": "The client secret should be at least 6 characters.",
+            "client_secret_too_long": "The client secret can be at most 500 characters.",
+            "no_local_devices": "We didn't find a nearby mower. Please confirm it shares the same LAN as Home Assistant.",
+            "local_device_not_found": "That mower isn't available anymore. You can scan again.",
+            "local_network_unavailable": "We found the mower, but couldn't open a local connection. Please confirm Home Assistant and the mower are on the same Wi‑Fi or LAN, and that isolation, VLAN, firewall, or port 7681 rules aren't blocking access.",
+            "device_bound_other_user": "This mower is linked to another Mammotion account. Its owner will need to remove it before you can connect.",
+            "local_device_name_missing": "We only found an IP address. Try scanning again, or enter the device identifier manually.",
+            "local_manual_connect_failed": "We couldn't connect with your account. Please verify binding, device name, LAN access, and port 7681.",
+            "local_device_host_required": "Please enter the mower's IPv4 address (especially when cloud IP is empty or LAN isn't reachable).",
+            "ha_local_access_disabled": "Local Access Disabled for this mower, so it can't be selected.",
+            "ha_local_firmware_unsupported": "This mower's firmware does not support Local Access, so it can't be selected.",
+            "cloud_device_offline": "That mower is offline, so it can't be selected.",
+            "cloud_device_unsupported": "Unsupported device",
+            "cloud_model_support_unknown": "Couldn't confirm whether this model is supported. Refresh and try again.",
+            "cloud_device_not_found": "That mower isn't available anymore. You can refresh and try again.",
+            "no_cloud_devices": "No mowers were found on this account.",
+            "pkce_reauth_required": "This entry uses an older sign-in method. Please sign in again in the browser, or remove and re-add the integration."
+        },
+        "abort": {
+            "already_configured": "Mammotion can only be added once. Switch between Cloud and Local in the existing entry's settings.",
+            "reauth_successful": "You're signed in again.",
+            "oauth_implementation_unavailable": "Sign-in isn't ready yet. Restart Home Assistant, ensure you're on version 2024.2 or later, then add the integration again.",
+            "cannot_connect": "We couldn't reach Mammotion's servers. Please check your connection and try again.",
+            "invalid_auth": "We couldn't complete sign-in. Please review your Mammotion account and try again.",
+            "unknown": "Something went wrong while adding Mammotion. The logs may have more detail if you'd like to try again.",
+            "missing_configuration": "The setup is incomplete. Start the integration setup again."
+        }
+    },
+    "selector": {
+        "connection_mode": {
+            "options": {
+                "cloud": "Cloud",
+                "local": "Local"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Settings",
+                "description": "Choose what to change for this Mammotion account.",
+                "data": {
+                    "connection_mode": "Connection mode"
+                },
+                "menu_options": {
+                    "connection_mode": "Connection settings (Cloud / Local mode)",
+                    "local_access": "Mowers on this account",
+                    "logout": "Log out"
+                }
+            },
+            "local_device": {
+                "title": "Choose your mower",
+                "description": "Pick one mower linked to your account. Each line shows its name, IP address and cloud status. If the IP looks incomplete, you can adjust it below before continuing.",
+                "data": {
+                    "local_device": "Mower",
+                    "local_device_host": "Mower IP address",
+                    "local_client_ip": "HA LAN IP reachable by the mower (required with Docker or bridge networking)",
+                    "local_device_name": "Device identifier"
+                },
+                "data_description": {
+                    "local_device_host": "Use an IPv4 address on the same LAN as Home Assistant. Port 7681 should be reachable.",
+                    "local_client_ip": "Required if Home Assistant runs in Docker or on a bridged network. Enter your host machine's LAN IPv4 address (e.g. 192.168.1.20); without it, the mower can't reach Home Assistant and local mode won't connect.",
+                    "local_device_name": "Only needed when discovery found an IP but not a Luba-… or Yuka-… device name."
+                },
+                "lan_prefix": "LAN",
+                "local_access_disabled": "(Local Access Disabled)",
+                "status": {
+                    "online": "Online",
+                    "offline": "Offline",
+                    "lan_unreachable": "LAN unreachable",
+                    "unknown": "Unknown",
+                    "mowing": "Mowing",
+                    "working": "Working",
+                    "taskpaused": "Task paused",
+                    "paused": "Paused",
+                    "standby": "Standby",
+                    "returning": "Returning",
+                    "charging": "Charging",
+                    "idle": "Idle",
+                    "docked": "Docked"
+                }
+            },
+            "local_scan_failed": {
+                "title": "No mower on the network yet",
+                "description": "We couldn't find a mower on your LAN. If the device isn't linked in the Mammotion app yet, add it there first. Otherwise confirm power and Wi‑Fi, and that Home Assistant shares the same network (including Docker LAN settings). You can scan again or enter the IP manually.",
+                "menu_options": {
+                    "retry_local_scan": "Scan again",
+                    "enter_manual_local": "Enter IP manually"
+                }
+            },
+            "login": {
+                "title": "Sign in",
+                "description": "This entry uses a legacy sign-in method. Enter your Mammotion App account and password, or remove and re-add the integration to use web account sign-in.",
+                "data": {
+                    "username": "App account",
+                    "password": "App password",
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "enter_manual_local": {
+                "title": "Connect manually",
+                "description": "Enter the mower's LAN IPv4 address and device identifier. If Home Assistant runs in Docker or on a bridged network, enter its LAN IP as well.",
+                "data": {
+                    "local_device_host": "Mower IP address",
+                    "local_device_name": "Device identifier",
+                    "local_client_ip": "HA LAN IP reachable by the mower (required with Docker or bridge networking)"
+                },
+                "data_description": {
+                    "local_device_name": "Use the actual Luba-… or Yuka-… identifier, not a custom nickname.",
+                    "local_client_ip": "Required if Home Assistant runs in Docker or on a bridged network. Enter your host machine's LAN IPv4 address (e.g. 192.168.1.20) and make sure the mower can reach it."
+                }
+            },
+            "connection_mode": {
+                "title": "Connection settings",
+                "description": "The mode applies to every mower on this account.\n\n**Cloud**: mowers connect through Mammotion Cloud.\n**Local**: mowers with Local Access enabled connect over your LAN. At least one supported mower must have Local Access enabled. A mower that is not reachable right now keeps retrying.\n\nLocal Access is managed in [Account Authentication]({integration_device_url}).",
+                "data": {
+                    "connection_mode": "Connection mode"
+                }
+            },
+            "confirm_cloud": {
+                "title": "Switch to Cloud Mode?",
+                "description": "Switching to Cloud Mode will stop using local connections and reconnect supported devices through Mammotion Cloud.\n\nLocal Access is currently enabled on these devices:\n{devices}\n\nYou can disable it in [Account Authentication]({integration_device_url}).",
+                "submit": "Switch to Cloud"
+            },
+            "confirm_cloud_plain": {
+                "title": "Switch to Cloud Mode?",
+                "description": "Switching to Cloud Mode will stop using local connections and reconnect supported devices through Mammotion Cloud.",
+                "submit": "Switch to Cloud"
+            },
+            "local_access_cloud": {
+                "title": "Mowers on this account",
+                "description": "Connection mode: **Cloud**. Local Access is turned on and off in [Account Authentication]({integration_device_url}); Home Assistant does not change it.\n\n{device_rows}\n\nLocal Access is enabled while using Cloud Mode. Disable it to stop the local WebSocket service. Local Access cannot be enabled while using Cloud Mode.",
+                "submit": "Close"
+            },
+            "local_access_local": {
+                "title": "Mowers on this account",
+                "description": "Connection mode: **Local**. Local Access is turned on and off in [Account Authentication]({integration_device_url}); Home Assistant does not change it.\n\n{device_rows}\n\nThese mowers connect over your LAN. Disabling Local Access disconnects the mower. To enable it, sign in again in [Account Authentication]({integration_device_url}) and turn it on there. Then press Refresh in the Mammotion panel to connect the mower.",
+                "submit": "Close"
+            },
+            "logout": {
+                "title": "Log out?",
+                "description": "Home Assistant signs out of this Mammotion account and stops all mower connections. The integration stays installed; sign in again from the Mammotion panel. To switch accounts, log out and sign in with the other account; the current account's mowers are then removed from Home Assistant. Maps, job reports and fault records cached on this Home Assistant are deleted.\n\nLocal Access is still enabled on:\n{devices}\n\nHome Assistant cannot turn it off. Disable it in [Account Authentication]({integration_device_url}) if you no longer use Local mode.",
+                "submit": "Log out"
+            },
+            "logout_plain": {
+                "title": "Log out?",
+                "description": "Home Assistant signs out of this Mammotion account and stops all mower connections. The integration stays installed; sign in again from the Mammotion panel. To switch accounts, log out and sign in with the other account; the current account's mowers are then removed from Home Assistant. Maps, job reports and fault records cached on this Home Assistant are deleted.",
+                "submit": "Log out"
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "We couldn't verify the local connection (auth_timeout): The mower did not receive valid authentication within 10 seconds. Retry and check local connection logs if it persists.",
+            "local_auth_subnet_mismatch": "(subnet_mismatch) The mower rejected the local connection because the Home Assistant peer address is outside its allowed subnet. Check both IP addresses and subnet masks; with Docker, a VM, or VLAN, check the egress IP seen by the mower and the network configuration.",
+            "local_auth_invalid_json": "We couldn't verify the local connection (invalid_json): The mower rejected the authentication message format. Check integration and firmware compatibility.",
+            "local_auth_invalid_ticket_fields": "We couldn't verify the local connection (invalid_ticket_fields): Local ticket fields are missing, empty, or too long. Sign in again for a new ticket; check version compatibility if it persists.",
+            "local_auth_invalid_ticket": "We couldn't verify the local connection (invalid_ticket): The local ticket is invalid. Sign in again to obtain a valid ticket.",
+            "local_auth_no_device_cred": "We couldn't verify the local connection (no_device_cred): The mower has no IoT credentials to verify the ticket. Check device credential provisioning or contact device support.",
+            "local_auth_device_name_mismatch": "We couldn't verify the local connection (device_name_mismatch): The ticket device name does not match the mower. Check that the selected device name and local IP refer to the same mower.",
+            "local_auth_product_key_mismatch": "We couldn't verify the local connection (product_key_mismatch): The ticket product key does not match the mower. Check device binding and product information, then obtain a new ticket.",
+            "local_auth_sign_mismatch": "We couldn't verify the local connection (sign_mismatch): Ticket signature verification failed. Obtain a new ticket; if it persists, check that device and cloud credentials match.",
+            "local_auth_ticket_expired": "We couldn't verify the local connection (ticket_expired): The local ticket has expired or is outside its validity window. Obtain a new ticket and check device and server clocks.",
+            "local_auth_ticket_iat_invalid": "We couldn't verify the local connection (ticket_iat_invalid): The ticket issue time is outside the allowed window. Synchronize device and server clocks, then obtain a new ticket.",
+            "local_auth_allowed_ip_mismatch": "We couldn't verify the local connection (allowed_ip_mismatch): The ticket IP does not match the peer IP seen by the mower. Check the local client IP and Docker/NAT egress address, then obtain a ticket for the address seen by the mower.",
+            "local_auth_too_many_clients": "The mower rejected the local connection (too_many_clients): It already has too many local clients. Retry later.",
+            "local_auth_non_ipv4": "The mower rejected the local connection (non_ipv4): The peer address is not IPv4. Check the network path from Home Assistant to the mower.",
+            "local_auth_ticket_invalid": "The local ticket is no longer valid (ticket_invalid). If local control was turned off on the mower, turn it back on and reload the integration.",
+            "local_auth_ticket_revoked": "This local ticket was revoked (ticket_revoked). A new ticket will be requested.",
+            "local_auth_ticket_stale": "The new ticket does not expire later than the current one (ticket_stale). A new ticket will be requested.",
+            "local_auth_relogin": "Local connection failed. Sign in again to continue.",
+            "local_auth_unknown": "We couldn't verify the local connection (unknown): The mower rejected local authentication without a recognized error code. Check the device authentication logs.",
+            "no_local_devices": "We didn't find a nearby mower.",
+            "local_device_not_found": "That mower isn't available anymore.",
+            "local_network_unavailable": "The mower was discovered, but Home Assistant could not establish its local connection. Check that Home Assistant and the mower are on the same Wi-Fi/LAN subnet, and that AP isolation, VLAN, firewall, or TCP port 7681 rules are not blocking access.",
+            "device_bound_other_user": "This mower is linked to another account. Its owner will need to remove it first.",
+            "cannot_connect": "We couldn't reach Mammotion's servers. Please check your internet connection and try again.",
+            "invalid_auth": "We couldn't verify your sign-in details. Please review them and try again.",
+            "invalid_input": "Something in the form needs a quick review. Please check your entries.",
+            "unknown": "Something unexpected happened. You can try again in a moment.",
+            "local_device_name_missing": "We only found an IP address. Try scanning again, or enter the device identifier manually.",
+            "local_manual_connect_failed": "We couldn't connect with your account. Please verify binding, device name, LAN access, and port 7681.",
+            "ha_local_access_disabled": "Local Access Disabled for this mower, so it can't be selected.",
+            "ha_local_firmware_unsupported": "This mower's firmware does not support Local Access, so it can't be selected.",
+            "cloud_device_offline": "That mower is offline, so it can't be selected.",
+            "cloud_device_unsupported": "Unsupported device",
+            "cloud_model_support_unknown": "Couldn't confirm whether this model is supported. Refresh and try again.",
+            "cloud_device_not_found": "That mower isn't available anymore. You can refresh and try again.",
+            "no_cloud_devices": "No mowers were found on this account.",
+            "pkce_reauth_required": "This entry uses an older sign-in method. Please sign in again in the browser, or remove and re-add the integration.",
+            "reauth_required": "Your Mammotion sign-in is no longer valid. Sign in again (prompt in the Mammotion panel or under Settings → Devices & services), then try again.",
+            "device_list_failed": "Could not load the mowers on your account. Check the account and try again.",
+            "local_query_failed": "Could not read the Local Access state from Mammotion. The mode was not changed. Try again.",
+            "local_query_stale": "Could not read the current Local Access state. Showing the last known state.",
+            "no_compatible_devices": "No compatible devices found. Local mode is not available for this account.",
+            "no_local_access_enabled": "No devices have Local Access enabled. Enable Local Access on at least one device before switching to Local mode (Account Authentication link above).",
+            "no_local_mower_reachable": "Mowers with Local Access on are offline or have no LAN address yet, so Local mode would have no mower to connect. Turn the mower on and connect it to Wi-Fi, then try again.",
+            "local_device_host_required": "Please enter the mower's IPv4 address (especially when cloud IP is empty or LAN isn't reachable)."
+        },
+        "abort": {
+            "already_configured": "A Mammotion Cloud entry is already set up.",
+            "logged_out": "Logged out. Sign in again from the Mammotion panel when you want to reconnect.",
+            "already_logged_out": "This account is already signed out. Sign in from the Mammotion panel."
+        },
+        "device_status": {
+            "device_name": "Device",
+            "cloud_support": "Cloud Support",
+            "local_access": "Local Access",
+            "iot_status": "IoT Status",
+            "lan_status": "LAN Status",
+            "connection_status": "Connection Status",
+            "availability": "Availability",
+            "supported": "Supported",
+            "unsupported": "Unsupported",
+            "local_on": "Enabled",
+            "local_off": "Disabled",
+            "online": "Online",
+            "offline": "Offline",
+            "lan_available": "Available",
+            "lan_unavailable": "Unavailable",
+            "lan_unreachable": "Unreachable",
+            "lan_subnet_mismatch": "Subnet mismatch",
+            "connected": "Connected",
+            "disconnected": "Disconnected",
+            "failed": "Failed",
+            "yes": "Yes",
+            "no": "No",
+            "unknown": "Unknown"
+        }
+    },
+    "entity": {
+        "button": {
+            "start_planned_mowing": {
+                "name": "Start planned mowing"
+            },
+            "cancel_return_to_dock": {
+                "name": "Cancel return to dock"
+            },
+            "end_current_job": {
+                "name": "End current job"
+            }
+        },
+        "number": {
+            "immediate_knife_height": {
+                "name": "Cutting height"
+            }
+        },
+        "sensor": {
+            "device_nickname": {
+                "name": "Nickname"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "version": {
+                "name": "Version"
+            },
+            "online": {
+                "name": "Online",
+                "state": {
+                    "offline": "Offline",
+                    "online": "Online"
+                }
+            },
+            "main_status": {
+                "name": "Status",
+                "state": {
+                    "mowing": "Mowing",
+                    "paused": "Paused",
+                    "returning": "Returning to dock",
+                    "standby": "Standby",
+                    "docked": "Docked",
+                    "charging": "Charging",
+                    "mapping": "Mapping",
+                    "updating": "Updating firmware",
+                    "error": "Error",
+                    "offline": "Offline",
+                    "other": "Other"
+                }
+            },
+            "self_check_status": {
+                "name": "Self-check",
+                "state": {
+                    "10": "Normal",
+                    "11": "Emergency stop status activated",
+                    "12": "STOP button pressed",
+                    "13": "Security key not inserted",
+                    "14": "Chassis lifted",
+                    "15": "Robot tilted",
+                    "16": "Robot tipped over",
+                    "17": "Side bumper: Not installed",
+                    "20": "Mowing in rain",
+                    "21": "Robot low battery",
+                    "23": "It is currently in non-working hours",
+                    "24": "The RTK reference station has been moved",
+                    "25": "Robot is outside task area",
+                    "26": "Wheel hub motor error",
+                    "27": "Blade motor fault",
+                    "29": "The charging station has been moved",
+                    "30": "No map",
+                    "31": "Animal protection",
+                    "34": "Rain Protection active",
+                    "35": "Battery cover open",
+                    "40": "Base disconnected",
+                    "41": "Robot satellite signal is weak",
+                    "42": "RTK timeout / positioning failed",
+                    "43": "iNavi not ready",
+                    "44": "Child protection",
+                    "45": "Pedestrian protection"
+                }
+            },
+            "battery_level": {
+                "name": "Battery"
+            },
+            "wifi_enable": {
+                "name": "Wi-Fi",
+                "state": {
+                    "connected": "Connected",
+                    "disconnected": "Disconnected"
+                }
+            },
+            "wifi_signal_grid": {
+                "name": "Wi-Fi signal"
+            },
+            "four_g_signal_grid": {
+                "name": "4G signal"
+            },
+            "local_connection_status": {
+                "name": "Local connection",
+                "state": {
+                    "connecting": "Connecting",
+                    "connected": "Connected",
+                    "reconnecting": "Reconnecting",
+                    "disconnected": "Disconnected",
+                    "failed": "Connection failed"
+                }
+            },
+            "work_area": {
+                "name": "Job area"
+            },
+            "remain_area": {
+                "name": "Job remaining area"
+            },
+            "work_progress": {
+                "name": "Job progress"
+            },
+            "elapsed_time": {
+                "name": "Job elapsed time"
+            },
+            "left_time": {
+                "name": "Job remaining time"
+            },
+            "mileage": {
+                "name": "Total mileage"
+            },
+            "work_time": {
+                "name": "Total work time"
+            },
+            "bat_cycles": {
+                "name": "Battery cycles"
+            },
+            "blade_used_time": {
+                "name": "Blade usage time"
+            },
+            "task_report": {
+                "name": "Job report",
+                "state_attributes": {
+                    "report_id": {
+                        "name": "Report ID"
+                    },
+                    "update_time": {
+                        "name": "Update time"
+                    },
+                    "job_name": {
+                        "name": "Job name"
+                    },
+                    "job_id": {
+                        "name": "Job ID"
+                    },
+                    "device_name": {
+                        "name": "Device name"
+                    },
+                    "job_type": {
+                        "name": "Job type",
+                        "state": {
+                            "single": "One-time job",
+                            "scheduled": "Scheduled job",
+                            "drop_mow": "Drop mow"
+                        }
+                    },
+                    "job_status": {
+                        "name": "Job status",
+                        "state": {
+                            "unknown": "Unknown",
+                            "working": "Working",
+                            "paused": "Paused",
+                            "user_ended": "Ended by user",
+                            "interrupted": "Unexpectedly interrupted",
+                            "completed": "Completed"
+                        }
+                    },
+                    "completion": {
+                        "name": "Completion"
+                    },
+                    "start_time": {
+                        "name": "Start time"
+                    },
+                    "end_time": {
+                        "name": "End time"
+                    },
+                    "duration": {
+                        "name": "Duration"
+                    },
+                    "energy_consumption": {
+                        "name": "Energy consumption"
+                    },
+                    "area": {
+                        "name": "Area"
+                    },
+                    "speed": {
+                        "name": "Speed"
+                    },
+                    "path_spacing": {
+                        "name": "Path spacing"
+                    },
+                    "cut_height": {
+                        "name": "Cutting height"
+                    },
+                    "remaining_area": {
+                        "name": "Remaining area"
+                    },
+                    "remaining_time": {
+                        "name": "Remaining time"
+                    },
+                    "continue_work": {
+                        "name": "Continue work",
+                        "state": {
+                            "yes": "Yes",
+                            "no": "No"
+                        }
+                    },
+                    "needs_new_map": {
+                        "name": "Needs new map"
+                    },
+                    "work_process": {
+                        "name": "Work process"
+                    },
+                    "power_level": {
+                        "name": "Power level"
+                    },
+                    "speed_level": {
+                        "name": "Speed level"
+                    },
+                    "material": {
+                        "name": "Material"
+                    },
+                    "work_modes": {
+                        "name": "Work modes"
+                    },
+                    "task_reports": {
+                        "name": "Recent reports"
+                    },
+                    "live_connect_pending": {
+                        "name": "Live connect pending"
+                    }
+                }
+            },
+            "error_code": {
+                "name": "Error code"
+            },
+            "last_online": {
+                "name": "Last online"
+            },
+            "next_scheduled_job": {
+                "name": "Next scheduled job",
+                "state_attributes": {
+                    "task_name": {
+                        "name": "Task name"
+                    },
+                    "plan_id": {
+                        "name": "Plan ID"
+                    },
+                    "trigger_time": {
+                        "name": "Scheduled time"
+                    },
+                    "weekdays": {
+                        "name": "Repeat days"
+                    },
+                    "zone_count": {
+                        "name": "Work areas"
+                    },
+                    "cutting_height_mm": {
+                        "name": "Cutting height"
+                    },
+                    "speed": {
+                        "name": "Speed"
+                    }
+                }
+            }
+        },
+        "select": {
+            "immediate_work_area": {
+                "name": "Work areas"
+            },
+            "oauth_task_select": {
+                "name": "Scheduled task",
+                "state_attributes": {
+                    "trigger_time": {
+                        "name": "Start time"
+                    },
+                    "weekdays": {
+                        "name": "Repeat days"
+                    },
+                    "enabled": {
+                        "name": "Enabled"
+                    },
+                    "zone_count": {
+                        "name": "Number of zones"
+                    },
+                    "speed": {
+                        "name": "Speed"
+                    },
+                    "cutting_height_mm": {
+                        "name": "Cutting height"
+                    },
+                    "path_spacing_cm": {
+                        "name": "Path spacing"
+                    },
+                    "scheduled_jobs": {
+                        "name": "Scheduled jobs"
+                    }
+                }
+            }
+        },
+        "lawn_mower": {
+            "lawn_mower": {
+                "name": "Lawn mower"
+            }
+        },
+        "device_tracker": {
+            "device_tracker": {
+                "name": "Location"
+            }
+        },
+        "binary_sensor": {
+            "charging": {
+                "name": "Charging"
+            },
+            "problem": {
+                "name": "Problem"
+            }
+        }
+    },
+    "services": {
+        "select_work_areas": {
+            "name": "Select work areas",
+            "description": "Save the areas used by the next immediate job (same as the area select in the panel).",
+            "fields": {
+                "areas": {
+                    "name": "Areas",
+                    "description": "Area names as shown in the panel, or \"All areas\"."
+                }
+            }
+        },
+        "start_mowing": {
+            "name": "Start mowing (choose areas)",
+            "description": "Start mowing now. Optionally pick the areas for this job.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                },
+                "areas": {
+                    "name": "Areas",
+                    "description": "Area names as shown in the panel (e.g. 前庭, 区域二, Zone 1), or \"All areas\". Only for this job; leave empty to use the areas selected in the panel."
+                }
+            }
+        },
+        "start_planned_mowing": {
+            "name": "Start Planned Mowing",
+            "description": "Vendor extension: start a saved plan from the Select entity. Not available on the official lawn_mower entity.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                },
+                "task_name": {
+                    "name": "Task Name",
+                    "description": "Plan/task name to start"
+                }
+            }
+        },
+        "pause_mowing": {
+            "name": "Pause Mowing",
+            "description": "Compatibility: pause mowing. New automations should use lawn_mower.pause.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "resume_mowing": {
+            "name": "Resume Mowing",
+            "description": "Resume a paused job. lawn_mower.start_mowing also resumes when activity is paused.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "return_to_dock": {
+            "name": "Return to Dock",
+            "description": "Compatibility: return to dock. New automations should use lawn_mower.dock.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "cancel_return_to_dock": {
+            "name": "Cancel Return to Dock",
+            "description": "Vendor extension: cancel return to dock. Not available on the official lawn_mower entity.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "end_current_job": {
+            "name": "End Current Job",
+            "description": "Vendor extension: end the current mowing job. Not available on the official lawn_mower entity.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        }
+    },
+    "notification": {
+        "no_devices_title": "Mammotion",
+        "no_devices_message": "Your account is connected, but we don't see any mowers yet. If you're setting up a new account, link your device in the Mammotion app first.",
+        "sse_connecting_title": "Mammotion · Live updates",
+        "sse_connecting_message": "The integration is ready. Status will update once the cloud connection is established. Controls stay inactive until your mower is online.",
+        "local_network_title": "Local connection paused",
+        "local_network_message": "We couldn't reach mower {device_id} at {host}. Please confirm Home Assistant and the mower share the same Wi‑Fi or LAN, and that isolation, VLAN, or firewall rules allow TCP port 7681. We'll keep trying quietly in the background.",
+        "local_ws_setup_failed_title": "Local connection",
+        "local_ws_setup_failed_message": "We couldn't open a local link to the mower ({detail}). The integration remains active and will retry in the background."
+    },
+    "issues": {
+        "local_network_unavailable": {
+            "title": "Local connection unavailable",
+            "description": "We couldn't reach mower {device_id} at {host}. Please confirm Home Assistant and the mower share the same Wi‑Fi or LAN, and that isolation, VLAN, or firewall rules allow TCP port 7681. The integration will keep retrying in the background."
+        }
+    }
+}

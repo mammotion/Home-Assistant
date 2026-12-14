@@ -1,0 +1,786 @@
+{
+    "exceptions": {
+        "firmware_upgrading": {
+            "message": "La tondeuse est en cours de mise à jour. Attendez la fin de la mise à jour avant de lancer une commande."
+        },
+        "unbound": {
+            "message": "Cette tondeuse n’est plus liée au compte. Associez-la à nouveau dans l’application avant de l’utiliser."
+        },
+        "battery": {
+            "message": "La batterie est trop faible pour démarrer. Chargez-la à au moins 30 % et réessayez."
+        },
+        "offline": {
+            "message": "La tondeuse est hors ligne. Vérifiez sa connexion et réessayez."
+        },
+        "network_dns": {
+            "message": "Connexion à Mammotion impossible. Vérifiez le réseau et le DNS de Home Assistant, puis réessayez."
+        },
+        "network_unreachable": {
+            "message": "Home Assistant ne peut pas accéder à Internet. Vérifiez le réseau et réessayez."
+        },
+        "network_disconnected": {
+            "message": "La connexion au cloud a été interrompue. Réessayez plus tard."
+        },
+        "local_disconnected": {
+            "message": "La connexion locale est interrompue. Vérifiez la connexion de la tondeuse et réessayez."
+        },
+        "standby": {
+            "message": "La tondeuse doit être en veille avant de démarrer une tâche."
+        },
+        "status_check": {
+            "message": "La vérification de l’état de la tondeuse a échoué. Vérifiez son état avant de démarrer."
+        },
+        "area_missing": {
+            "message": "Aucune zone de travail disponible. Actualisez la carte et réessayez."
+        },
+        "area_stale": {
+            "message": "La zone sélectionnée n’est plus valide. Actualisez la carte et sélectionnez-la à nouveau."
+        },
+        "no_task": {
+            "message": "Aucune tâche planifiée sélectionnée. Sélectionnez-en une."
+        },
+        "command_failed": {
+            "message": "La commande n’a pas pu être envoyée. Vérifiez l’état de la tondeuse et réessayez."
+        },
+        "request_failed": {
+            "message": "La requête a échoué. Réessayez plus tard."
+        },
+        "timeout": {
+            "message": "La requête a expiré. Vérifiez la connexion de la tondeuse et réessayez."
+        },
+        "auth": {
+            "message": "Votre session a expiré. Reconnectez-vous."
+        },
+        "knife_unsupported": {
+            "message": "Cette tondeuse ne permet pas de régler la hauteur de coupe avec cette commande."
+        },
+        "unknown_device": {
+            "message": "Appareil introuvable : {device}."
+        },
+        "multiple_entries": {
+            "message": "L’appareil {device} existe dans plusieurs intégrations Mammotion ; indiquez entry_id."
+        },
+        "invalid_task": {
+            "message": "Tâche planifiée invalide : {task}."
+        },
+        "height_range": {
+            "message": "La hauteur de coupe doit être comprise entre {minimum} et {maximum} mm, par pas de {step} mm."
+        }
+    },
+    "config": {
+        "auth": {
+            "description": "Connectez-vous avec votre **compte et mot de passe Mammotion App** (comme sur le téléphone). Vous reviendrez ici automatiquement. Si le navigateur ne s’ouvre pas, appuyez sur **Ouvrir le site** ci-dessous."
+        },
+        "step": {
+            "user": {
+                "title": "Connexion",
+                "description": "Confirmez le mode de connexion, puis connectez-vous à votre compte Mammotion dans le navigateur.",
+                "data": {
+                    "connection_mode": "Connexion"
+                },
+                "submit": "Aller à la connexion"
+            },
+            "connection_mode": {
+                "title": "Connexion",
+                "description": "Confirmez le mode de connexion, puis connectez-vous à votre compte Mammotion dans le navigateur.",
+                "data": {
+                    "connection_mode": "Connexion"
+                },
+                "submit": "Aller à la connexion"
+            },
+            "auth": {
+                "title": "Connexion à Mammotion",
+                "description": "Connectez-vous avec votre **compte et mot de passe Mammotion App** (comme sur le téléphone). Vous reviendrez ici automatiquement. Si le navigateur ne s’ouvre pas, appuyez sur **Ouvrir le site** ci-dessous."
+            },
+            "local_device": {
+                "title": "Sélectionner une tondeuse locale",
+                "description": "Choisissez une tondeuse détectée. Facultatif : indiquez l’IP locale de Home Assistant accessible par la tondeuse (pour Docker/bridge).",
+                "data": {
+                    "local_device": "Tondeuse",
+                    "local_client_ip": "IP LAN de HA accessible par la tondeuse (obligatoire avec Docker ou réseau bridge)",
+                    "local_device_name": "Identifiant de l’appareil"
+                },
+                "data_description": {
+                    "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) ; sans elle, la tondeuse ne peut pas joindre Home Assistant et le mode local ne se connecte pas.",
+                    "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-…."
+                }
+            },
+            "local_scan_failed": {
+                "title": "Aucune tondeuse locale trouvée",
+                "description": "Vérifiez que la tondeuse est allumée et sur le même réseau local. Avec Docker, renseignez manuellement l’IP locale de HA avant de relancer la recherche, ou saisissez l’IP de la tondeuse.",
+                "menu_options": {
+                    "retry_local_scan": "Relancer la recherche",
+                    "enter_manual_local": "Saisir l’IP de la tondeuse"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Ré-authentifier Mammotion",
+                "description": "Votre session a expiré. Veuillez saisir à nouveau client_id et client_secret.",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "cloud_login": {
+                "title": "Configuration Mammotion SDK",
+                "description": "Connectez-vous avec vos identifiants Open API Mammotion.",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "app_login": {
+                "title": "Connexion au compte Mammotion",
+                "description": "Saisissez votre compte et votre mot de passe Mammotion.",
+                "data": {
+                    "username": "Compte de l’application",
+                    "password": "Mot de passe de l’application"
+                }
+            },
+            "enter_manual_local": {
+                "title": "Connecter la tondeuse manuellement",
+                "description": "Saisissez l’adresse IPv4 locale et l’identifiant réel de la tondeuse. Si Home Assistant tourne dans Docker ou sur un réseau bridge, indiquez aussi son IP LAN.",
+                "data": {
+                    "local_device_host": "Adresse IP de la tondeuse",
+                    "local_device_name": "Identifiant de l’appareil",
+                    "local_client_ip": "IP LAN de HA accessible par la tondeuse (obligatoire avec Docker ou réseau bridge)"
+                },
+                "data_description": {
+                    "local_device_name": "Utilisez l’identifiant réel Luba-… ou Yuka-…, et non un surnom personnalisé.",
+                    "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) et assurez-vous que la tondeuse peut la joindre."
+                }
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "Échec de l’authentification locale (auth_timeout): La tondeuse n’a reçu aucune authentification valide dans les 10 secondes. Réessayez et consultez les journaux de connexion locale si le problème persiste.",
+            "local_auth_subnet_mismatch": "Échec de la connexion locale (subnet_mismatch): La tondeuse a refusé la connexion locale car l’adresse source de Home Assistant est hors du sous-réseau autorisé. Vérifiez les adresses IP et les masques de sous-réseau ; avec Docker, une machine virtuelle ou un VLAN, vérifiez l’IP de sortie vue par la tondeuse et la configuration réseau.",
+            "local_auth_invalid_json": "Échec de l’authentification locale (invalid_json): La tondeuse a refusé le format du message d’authentification. Vérifiez la compatibilité de l’intégration et du micrologiciel.",
+            "local_auth_invalid_ticket_fields": "Échec de l’authentification locale (invalid_ticket_fields): Des champs du ticket local sont absents, vides ou trop longs. Reconnectez-vous pour obtenir un nouveau ticket. Si le problème persiste, vérifiez la compatibilité des versions.",
+            "local_auth_invalid_ticket": "Échec de l’authentification locale (invalid_ticket): Le ticket local est invalide. Reconnectez-vous pour obtenir un ticket valide.",
+            "local_auth_no_device_cred": "Échec de l’authentification locale (no_device_cred): La tondeuse ne dispose pas des identifiants IoT nécessaires pour vérifier la signature du ticket. Vérifiez leur configuration sur l’appareil ou contactez l’assistance.",
+            "local_auth_device_name_mismatch": "Échec de l’authentification locale (device_name_mismatch): Le nom de l’appareil dans le ticket ne correspond pas à la tondeuse. Vérifiez que le nom sélectionné et l’IP locale désignent la même tondeuse.",
+            "local_auth_product_key_mismatch": "Échec de l’authentification locale (product_key_mismatch): La clé produit du ticket ne correspond pas à la tondeuse. Vérifiez l’association de l’appareil et les informations produit, puis obtenez un nouveau ticket.",
+            "local_auth_sign_mismatch": "Échec de l’authentification locale (sign_mismatch): La vérification de la signature du ticket a échoué. Obtenez un nouveau ticket ; si le problème persiste, vérifiez que les identifiants de l’appareil et du cloud correspondent.",
+            "local_auth_ticket_expired": "Échec de l’authentification locale (ticket_expired): Le ticket local a expiré ou se trouve hors de sa période de validité. Obtenez un nouveau ticket et vérifiez les horloges de l’appareil et du serveur.",
+            "local_auth_ticket_iat_invalid": "Échec de l’authentification locale (ticket_iat_invalid): La date d’émission du ticket est hors de la fenêtre autorisée. Synchronisez les horloges de l’appareil et du serveur, puis obtenez un nouveau ticket.",
+            "local_auth_allowed_ip_mismatch": "Échec de l’authentification locale (allowed_ip_mismatch): L’IP du ticket ne correspond pas à l’IP source vue par la tondeuse. Vérifiez l’IP du client local et l’adresse de sortie Docker/NAT, puis obtenez un ticket pour l’adresse vue par la tondeuse.",
+            "local_auth_too_many_clients": "La tondeuse a refusé la connexion locale (too_many_clients) : elle a déjà trop de clients locaux. Réessayez plus tard.",
+            "local_auth_non_ipv4": "La tondeuse a refusé la connexion locale (non_ipv4) : l’adresse distante n’est pas en IPv4. Vérifiez le chemin réseau entre Home Assistant et la tondeuse.",
+            "local_auth_ticket_invalid": "Le ticket local n’est plus valable (ticket_invalid). Si la commande locale a été désactivée sur la tondeuse, réactivez-la puis rechargez l’intégration.",
+            "local_auth_ticket_revoked": "Ce ticket local a été révoqué (ticket_revoked). Un nouveau ticket sera demandé.",
+            "local_auth_ticket_stale": "Le nouveau ticket n’expire pas plus tard que le ticket actuel (ticket_stale). Un nouveau ticket sera demandé.",
+            "local_auth_relogin": "La connexion locale a échoué. Connectez-vous à nouveau.",
+            "local_auth_unknown": "Échec de l’authentification locale (unknown): La tondeuse a refusé l’authentification locale sans fournir de code d’erreur reconnu. Consultez les journaux d’authentification de l’appareil.",
+            "cannot_connect": "Failed to connect to Mammotion servers. Please check your internet connection and try again.",
+            "invalid_auth": "Authentication failed. Please check your credentials and try again.",
+            "unknown": "An unexpected error occurred. Please try again.",
+            "invalid_input": "Invalid input provided. Please check your entries.",
+            "empty_client_id": "Client ID cannot be empty",
+            "client_id_too_short": "Client ID must be at least 3 characters long",
+            "client_id_too_long": "Client ID cannot exceed 200 characters",
+            "empty_client_secret": "Client Secret cannot be empty",
+            "client_secret_too_short": "Client Secret must be at least 6 characters long",
+            "client_secret_too_long": "Client Secret cannot exceed 500 characters",
+            "no_local_devices": "Aucune tondeuse Luba ou Yuka n’a été trouvée à proximité. Vérifiez qu’elle se trouve sur le même réseau local.",
+            "local_device_not_found": "La tondeuse sélectionnée n’est plus disponible. Relancez la recherche.",
+            "local_network_unavailable": "La tondeuse a été découverte, mais Home Assistant n’a pas pu établir la connexion locale. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation AP, le VLAN, le pare-feu ou les règles du port TCP 7681 ne bloquent pas l’accès.",
+            "device_bound_other_user": "Cette tondeuse est liée à un autre compte Mammotion. Demandez à son propriétaire de la dissocier.",
+            "local_device_name_missing": "Seule l’IP de l’appareil a été trouvée. Relancez la détection ou saisissez l’identifiant réel de l’appareil."
+        },
+        "abort": {
+            "already_configured": "Mammotion ne peut être ajouté qu'une seule fois. Passez de Cloud à Local dans les paramètres de l'entrée existante.",
+            "reauth_successful": "Re-authentication was successful.",
+            "missing_configuration": "La configuration est incomplète. Relancez l’ajout de l’intégration."
+        }
+    },
+    "selector": {
+        "connection_mode": {
+            "options": {
+                "cloud": "Cloud",
+                "local": "Local"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Paramètres",
+                "description": "Choisissez ce qu’il faut modifier pour ce compte Mammotion.",
+                "data": {
+                    "connection_mode": "Mode de connexion"
+                },
+                "menu_options": {
+                    "connection_mode": "Paramètres de connexion (Cloud / Local)",
+                    "local_access": "Tondeuses du compte",
+                    "logout": "Se déconnecter"
+                }
+            },
+            "local_device": {
+                "title": "Sélectionner une tondeuse locale",
+                "description": "Choisissez une tondeuse détectée. Facultatif : indiquez l’IP locale de Home Assistant accessible par la tondeuse (pour Docker/bridge).",
+                "data": {
+                    "local_device": "Tondeuse",
+                    "local_client_ip": "IP LAN de HA accessible par la tondeuse (obligatoire avec Docker ou réseau bridge)",
+                    "local_device_name": "Identifiant de l’appareil"
+                },
+                "data_description": {
+                    "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) ; sans elle, la tondeuse ne peut pas joindre Home Assistant et le mode local ne se connecte pas.",
+                    "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-…."
+                }
+            },
+            "local_scan_failed": {
+                "title": "Aucune tondeuse locale trouvée",
+                "description": "Vérifiez que la tondeuse est allumée et sur le même réseau local. Avec Docker, renseignez manuellement l’IP locale de HA avant de relancer la recherche, ou saisissez l’IP de la tondeuse.",
+                "menu_options": {
+                    "retry_local_scan": "Relancer la recherche",
+                    "enter_manual_local": "Saisir l’IP de la tondeuse"
+                }
+            },
+            "login": {
+                "title": "Se connecter",
+                "description": "Pour le mode local, saisissez votre compte et votre mot de passe de l’application. Pour le cloud, saisissez vos identifiants développeur.",
+                "data": {
+                    "username": "Compte de l’application",
+                    "password": "Mot de passe de l’application",
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "enter_manual_local": {
+                "title": "Connecter la tondeuse manuellement",
+                "description": "Saisissez l’adresse IPv4 locale et l’identifiant réel de la tondeuse. Si Home Assistant tourne dans Docker ou sur un réseau bridge, indiquez aussi son IP LAN.",
+                "data": {
+                    "local_device_host": "Adresse IP de la tondeuse",
+                    "local_device_name": "Identifiant de l’appareil",
+                    "local_client_ip": "IP LAN de HA accessible par la tondeuse (obligatoire avec Docker ou réseau bridge)"
+                },
+                "data_description": {
+                    "local_device_name": "Utilisez l’identifiant réel Luba-… ou Yuka-…, et non un surnom personnalisé.",
+                    "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) et assurez-vous que la tondeuse peut la joindre."
+                }
+            },
+            "connection_mode": {
+                "title": "Paramètres de connexion",
+                "description": "Le mode s’applique à toutes les tondeuses du compte.\n\n**Cloud** : les tondeuses se connectent via Mammotion Cloud.\n**Local** : les tondeuses avec Local Access activé se connectent via votre réseau local. Au moins une tondeuse compatible doit avoir Local Access activé. Une tondeuse injoignable pour l’instant continue de réessayer.\n\nLocal Access se gère dans [Authentification du compte]({integration_device_url}).",
+                "data": {
+                    "connection_mode": "Mode de connexion"
+                }
+            },
+            "confirm_cloud": {
+                "title": "Passer en mode Cloud ?",
+                "description": "En mode Cloud, les connexions locales ne sont plus utilisées et les appareils compatibles se reconnectent via Mammotion Cloud.\n\nLocal Access est encore activé sur ces appareils :\n{devices}\n\nVous pouvez le désactiver dans [Authentification du compte]({integration_device_url}).",
+                "submit": "Passer en Cloud"
+            },
+            "confirm_cloud_plain": {
+                "title": "Passer en mode Cloud ?",
+                "description": "En mode Cloud, les connexions locales ne sont plus utilisées et les appareils compatibles se reconnectent via Mammotion Cloud.",
+                "submit": "Passer en Cloud"
+            },
+            "local_access_cloud": {
+                "title": "Tondeuses du compte",
+                "description": "Mode de connexion : **Cloud**. Local Access s’active et se désactive dans [Authentification du compte]({integration_device_url}) ; Home Assistant ne le modifie pas.\n\n{device_rows}\n\nLocal Access est activé alors que le mode Cloud est utilisé. Désactivez-le pour arrêter le service WebSocket local. Local Access ne peut pas être activé en mode Cloud.",
+                "submit": "Fermer"
+            },
+            "local_access_local": {
+                "title": "Tondeuses du compte",
+                "description": "Mode de connexion : **Local**. Local Access s’active et se désactive dans [Authentification du compte]({integration_device_url}) ; Home Assistant ne le modifie pas.\n\n{device_rows}\n\nCes tondeuses se connectent via votre réseau local. Désactiver Local Access déconnecte la tondeuse. Pour l’activer, reconnectez-vous dans [Authentification du compte]({integration_device_url}) et activez-le là-bas, puis appuyez sur Actualiser dans le panneau Mammotion.",
+                "submit": "Fermer"
+            },
+            "logout": {
+                "title": "Se déconnecter ?",
+                "description": "Home Assistant se déconnecte de ce compte Mammotion et arrête toutes les connexions aux tondeuses. L’intégration reste installée ; reconnectez-vous depuis le panneau Mammotion. Pour changer de compte, déconnectez-vous puis connectez-vous avec l’autre compte ; les tondeuses du compte actuel sont alors retirées de Home Assistant. Les cartes, rapports de tonte et historiques de pannes enregistrés sur ce Home Assistant sont supprimés.\n\nLocal Access est encore activé sur :\n{devices}\n\nHome Assistant ne peut pas le désactiver. Désactivez-le dans [Authentification du compte]({integration_device_url}) si vous n’utilisez plus le mode local.",
+                "submit": "Se déconnecter"
+            },
+            "logout_plain": {
+                "title": "Se déconnecter ?",
+                "description": "Home Assistant se déconnecte de ce compte Mammotion et arrête toutes les connexions aux tondeuses. L’intégration reste installée ; reconnectez-vous depuis le panneau Mammotion. Pour changer de compte, déconnectez-vous puis connectez-vous avec l’autre compte ; les tondeuses du compte actuel sont alors retirées de Home Assistant. Les cartes, rapports de tonte et historiques de pannes enregistrés sur ce Home Assistant sont supprimés.",
+                "submit": "Se déconnecter"
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "Échec de l’authentification locale (auth_timeout): La tondeuse n’a reçu aucune authentification valide dans les 10 secondes. Réessayez et consultez les journaux de connexion locale si le problème persiste.",
+            "local_auth_subnet_mismatch": "Échec de la connexion locale (subnet_mismatch): La tondeuse a refusé la connexion locale car l’adresse source de Home Assistant est hors du sous-réseau autorisé. Vérifiez les adresses IP et les masques de sous-réseau ; avec Docker, une machine virtuelle ou un VLAN, vérifiez l’IP de sortie vue par la tondeuse et la configuration réseau.",
+            "local_auth_invalid_json": "Échec de l’authentification locale (invalid_json): La tondeuse a refusé le format du message d’authentification. Vérifiez la compatibilité de l’intégration et du micrologiciel.",
+            "local_auth_invalid_ticket_fields": "Échec de l’authentification locale (invalid_ticket_fields): Des champs du ticket local sont absents, vides ou trop longs. Reconnectez-vous pour obtenir un nouveau ticket. Si le problème persiste, vérifiez la compatibilité des versions.",
+            "local_auth_invalid_ticket": "Échec de l’authentification locale (invalid_ticket): Le ticket local est invalide. Reconnectez-vous pour obtenir un ticket valide.",
+            "local_auth_no_device_cred": "Échec de l’authentification locale (no_device_cred): La tondeuse ne dispose pas des identifiants IoT nécessaires pour vérifier la signature du ticket. Vérifiez leur configuration sur l’appareil ou contactez l’assistance.",
+            "local_auth_device_name_mismatch": "Échec de l’authentification locale (device_name_mismatch): Le nom de l’appareil dans le ticket ne correspond pas à la tondeuse. Vérifiez que le nom sélectionné et l’IP locale désignent la même tondeuse.",
+            "local_auth_product_key_mismatch": "Échec de l’authentification locale (product_key_mismatch): La clé produit du ticket ne correspond pas à la tondeuse. Vérifiez l’association de l’appareil et les informations produit, puis obtenez un nouveau ticket.",
+            "local_auth_sign_mismatch": "Échec de l’authentification locale (sign_mismatch): La vérification de la signature du ticket a échoué. Obtenez un nouveau ticket ; si le problème persiste, vérifiez que les identifiants de l’appareil et du cloud correspondent.",
+            "local_auth_ticket_expired": "Échec de l’authentification locale (ticket_expired): Le ticket local a expiré ou se trouve hors de sa période de validité. Obtenez un nouveau ticket et vérifiez les horloges de l’appareil et du serveur.",
+            "local_auth_ticket_iat_invalid": "Échec de l’authentification locale (ticket_iat_invalid): La date d’émission du ticket est hors de la fenêtre autorisée. Synchronisez les horloges de l’appareil et du serveur, puis obtenez un nouveau ticket.",
+            "local_auth_allowed_ip_mismatch": "Échec de l’authentification locale (allowed_ip_mismatch): L’IP du ticket ne correspond pas à l’IP source vue par la tondeuse. Vérifiez l’IP du client local et l’adresse de sortie Docker/NAT, puis obtenez un ticket pour l’adresse vue par la tondeuse.",
+            "local_auth_too_many_clients": "La tondeuse a refusé la connexion locale (too_many_clients) : elle a déjà trop de clients locaux. Réessayez plus tard.",
+            "local_auth_non_ipv4": "La tondeuse a refusé la connexion locale (non_ipv4) : l’adresse distante n’est pas en IPv4. Vérifiez le chemin réseau entre Home Assistant et la tondeuse.",
+            "local_auth_ticket_invalid": "Le ticket local n’est plus valable (ticket_invalid). Si la commande locale a été désactivée sur la tondeuse, réactivez-la puis rechargez l’intégration.",
+            "local_auth_ticket_revoked": "Ce ticket local a été révoqué (ticket_revoked). Un nouveau ticket sera demandé.",
+            "local_auth_ticket_stale": "Le nouveau ticket n’expire pas plus tard que le ticket actuel (ticket_stale). Un nouveau ticket sera demandé.",
+            "local_auth_relogin": "La connexion locale a échoué. Connectez-vous à nouveau.",
+            "local_auth_unknown": "Échec de l’authentification locale (unknown): La tondeuse a refusé l’authentification locale sans fournir de code d’erreur reconnu. Consultez les journaux d’authentification de l’appareil.",
+            "no_local_devices": "Aucune tondeuse à proximité n’a été trouvée.",
+            "local_device_not_found": "La tondeuse sélectionnée n’est plus disponible.",
+            "local_network_unavailable": "La tondeuse a été découverte, mais Home Assistant n’a pas pu établir la connexion locale. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation AP, le VLAN, le pare-feu ou les règles du port TCP 7681 ne bloquent pas l’accès.",
+            "device_bound_other_user": "Cette tondeuse est liée à un autre compte. Demandez au propriétaire de la dissocier.",
+            "cannot_connect": "Failed to connect to Mammotion servers. Please check your internet connection and try again.",
+            "invalid_auth": "Authentication failed. Please check your credentials and try again.",
+            "invalid_input": "Invalid input provided. Please check your entries.",
+            "unknown": "An unexpected error occurred. Please try again.",
+            "local_device_name_missing": "Seule l’IP de l’appareil a été trouvée. Relancez la détection ou saisissez l’identifiant réel de l’appareil.",
+            "reauth_required": "Votre connexion Mammotion n’est plus valide. Reconnectez-vous (invite dans le panneau Mammotion ou sous Paramètres → Appareils et services), puis réessayez.",
+            "device_list_failed": "Impossible de charger les tondeuses du compte. Vérifiez le compte et réessayez.",
+            "local_query_failed": "Impossible de lire l’état de Local Access. Le mode n’a pas été modifié. Réessayez.",
+            "local_query_stale": "Impossible de lire l’état actuel de Local Access. Le dernier état connu est affiché.",
+            "no_compatible_devices": "Aucun appareil compatible trouvé. Le mode local n’est pas disponible pour ce compte.",
+            "no_local_access_enabled": "Aucun appareil n’a Local Access activé. Activez Local Access sur au moins un appareil avant de passer en mode local (lien ci-dessus).",
+            "no_local_mower_reachable": "Les tondeuses avec Local Access activé sont hors ligne ou n’ont pas encore d’adresse LAN ; en mode local aucune tondeuse ne pourrait se connecter. Allumez la tondeuse, connectez-la au Wi-Fi puis réessayez.",
+            "local_device_host_required": "Saisissez l’adresse IPv4 de la tondeuse (surtout si l’IP cloud est vide ou si le réseau local est injoignable)."
+        },
+        "abort": {
+            "already_configured": "Une entrée Mammotion Cloud est déjà configurée.",
+            "logged_out": "Déconnecté. Reconnectez-vous depuis le panneau Mammotion pour vous reconnecter.",
+            "already_logged_out": "Ce compte est déjà déconnecté. Connectez-vous depuis le panneau Mammotion."
+        },
+        "device_status": {
+            "device_name": "Appareil",
+            "cloud_support": "Prise en charge Cloud",
+            "local_access": "Local Access",
+            "iot_status": "État IoT",
+            "lan_status": "État LAN",
+            "connection_status": "Connexion",
+            "availability": "Disponibilité",
+            "supported": "Pris en charge",
+            "unsupported": "Non pris en charge",
+            "local_on": "Activé",
+            "local_off": "Désactivé",
+            "online": "En ligne",
+            "offline": "Hors ligne",
+            "lan_available": "Disponible",
+            "lan_unavailable": "Indisponible",
+            "lan_unreachable": "Injoignable",
+            "lan_subnet_mismatch": "Autre sous-réseau",
+            "connected": "Connecté",
+            "disconnected": "Déconnecté",
+            "failed": "Échec",
+            "yes": "Oui",
+            "no": "Non",
+            "unknown": "Inconnu"
+        }
+    },
+    "entity": {
+        "button": {
+            "start_planned_mowing": {
+                "name": "Démarrer la tâche planifiée"
+            },
+            "cancel_return_to_dock": {
+                "name": "Annuler le retour à la station"
+            },
+            "end_current_job": {
+                "name": "Terminer la tâche en cours"
+            }
+        },
+        "number": {
+            "immediate_knife_height": {
+                "name": "Hauteur de coupe du travail"
+            }
+        },
+        "sensor": {
+            "device_nickname": {
+                "name": "Surnom de l’appareil"
+            },
+            "model": {
+                "name": "Modèle"
+            },
+            "version": {
+                "name": "Version"
+            },
+            "online": {
+                "name": "État en ligne",
+                "state": {
+                    "offline": "Hors ligne",
+                    "online": "En ligne"
+                }
+            },
+            "main_status": {
+                "name": "État de l’appareil",
+                "state": {
+                    "mowing": "Tonte",
+                    "paused": "En pause",
+                    "returning": "Retour à la station",
+                    "standby": "En veille",
+                    "docked": "À la station",
+                    "charging": "En charge",
+                    "mapping": "Cartographie",
+                    "updating": "Mise à jour du firmware",
+                    "error": "Erreur",
+                    "offline": "Hors ligne",
+                    "other": "Autre"
+                }
+            },
+            "self_check_status": {
+                "name": "État de l’autodiagnostic",
+                "state": {
+                    "10": "Aucune anomalie",
+                    "11": "Statut d’arrêt d’urgence activé",
+                    "12": "Bouton STOP enfoncé",
+                    "13": "Clé de sécurité non insérée",
+                    "14": "Châssis suspendu",
+                    "15": "Robot incliné",
+                    "16": "Robot renversé",
+                    "17": "Pare-chocs latéral : non installé",
+                    "20": "Tonte sous la pluie",
+                    "21": "Batterie faible du robot",
+                    "23": "Il est actuellement dans une période sans tonte",
+                    "24": "La station de référence RTK a été déplacée",
+                    "25": "Le robot est en dehors de la zone de tonte",
+                    "26": "Erreur du moteur du moyeu de roue",
+                    "27": "Défaut moteur de coupe",
+                    "29": "La station de charge a été déplacée",
+                    "30": "Aucune carte",
+                    "31": "Protection animaux",
+                    "34": "Protection pluie",
+                    "35": "Couvercle batterie ouvert",
+                    "40": "Base déconnectée",
+                    "41": "Le signal satellite du robot est faible",
+                    "42": "Positionnement en panne",
+                    "43": "iNavi non prêt",
+                    "44": "Protection enfants",
+                    "45": "Protection piétons"
+                }
+            },
+            "battery_level": {
+                "name": "Niveau de batterie"
+            },
+            "wifi_enable": {
+                "name": "État du Wi-Fi",
+                "state": {
+                    "connected": "Connecté",
+                    "disconnected": "Déconnecté"
+                }
+            },
+            "wifi_signal_grid": {
+                "name": "Signal Wi-Fi"
+            },
+            "four_g_signal_grid": {
+                "name": "Signal 4G"
+            },
+            "local_connection_status": {
+                "name": "État de la connexion locale",
+                "state": {
+                    "connecting": "Connexion en cours",
+                    "connected": "Connecté",
+                    "reconnecting": "Reconnexion en cours",
+                    "disconnected": "Déconnecté",
+                    "failed": "Échec de la connexion"
+                }
+            },
+            "work_area": {
+                "name": "Surface travaillée"
+            },
+            "remain_area": {
+                "name": "Surface restante"
+            },
+            "work_progress": {
+                "name": "Progression du travail"
+            },
+            "elapsed_time": {
+                "name": "Temps écoulé"
+            },
+            "left_time": {
+                "name": "Temps restant"
+            },
+            "mileage": {
+                "name": "Kilométrage d’entretien"
+            },
+            "work_time": {
+                "name": "Temps de fonctionnement"
+            },
+            "bat_cycles": {
+                "name": "Cycles de batterie"
+            },
+            "blade_used_time": {
+                "name": "Durée d’utilisation des lames"
+            },
+            "task_report": {
+                "name": "Rapport de tâche",
+                "state_attributes": {
+                    "report_id": {
+                        "name": "ID du rapport"
+                    },
+                    "update_time": {
+                        "name": "Mise à jour"
+                    },
+                    "job_name": {
+                        "name": "Nom de la tâche"
+                    },
+                    "job_id": {
+                        "name": "ID de la tâche"
+                    },
+                    "device_name": {
+                        "name": "Nom de l'appareil"
+                    },
+                    "job_type": {
+                        "name": "Type de tâche",
+                        "state": {
+                            "single": "Tâche ponctuelle",
+                            "scheduled": "Tâche planifiée",
+                            "drop_mow": "Tonte ponctuelle"
+                        }
+                    },
+                    "job_status": {
+                        "name": "État de la tâche",
+                        "state": {
+                            "unknown": "Inconnu",
+                            "working": "En cours",
+                            "paused": "En pause",
+                            "user_ended": "Terminée par l'utilisateur",
+                            "interrupted": "Interrompue de façon inattendue",
+                            "completed": "Terminée"
+                        }
+                    },
+                    "completion": {
+                        "name": "Progression"
+                    },
+                    "start_time": {
+                        "name": "Début"
+                    },
+                    "end_time": {
+                        "name": "Fin"
+                    },
+                    "duration": {
+                        "name": "Durée"
+                    },
+                    "energy_consumption": {
+                        "name": "Consommation d'énergie"
+                    },
+                    "area": {
+                        "name": "Surface"
+                    },
+                    "speed": {
+                        "name": "Vitesse"
+                    },
+                    "path_spacing": {
+                        "name": "Espacement des passages"
+                    },
+                    "cut_height": {
+                        "name": "Hauteur de coupe"
+                    },
+                    "remaining_area": {
+                        "name": "Surface restante"
+                    },
+                    "remaining_time": {
+                        "name": "Temps restant"
+                    },
+                    "continue_work": {
+                        "name": "Reprendre la tâche",
+                        "state": {
+                            "yes": "Oui",
+                            "no": "Non"
+                        }
+                    },
+                    "needs_new_map": {
+                        "name": "Nouvelle carte requise"
+                    },
+                    "work_process": {
+                        "name": "Déroulement"
+                    },
+                    "power_level": {
+                        "name": "Niveau de puissance"
+                    },
+                    "speed_level": {
+                        "name": "Niveau de vitesse"
+                    },
+                    "material": {
+                        "name": "Matériau"
+                    },
+                    "work_modes": {
+                        "name": "Modes de travail"
+                    },
+                    "task_reports": {
+                        "name": "Rapports récents"
+                    },
+                    "live_connect_pending": {
+                        "name": "Connexion en temps réel en attente"
+                    }
+                }
+            },
+            "error_code": {
+                "name": "Code d’erreur"
+            },
+            "last_online": {
+                "name": "Dernière connexion"
+            },
+            "next_scheduled_job": {
+                "name": "Prochaine tâche planifiée",
+                "state_attributes": {
+                    "task_name": {
+                        "name": "Nom de la tâche"
+                    },
+                    "plan_id": {
+                        "name": "ID du plan"
+                    },
+                    "trigger_time": {
+                        "name": "Heure planifiée"
+                    },
+                    "weekdays": {
+                        "name": "Jours de répétition"
+                    },
+                    "zone_count": {
+                        "name": "Zones de travail"
+                    },
+                    "cutting_height_mm": {
+                        "name": "Hauteur de coupe"
+                    },
+                    "speed": {
+                        "name": "Vitesse"
+                    }
+                }
+            }
+        },
+        "select": {
+            "immediate_work_area": {
+                "name": "Zone de travail immédiate"
+            },
+            "oauth_task_select": {
+                "name": "Tâche planifiée",
+                "state_attributes": {
+                    "trigger_time": {
+                        "name": "Heure de début"
+                    },
+                    "weekdays": {
+                        "name": "Jours de répétition"
+                    },
+                    "enabled": {
+                        "name": "Activé"
+                    },
+                    "zone_count": {
+                        "name": "Nombre de zones"
+                    },
+                    "speed": {
+                        "name": "Vitesse"
+                    },
+                    "cutting_height_mm": {
+                        "name": "Hauteur de coupe"
+                    },
+                    "path_spacing_cm": {
+                        "name": "Espacement"
+                    },
+                    "scheduled_jobs": {
+                        "name": "Tâches planifiées"
+                    }
+                }
+            }
+        },
+        "lawn_mower": {
+            "lawn_mower": {
+                "name": "Tondeuse"
+            }
+        },
+        "device_tracker": {
+            "device_tracker": {
+                "name": "Position"
+            }
+        },
+        "binary_sensor": {
+            "charging": {
+                "name": "En charge"
+            },
+            "problem": {
+                "name": "Problème"
+            }
+        }
+    },
+    "services": {
+        "start_mowing": {
+            "name": "Start Mowing",
+            "description": "Compatibility: start mowing without a saved plan. New automations should use lawn_mower.start_mowing.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                },
+                "areas": {
+                    "name": "Zones",
+                    "description": "Noms des zones affichés dans le panneau, ou \"Toutes les zones\". Pour cette tâche uniquement ; vide = zones choisies dans le panneau."
+                }
+            }
+        },
+        "start_planned_mowing": {
+            "name": "Start Planned Mowing",
+            "description": "Vendor extension: start a saved plan from the Select entity. Not available on the official lawn_mower entity.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                },
+                "task_name": {
+                    "name": "Task Name",
+                    "description": "Plan/task name to start"
+                }
+            }
+        },
+        "pause_mowing": {
+            "name": "Pause Mowing",
+            "description": "Compatibility: pause mowing. New automations should use lawn_mower.pause.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "resume_mowing": {
+            "name": "Resume Mowing",
+            "description": "Resume a paused job. lawn_mower.start_mowing also resumes when activity is paused.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "return_to_dock": {
+            "name": "Return to Dock",
+            "description": "Compatibility: return to dock. New automations should use lawn_mower.dock.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "cancel_return_to_dock": {
+            "name": "Cancel Return to Dock",
+            "description": "Vendor extension: cancel return to dock. Not available on the official lawn_mower entity.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "end_current_job": {
+            "name": "End Current Job",
+            "description": "Vendor extension: end the current mowing job. Not available on the official lawn_mower entity.",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        }
+    },
+    "notification": {
+        "no_devices_title": "Mammotion SDK",
+        "no_devices_message": "Le compte Mammotion est configuré, mais aucun appareil n’a été trouvé. Si le compte est nouveau ou si les appareils ne sont pas encore associés, vérifiez qu’ils ont été ajoutés dans l’application Mammotion.",
+        "sse_connecting_title": "Mammotion – connexion aux mises à jour en direct",
+        "sse_connecting_message": "L’intégration est chargée. L’état en temps réel s’affichera une fois la connexion aux notifications du cloud établie. Les commandes restent désactivées jusqu’à ce que la tondeuse soit en ligne.",
+        "local_network_title": "Connexion locale Mammotion indisponible",
+        "local_network_message": "Home Assistant ne peut pas se connecter à la tondeuse {device_id} à l’adresse {host}. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation des clients, les règles VLAN ou le pare-feu ne bloquent pas le port TCP 7681. L’intégration continue les tentatives en arrière-plan."
+    },
+    "issues": {
+        "local_network_unavailable": {
+            "title": "Connexion locale Mammotion indisponible",
+            "description": "Home Assistant ne peut pas se connecter à la tondeuse {device_id} à l’adresse {host}. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation des clients, les règles VLAN ou le pare-feu ne bloquent pas le port TCP 7681. L’intégration continue les tentatives en arrière-plan."
+        }
+    }
+}

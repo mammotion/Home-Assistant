@@ -1,0 +1,865 @@
+{
+    "exceptions": {
+        "firmware_upgrading": {
+            "message": "设备正在升级，暂时无法执行操作，请等待升级完成。"
+        },
+        "unbound": {
+            "message": "设备已解绑，请在 App 中重新绑定后再操作。"
+        },
+        "battery": {
+            "message": "车辆电量不足，无法开始作业，请充电至 30% 或以上后重试。"
+        },
+        "offline": {
+            "message": "设备已离线，请检查连接后重试。"
+        },
+        "network_dns": {
+            "message": "无法连接 Mammotion 云端，请检查 Home Assistant 的网络与 DNS 后重试。"
+        },
+        "network_unreachable": {
+            "message": "Home Assistant 无法访问外网，请检查网络连接后重试。"
+        },
+        "network_disconnected": {
+            "message": "云端连接中断，请稍后重试。"
+        },
+        "local_disconnected": {
+            "message": "本地连接已断开，请检查设备连接后重试。"
+        },
+        "standby": {
+            "message": "设备未处于待机状态，无法开始作业。"
+        },
+        "status_check": {
+            "message": "设备状态自检未通过，无法开始作业，请检查设备状态。"
+        },
+        "area_missing": {
+            "message": "没有可用的作业区域，请刷新地图后重试。"
+        },
+        "area_stale": {
+            "message": "所选区域已失效，请刷新地图后重新选择。"
+        },
+        "no_task": {
+            "message": "未选择计划作业，请先选择计划。"
+        },
+        "command_failed": {
+            "message": "作业指令发送失败，请检查设备状态后重试。"
+        },
+        "request_failed": {
+            "message": "请求失败，请稍后重试。"
+        },
+        "timeout": {
+            "message": "请求超时，请检查设备连接后重试。"
+        },
+        "auth": {
+            "message": "登录已失效，请重新登录。"
+        },
+        "knife_unsupported": {
+            "message": "该设备不支持通过此选项调节刀高。"
+        },
+        "unknown_device": {
+            "message": "未找到设备：{device}。"
+        },
+        "multiple_entries": {
+            "message": "设备 {device} 存在于多个 Mammotion 集成中，请指定 entry_id。"
+        },
+        "invalid_task": {
+            "message": "所选计划无效：{task}。"
+        },
+        "height_range": {
+            "message": "刀高应在 {minimum}～{maximum} 毫米之间，步长为 {step} 毫米。"
+        }
+    },
+    "config": {
+        "auth": {
+            "description": "请在浏览器中使用 **Mammotion 账号**登录（与手机 App 为同一账号）。完成后将自动返回 Home Assistant；若浏览器未打开，请选择下方 **打开网站**。"
+        },
+        "step": {
+            "user": {
+                "title": "连接方式",
+                "description": "请确认连接方式后，在浏览器中完成 Mammotion 账号登录。",
+                "data": {
+                    "connection_mode": "连接方式"
+                },
+                "submit": "继续登录"
+            },
+            "connection_mode": {
+                "title": "连接方式",
+                "description": "请确认连接方式后，在浏览器中完成 Mammotion 账号登录。",
+                "data": {
+                    "connection_mode": "连接方式"
+                },
+                "submit": "继续登录"
+            },
+            "auth": {
+                "title": "登录 Mammotion",
+                "description": "请在浏览器中使用 **Mammotion 账号**登录（与手机 App 为同一账号）。完成后将自动返回 Home Assistant；若浏览器未打开，请选择下方 **打开网站**。"
+            },
+            "local_device": {
+                "title": "选择割草机",
+                "description": "请选择账号下的一台割草机。每行展示名称、IP 和云端状态。若 IP 不完整，可在下方修正后继续。",
+                "data": {
+                    "local_device": "割草机",
+                    "local_device_host": "割草机 IP 地址",
+                    "local_client_ip": "割草机可达的 HA 局域网 IP（Docker 或桥接网络必填）",
+                    "local_device_name": "设备标识"
+                },
+                "data_description": {
+                    "local_device_host": "请填写与 Home Assistant 同一局域网的 IPv4 地址，并确保 7681 端口可达。",
+                    "local_client_ip": "Home Assistant 运行在 Docker 或桥接网络时必填。请填写宿主机在局域网中的 IPv4 地址（如 192.168.1.20）；不填的话，割草机无法回连 Home Assistant，本地模式连不上设备。",
+                    "local_device_name": "仅在发现到 IP 但未识别 Luba-… / Yuka-… 设备名时需要填写。"
+                },
+                "lan_prefix": "局域网",
+                "local_access_disabled": "(本地访问未开启)",
+                "status": {
+                    "online": "在线",
+                    "offline": "离线",
+                    "lan_unreachable": "局域网不可达",
+                    "unknown": "未知",
+                    "mowing": "割草中",
+                    "working": "作业中",
+                    "taskpaused": "任务暂停",
+                    "paused": "已暂停",
+                    "standby": "待机",
+                    "returning": "回充中",
+                    "charging": "充电中",
+                    "idle": "空闲",
+                    "docked": "在桩"
+                }
+            },
+            "cloud_device": {
+                "title": "选择割草机",
+                "description": "请选择账号下的一台割草机。每行显示名称和在线状态，列出的设备都可以选择。",
+                "data": {
+                    "cloud_device": "割草机"
+                }
+            },
+            "local_scan_failed": {
+                "title": "暂未发现局域网内的割草机",
+                "description": "尚未在局域网中发现割草机。若 App 中尚未绑定设备，请先在 Mammotion App 中添加。否则请确认设备已开机、与 Home Assistant 处于同一网络（含 Docker 网络设置），您可再次扫描或手动填写 IP。",
+                "menu_options": {
+                    "retry_local_scan": "再次扫描",
+                    "enter_manual_local": "手动填写 IP"
+                }
+            },
+            "reauth_confirm": {
+                "title": "重新登录",
+                "description": "登录状态已过期，请输入 client ID 与 client secret 以继续。",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "cloud_login": {
+                "title": "Mammotion SDK 设置",
+                "description": "使用 Mammotion 开发者 Open API 凭据登录。",
+                "data": {
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "app_login": {
+                "title": "Mammotion App 登录",
+                "description": "请输入 Mammotion App 的账号和密码。",
+                "data": {
+                    "username": "App 账号",
+                    "password": "App 密码"
+                }
+            },
+            "enter_manual_local": {
+                "title": "手动连接",
+                "description": "请填写割草机的局域网 IPv4 与设备标识。若 Home Assistant 运行在 Docker 或桥接网络，还需填写它的局域网 IP。",
+                "data": {
+                    "local_device_host": "割草机 IP 地址",
+                    "local_device_name": "设备标识",
+                    "local_client_ip": "割草机可达的 HA 局域网 IP（Docker 或桥接网络必填）"
+                },
+                "data_description": {
+                    "local_device_name": "请填写真实的 Luba-… / Yuka-… 标识，不要用自定义昵称。",
+                    "local_client_ip": "Home Assistant 运行在 Docker 或桥接网络时必填。请填写宿主机在局域网中的 IPv4 地址（如 192.168.1.20），并确认割草机能访问到。"
+                }
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "未能完成本地连接验证 (auth_timeout): 设备在连接后 10 秒内未收到有效鉴权。请重试；若持续发生，请检查本地连接日志。",
+            "local_auth_subnet_mismatch": "(subnet_mismatch) 设备拒绝本地连接：Home Assistant 的连接来源与设备不在允许的同一子网。请检查双方的 IP 地址和子网掩码；若使用 Docker、虚拟机或 VLAN，请检查设备实际看到的出口 IP 和网络配置。",
+            "local_auth_invalid_json": "未能完成本地连接验证 (invalid_json): 设备无法识别鉴权消息格式。请检查集成与设备固件版本是否兼容。",
+            "local_auth_invalid_ticket_fields": "未能完成本地连接验证 (invalid_ticket_fields): 本地票据字段缺失、为空或过长。请重新登录获取票据；若仍失败，请检查版本兼容性。",
+            "local_auth_invalid_ticket": "未能完成本地连接验证 (invalid_ticket): 本地票据无效。请重新登录获取有效票据。",
+            "local_auth_no_device_cred": "未能完成本地连接验证 (no_device_cred): 设备缺少 IoT 凭证，无法验证票据签名。请检查设备端凭证配置，或联系设备支持。",
+            "local_auth_device_name_mismatch": "未能完成本地连接验证 (device_name_mismatch): 票据中的设备名称与当前设备不一致。请检查所选设备名称和本地 IP 是否对应同一台设备。",
+            "local_auth_product_key_mismatch": "未能完成本地连接验证 (product_key_mismatch): 票据中的产品标识与设备不一致。请检查设备绑定及产品信息，重新获取票据。",
+            "local_auth_sign_mismatch": "未能完成本地连接验证 (sign_mismatch): 票据签名校验失败。请重新获取票据；若持续失败，请检查设备与云端的凭证配置是否一致。",
+            "local_auth_ticket_expired": "未能完成本地连接验证 (ticket_expired): 本地票据已过期或超出有效时间窗口。请重新获取票据，并检查设备与服务器时间。",
+            "local_auth_ticket_iat_invalid": "未能完成本地连接验证 (ticket_iat_invalid): 票据签发时间不在允许范围内。请检查设备与服务器时间同步后重新获取票据。",
+            "local_auth_allowed_ip_mismatch": "未能完成本地连接验证 (allowed_ip_mismatch): 票据绑定的客户端 IP 与设备实际看到的连接 IP 不一致。请检查本地客户端 IP 配置及 Docker/NAT 出口地址，使用设备实际看到的地址重新获取票据。",
+            "local_auth_too_many_clients": "设备拒绝本地连接 (too_many_clients)：当前连接数已满。请稍后重试。",
+            "local_auth_non_ipv4": "设备拒绝本地连接 (non_ipv4)：对端地址不是 IPv4。请检查 Home Assistant 到设备的网络。",
+            "local_auth_ticket_invalid": "本地短票已失效 (ticket_invalid)。若设备关闭了本地连接，请在设备端重新打开后重新加载集成。",
+            "local_auth_ticket_revoked": "这张本地短票已作废 (ticket_revoked)，将重新申请短票。",
+            "local_auth_ticket_stale": "新短票的失效时间不比当前票更晚 (ticket_stale)，将重新申请短票。",
+            "local_auth_relogin": "本地连接失败。请重新登录后再试。",
+            "local_auth_unknown": "未能完成本地连接验证 (unknown): 设备拒绝本地鉴权，未提供可识别的错误码。请检查设备端鉴权日志。",
+            "cannot_connect": "暂时无法连接 Mammotion 服务器，请检查网络后重试。",
+            "invalid_auth": "未能验证登录信息，请核对后重试。",
+            "unknown": "出现意外情况，您可稍后重试。",
+            "invalid_input": "部分填写内容需要核对，请检查后继续。",
+            "empty_client_id": "请填写 Client ID。",
+            "client_id_too_short": "Client ID 至少 3 个字符。",
+            "client_id_too_long": "Client ID 不超过 200 个字符。",
+            "empty_client_secret": "请填写 Client Secret。",
+            "client_secret_too_short": "Client Secret 至少 6 个字符。",
+            "client_secret_too_long": "Client Secret 不超过 500 个字符。",
+            "no_local_devices": "暂未发现附近的割草机，请确认与 Home Assistant 处于同一局域网。",
+            "local_device_not_found": "该割草机当前不可用，您可再次扫描。",
+            "local_network_unavailable": "已发现设备，但尚未建立本地连接。请确认与 Home Assistant 处于同一 Wi‑Fi 或局域网，且 AP 隔离、VLAN、防火墙或 7681 端口未阻止访问。",
+            "device_bound_other_user": "该割草机已绑定其他 Mammotion 账号，需由账号持有人解除绑定后再连接。",
+            "local_device_name_missing": "仅识别到 IP，未获取设备名称。请再次扫描或手动填写设备标识。",
+            "local_manual_connect_failed": "暂无法通过当前账号连接，请核对绑定关系、设备名称、局域网及 7681 端口。",
+            "local_device_host_required": "请填写割草机 IPv4 地址（云端无 IP 或局域网不可达时尤其需要）。",
+            "ha_local_access_disabled": "这台割草机的本地访问未开启，无法选择。",
+            "ha_local_firmware_unsupported": "这台割草机的固件版本不支持本地访问，无法选择。",
+            "cloud_device_offline": "这台割草机当前离线，无法选择。",
+            "cloud_device_unsupported": "这台割草机的机型暂不支持，无法选择。",
+            "cloud_model_support_unknown": "暂时无法确认机型是否支持，请刷新后再试。",
+            "cloud_device_not_found": "该割草机当前不可用，请刷新后再试。",
+            "no_cloud_devices": "这个账号下没有割草机。",
+            "pkce_reauth_required": "此配置使用较早的登录方式，请在浏览器中重新登录，或移除后重新添加集成。"
+        },
+        "abort": {
+            "already_configured": "只能添加一次。请在已有条目的设置里切换云端或本地。",
+            "reauth_successful": "已重新登录。",
+            "oauth_implementation_unavailable": "登录功能尚未就绪。请重启 Home Assistant，确认版本为 2024.2 或更高，然后重新添加集成。",
+            "cannot_connect": "暂时无法连接 Mammotion 服务器，请检查网络后重试。",
+            "invalid_auth": "未能完成登录，请核对 Mammotion 账号后重试。",
+            "unknown": "添加集成时遇到问题，您可查看日志后重试。",
+            "missing_configuration": "配置信息不完整，请重新添加集成。"
+        }
+    },
+    "selector": {
+        "connection_mode": {
+            "options": {
+                "cloud": "云端",
+                "local": "本地"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "设置",
+                "description": "选择要修改的内容（作用于当前 Mammotion 账号）。",
+                "data": {
+                    "connection_mode": "通信方式"
+                },
+                "menu_options": {
+                    "connection_mode": "连接设置（云端 / 本地模式）",
+                    "local_access": "当前账号设备情况",
+                    "logout": "退出登录"
+                }
+            },
+            "local_device": {
+                "title": "选择割草机",
+                "description": "请选择账号下的一台割草机。每行展示名称、IP 和云端状态。若 IP 不完整，可在下方修正后继续。",
+                "data": {
+                    "local_device": "割草机",
+                    "local_device_host": "割草机 IP 地址",
+                    "local_client_ip": "割草机可达的 HA 局域网 IP（Docker 或桥接网络必填）",
+                    "local_device_name": "设备标识"
+                },
+                "data_description": {
+                    "local_device_host": "请填写与 Home Assistant 同一局域网的 IPv4 地址，并确保 7681 端口可达。",
+                    "local_client_ip": "Home Assistant 运行在 Docker 或桥接网络时必填。请填写宿主机在局域网中的 IPv4 地址（如 192.168.1.20）；不填的话，割草机无法回连 Home Assistant，本地模式连不上设备。",
+                    "local_device_name": "仅在发现到 IP 但未识别 Luba-… / Yuka-… 设备名时需要填写。"
+                },
+                "lan_prefix": "局域网",
+                "local_access_disabled": "(本地访问未开启)",
+                "status": {
+                    "online": "在线",
+                    "offline": "离线",
+                    "lan_unreachable": "局域网不可达",
+                    "unknown": "未知",
+                    "mowing": "割草中",
+                    "working": "作业中",
+                    "taskpaused": "任务暂停",
+                    "paused": "已暂停",
+                    "standby": "待机",
+                    "returning": "回充中",
+                    "charging": "充电中",
+                    "idle": "空闲",
+                    "docked": "在桩"
+                }
+            },
+            "local_scan_failed": {
+                "title": "暂未发现局域网内的割草机",
+                "description": "尚未在局域网中发现割草机。若 App 中尚未绑定设备，请先在 Mammotion App 中添加。否则请确认设备已开机、与 Home Assistant 处于同一网络（含 Docker 网络设置），您可再次扫描或手动填写 IP。",
+                "menu_options": {
+                    "retry_local_scan": "再次扫描",
+                    "enter_manual_local": "手动填写 IP"
+                }
+            },
+            "login": {
+                "title": "登录",
+                "description": "此条目为旧版登录方式。请填写 Mammotion App 账号与密码，或删除集成后重新添加以使用网页账号密码登录。",
+                "data": {
+                    "username": "App 账号",
+                    "password": "App 密码",
+                    "client_id": "client_id",
+                    "client_secret": "client_secret"
+                }
+            },
+            "enter_manual_local": {
+                "title": "手动连接",
+                "description": "请填写割草机的局域网 IPv4 与设备标识。若 Home Assistant 运行在 Docker 或桥接网络，还需填写它的局域网 IP。",
+                "data": {
+                    "local_device_host": "割草机 IP 地址",
+                    "local_device_name": "设备标识",
+                    "local_client_ip": "割草机可达的 HA 局域网 IP（Docker 或桥接网络必填）"
+                },
+                "data_description": {
+                    "local_device_name": "请填写真实的 Luba-… / Yuka-… 标识，不要用自定义昵称。",
+                    "local_client_ip": "Home Assistant 运行在 Docker 或桥接网络时必填。请填写宿主机在局域网中的 IPv4 地址（如 192.168.1.20），并确认割草机能访问到。"
+                }
+            },
+            "connection_mode": {
+                "title": "连接设置",
+                "description": "连接模式对账号下所有割草机生效。\n\n**云端**：通过 Mammotion 云连接割草机。\n**本地**：已开启 Local Access 的割草机通过局域网连接。至少要有一台支持的割草机开启了 Local Access。暂时连不上的割草机会在后台继续重试。\n\nLocal Access 在 [账号认证]({integration_device_url}) 中管理。",
+                "data": {
+                    "connection_mode": "连接模式"
+                }
+            },
+            "confirm_cloud": {
+                "title": "切换到云端模式？",
+                "description": "切换到云端模式后将停止使用本地连接，支持的设备改为通过 Mammotion 云重新连接。\n\n以下设备仍开启着 Local Access：\n{devices}\n\n可以在 [账号认证]({integration_device_url}) 中关闭。",
+                "submit": "切换到云端"
+            },
+            "confirm_cloud_plain": {
+                "title": "切换到云端模式？",
+                "description": "切换到云端模式后将停止使用本地连接，支持的设备改为通过 Mammotion 云重新连接。",
+                "submit": "切换到云端"
+            },
+            "local_access_cloud": {
+                "title": "当前账号设备情况",
+                "description": "当前连接模式：**云端**。Local Access 在 [账号认证]({integration_device_url}) 中开启或关闭，Home Assistant 不会修改它。\n\n{device_rows}\n\n云端模式下 Local Access 仍处于开启状态，建议关闭以停止设备端的本地 WebSocket 服务。云端模式下不能开启 Local Access。",
+                "submit": "关闭"
+            },
+            "local_access_local": {
+                "title": "当前账号设备情况",
+                "description": "当前连接模式：**本地**。Local Access 在 [账号认证]({integration_device_url}) 中开启或关闭，Home Assistant 不会修改它。\n\n{device_rows}\n\n这些割草机通过局域网连接。关闭 Local Access 后该割草机会断开。如需开启，请在 [账号认证]({integration_device_url}) 中重新登录后开启，然后在 Mammotion 面板点刷新以连接该割草机。",
+                "submit": "关闭"
+            },
+            "logout": {
+                "title": "退出登录？",
+                "description": "Home Assistant 会退出该 Mammotion 账号并停止所有割草机连接。集成会保留，之后可在 Mammotion 面板重新登录。如需切换账号，退出后用另一个账号登录即可，当前账号的割草机会从 Home Assistant 中移除。本机缓存的地图、作业报告和故障记录会被删除。\n\n以下设备仍开启着 Local Access：\n{devices}\n\nHome Assistant 无法关闭它。如不再使用本地模式，请在 [账号认证]({integration_device_url}) 中关闭。",
+                "submit": "退出登录"
+            },
+            "logout_plain": {
+                "title": "退出登录？",
+                "description": "Home Assistant 会退出该 Mammotion 账号并停止所有割草机连接。集成会保留，之后可在 Mammotion 面板重新登录。如需切换账号，退出后用另一个账号登录即可，当前账号的割草机会从 Home Assistant 中移除。本机缓存的地图、作业报告和故障记录会被删除。",
+                "submit": "退出登录"
+            }
+        },
+        "error": {
+            "local_auth_auth_timeout": "未能完成本地连接验证 (auth_timeout): 设备在连接后 10 秒内未收到有效鉴权。请重试；若持续发生，请检查本地连接日志。",
+            "local_auth_subnet_mismatch": "(subnet_mismatch) 设备拒绝本地连接：Home Assistant 的连接来源与设备不在允许的同一子网。请检查双方的 IP 地址和子网掩码；若使用 Docker、虚拟机或 VLAN，请检查设备实际看到的出口 IP 和网络配置。",
+            "local_auth_invalid_json": "未能完成本地连接验证 (invalid_json): 设备无法识别鉴权消息格式。请检查集成与设备固件版本是否兼容。",
+            "local_auth_invalid_ticket_fields": "未能完成本地连接验证 (invalid_ticket_fields): 本地票据字段缺失、为空或过长。请重新登录获取票据；若仍失败，请检查版本兼容性。",
+            "local_auth_invalid_ticket": "未能完成本地连接验证 (invalid_ticket): 本地票据无效。请重新登录获取有效票据。",
+            "local_auth_no_device_cred": "未能完成本地连接验证 (no_device_cred): 设备缺少 IoT 凭证，无法验证票据签名。请检查设备端凭证配置，或联系设备支持。",
+            "local_auth_device_name_mismatch": "未能完成本地连接验证 (device_name_mismatch): 票据中的设备名称与当前设备不一致。请检查所选设备名称和本地 IP 是否对应同一台设备。",
+            "local_auth_product_key_mismatch": "未能完成本地连接验证 (product_key_mismatch): 票据中的产品标识与设备不一致。请检查设备绑定及产品信息，重新获取票据。",
+            "local_auth_sign_mismatch": "未能完成本地连接验证 (sign_mismatch): 票据签名校验失败。请重新获取票据；若持续失败，请检查设备与云端的凭证配置是否一致。",
+            "local_auth_ticket_expired": "未能完成本地连接验证 (ticket_expired): 本地票据已过期或超出有效时间窗口。请重新获取票据，并检查设备与服务器时间。",
+            "local_auth_ticket_iat_invalid": "未能完成本地连接验证 (ticket_iat_invalid): 票据签发时间不在允许范围内。请检查设备与服务器时间同步后重新获取票据。",
+            "local_auth_allowed_ip_mismatch": "未能完成本地连接验证 (allowed_ip_mismatch): 票据绑定的客户端 IP 与设备实际看到的连接 IP 不一致。请检查本地客户端 IP 配置及 Docker/NAT 出口地址，使用设备实际看到的地址重新获取票据。",
+            "local_auth_too_many_clients": "设备拒绝本地连接 (too_many_clients)：当前连接数已满。请稍后重试。",
+            "local_auth_non_ipv4": "设备拒绝本地连接 (non_ipv4)：对端地址不是 IPv4。请检查 Home Assistant 到设备的网络。",
+            "local_auth_ticket_invalid": "本地短票已失效 (ticket_invalid)。若设备关闭了本地连接，请在设备端重新打开后重新加载集成。",
+            "local_auth_ticket_revoked": "这张本地短票已作废 (ticket_revoked)，将重新申请短票。",
+            "local_auth_ticket_stale": "新短票的失效时间不比当前票更晚 (ticket_stale)，将重新申请短票。",
+            "local_auth_relogin": "本地连接失败。请重新登录后再试。",
+            "local_auth_unknown": "未能完成本地连接验证 (unknown): 设备拒绝本地鉴权，未提供可识别的错误码。请检查设备端鉴权日志。",
+            "no_local_devices": "暂未发现附近的割草机。",
+            "local_device_not_found": "该割草机当前不可用。",
+            "local_network_unavailable": "已发现设备广播，但 Home Assistant 无法建立本地连接。请检查 Home Assistant 与设备是否位于同一个 Wi-Fi/LAN 子网，并确认 AP 隔离、VLAN、防火墙或 TCP 7681 端口规则没有阻止访问。",
+            "device_bound_other_user": "该割草机已绑定其他账号，需由账号持有人解除绑定。",
+            "cannot_connect": "暂时无法连接 Mammotion 服务器，请检查网络后重试。",
+            "invalid_auth": "未能验证登录信息，请核对后重试。",
+            "invalid_input": "部分填写内容需要核对，请检查后继续。",
+            "unknown": "出现意外情况，您可稍后重试。",
+            "local_device_name_missing": "仅识别到 IP，未获取设备名称。请再次扫描或手动填写设备标识。",
+            "ha_local_access_disabled": "这台割草机的本地访问未开启，无法选择。",
+            "ha_local_firmware_unsupported": "这台割草机的固件版本不支持本地访问，无法选择。",
+            "cloud_device_offline": "这台割草机当前离线，无法选择。",
+            "cloud_device_unsupported": "这台割草机的机型暂不支持，无法选择。",
+            "cloud_model_support_unknown": "暂时无法确认机型是否支持，请刷新后再试。",
+            "cloud_device_not_found": "该割草机当前不可用，请刷新后再试。",
+            "no_cloud_devices": "这个账号下没有割草机。",
+            "pkce_reauth_required": "此配置使用较早的登录方式，请在浏览器中重新登录，或移除后重新添加集成。",
+            "reauth_required": "Mammotion 登录已失效。请重新登录（Mammotion 面板或“设置 → 设备与服务”中有提示）后再试。",
+            "device_list_failed": "无法获取账号下的割草机，请检查账号后重试。",
+            "local_query_failed": "无法从 Mammotion 获取 Local Access 状态，连接模式未修改，请重试。",
+            "local_query_stale": "无法获取最新的 Local Access 状态，下面显示的是上次获取的结果。",
+            "no_compatible_devices": "未找到兼容的设备，该账号不能使用本地模式。",
+            "no_local_access_enabled": "没有设备开启 Local Access。请先在至少一台设备上开启 Local Access，再切换到本地模式（见上方账号认证链接）。",
+            "no_local_mower_reachable": "已开启本地访问的割草机离线或尚未获取到局域网 IP，切到本地模式后没有可连接的割草机。请让割草机开机并连上 Wi-Fi 后再试。",
+            "local_device_host_required": "请填写割草机 IPv4 地址（云端无 IP 或局域网不可达时尤其需要）。"
+        },
+        "abort": {
+            "already_configured": "云端配置已存在。",
+            "logged_out": "已退出登录。需要重新连接时，在 Mammotion 面板重新登录即可。",
+            "already_logged_out": "该账号已退出登录，请在 Mammotion 面板中登录。"
+        },
+        "device_status": {
+            "device_name": "设备",
+            "cloud_support": "云端支持",
+            "local_access": "本地访问",
+            "iot_status": "IoT 状态",
+            "lan_status": "LAN 状态",
+            "connection_status": "连接状态",
+            "availability": "可连接",
+            "supported": "支持",
+            "unsupported": "不支持",
+            "local_on": "已启用",
+            "local_off": "未启用",
+            "online": "在线",
+            "offline": "离线",
+            "lan_available": "可用",
+            "lan_unavailable": "不可用",
+            "lan_unreachable": "不可达",
+            "lan_subnet_mismatch": "网段不匹配",
+            "connected": "已连接",
+            "disconnected": "未连接",
+            "failed": "连接失败",
+            "yes": "是",
+            "no": "否",
+            "unknown": "未知"
+        }
+    },
+    "entity": {
+        "button": {
+            "start_planned_mowing": {
+                "name": "开始计划作业"
+            },
+            "cancel_return_to_dock": {
+                "name": "取消返回充电桩"
+            },
+            "end_current_job": {
+                "name": "结束当前作业"
+            }
+        },
+        "number": {
+            "immediate_knife_height": {
+                "name": "割草高度"
+            }
+        },
+        "sensor": {
+            "error_code": {
+                "name": "错误码"
+            },
+            "device_nickname": {
+                "name": "设备昵称"
+            },
+            "model": {
+                "name": "型号"
+            },
+            "version": {
+                "name": "版本"
+            },
+            "online": {
+                "name": "在线",
+                "state": {
+                    "offline": "离线",
+                    "online": "在线"
+                }
+            },
+            "main_status": {
+                "name": "状态",
+                "state": {
+                    "mowing": "割草中",
+                    "paused": "已暂停",
+                    "returning": "回充中",
+                    "standby": "待机",
+                    "docked": "在充电桩",
+                    "charging": "充电中",
+                    "mapping": "建图中",
+                    "updating": "固件升级中",
+                    "error": "异常",
+                    "offline": "离线",
+                    "other": "其他"
+                }
+            },
+            "self_check_status": {
+                "name": "自检",
+                "state": {
+                    "10": "无异常",
+                    "11": "已触发紧急停车状态",
+                    "12": "STOP按键被压住",
+                    "13": "安全钥匙未插入",
+                    "14": "底盘悬空",
+                    "15": "Robot倾斜",
+                    "16": "Robot侧翻",
+                    "17": "防护支架未安装",
+                    "20": "雨天时作业",
+                    "21": "Robot低电量",
+                    "23": "当前处于不可作业时间",
+                    "24": "RTK基站有偏移",
+                    "25": "Robot 在区域外",
+                    "26": "Robot 车轮电机异常",
+                    "27": "割草电机异常",
+                    "29": "充电桩有偏移",
+                    "30": "无地图",
+                    "31": "动物保护禁止作业",
+                    "34": "雨天保护模式下有雨禁止作业",
+                    "35": "电池仓盖未关紧",
+                    "40": "基站断联",
+                    "41": "Robot卫星信号弱",
+                    "42": "RTK 数据超时/定位系统失效",
+                    "43": "iNavi 未就绪",
+                    "44": "儿童保护",
+                    "45": "行人保护"
+                }
+            },
+            "battery_level": {
+                "name": "电池"
+            },
+            "wifi_enable": {
+                "name": "Wi-Fi",
+                "state": {
+                    "connected": "已连接",
+                    "disconnected": "已断开"
+                }
+            },
+            "wifi_signal_grid": {
+                "name": "Wi-Fi 信号"
+            },
+            "four_g_signal_grid": {
+                "name": "4G 信号"
+            },
+            "local_connection_status": {
+                "name": "本地连接",
+                "state": {
+                    "connecting": "连接中",
+                    "connected": "已连接",
+                    "reconnecting": "正在重连",
+                    "disconnected": "已断开",
+                    "failed": "连接失败"
+                }
+            },
+            "work_area": {
+                "name": "作业面积"
+            },
+            "remain_area": {
+                "name": "剩余作业面积"
+            },
+            "work_progress": {
+                "name": "作业进度"
+            },
+            "elapsed_time": {
+                "name": "作业已用时间"
+            },
+            "left_time": {
+                "name": "作业剩余时间"
+            },
+            "mileage": {
+                "name": "累计里程"
+            },
+            "work_time": {
+                "name": "累计作业时长"
+            },
+            "bat_cycles": {
+                "name": "电池循环次数"
+            },
+            "blade_used_time": {
+                "name": "刀片使用时长"
+            },
+            "task_report": {
+                "name": "作业报告",
+                "state_attributes": {
+                    "report_id": {
+                        "name": "报告 ID"
+                    },
+                    "update_time": {
+                        "name": "更新时间"
+                    },
+                    "job_name": {
+                        "name": "作业名称"
+                    },
+                    "job_id": {
+                        "name": "作业 ID"
+                    },
+                    "device_name": {
+                        "name": "设备名称"
+                    },
+                    "job_type": {
+                        "name": "作业类型",
+                        "state": {
+                            "single": "单次作业",
+                            "scheduled": "计划作业",
+                            "drop_mow": "定点割草"
+                        }
+                    },
+                    "job_status": {
+                        "name": "作业状态",
+                        "state": {
+                            "unknown": "未知",
+                            "working": "工作中",
+                            "paused": "暂停中",
+                            "user_ended": "用户结束",
+                            "interrupted": "作业意外中断",
+                            "completed": "顺利完成"
+                        }
+                    },
+                    "completion": {
+                        "name": "完成度"
+                    },
+                    "start_time": {
+                        "name": "开始时间"
+                    },
+                    "end_time": {
+                        "name": "结束时间"
+                    },
+                    "duration": {
+                        "name": "作业耗时"
+                    },
+                    "energy_consumption": {
+                        "name": "作业能耗"
+                    },
+                    "area": {
+                        "name": "作业面积"
+                    },
+                    "speed": {
+                        "name": "作业速度"
+                    },
+                    "path_spacing": {
+                        "name": "路径间距"
+                    },
+                    "cut_height": {
+                        "name": "割草高度"
+                    },
+                    "remaining_area": {
+                        "name": "剩余面积"
+                    },
+                    "remaining_time": {
+                        "name": "剩余时间"
+                    },
+                    "continue_work": {
+                        "name": "继续作业",
+                        "state": {
+                            "yes": "可以",
+                            "no": "不能"
+                        }
+                    },
+                    "needs_new_map": {
+                        "name": "需要重新建图"
+                    },
+                    "work_process": {
+                        "name": "作业过程"
+                    },
+                    "power_level": {
+                        "name": "吸力档位"
+                    },
+                    "speed_level": {
+                        "name": "速度档位"
+                    },
+                    "material": {
+                        "name": "材质"
+                    },
+                    "work_modes": {
+                        "name": "工作模式"
+                    },
+                    "task_reports": {
+                        "name": "最近报告"
+                    },
+                    "live_connect_pending": {
+                        "name": "实时连接等待中"
+                    }
+                }
+            },
+            "last_online": {
+                "name": "最后在线时间"
+            },
+            "next_scheduled_job": {
+                "name": "下次计划作业时间",
+                "state_attributes": {
+                    "task_name": {
+                        "name": "任务名称"
+                    },
+                    "plan_id": {
+                        "name": "计划 ID"
+                    },
+                    "trigger_time": {
+                        "name": "计划时间"
+                    },
+                    "weekdays": {
+                        "name": "重复日期"
+                    },
+                    "zone_count": {
+                        "name": "作业区域数"
+                    },
+                    "cutting_height_mm": {
+                        "name": "割草高度"
+                    },
+                    "speed": {
+                        "name": "速度"
+                    }
+                }
+            }
+        },
+        "select": {
+            "immediate_work_area": {
+                "name": "作业区域"
+            },
+            "oauth_task_select": {
+                "name": "计划任务",
+                "state_attributes": {
+                    "trigger_time": {
+                        "name": "开始时间"
+                    },
+                    "weekdays": {
+                        "name": "重复日期"
+                    },
+                    "enabled": {
+                        "name": "是否启用"
+                    },
+                    "zone_count": {
+                        "name": "作业区域数"
+                    },
+                    "speed": {
+                        "name": "作业速度"
+                    },
+                    "cutting_height_mm": {
+                        "name": "割草高度"
+                    },
+                    "path_spacing_cm": {
+                        "name": "路径间距"
+                    },
+                    "scheduled_jobs": {
+                        "name": "计划作业"
+                    }
+                }
+            }
+        },
+        "lawn_mower": {
+            "lawn_mower": {
+                "name": "割草机"
+            }
+        },
+        "device_tracker": {
+            "device_tracker": {
+                "name": "位置"
+            }
+        },
+        "binary_sensor": {
+            "charging": {
+                "name": "充电中"
+            },
+            "problem": {
+                "name": "故障"
+            }
+        }
+    },
+    "services": {
+        "select_work_areas": {
+            "name": "选择作业区域",
+            "description": "保存下次立即作业使用的区域，和面板里的区域选择相同。",
+            "fields": {
+                "areas": {
+                    "name": "区域",
+                    "description": "填面板里显示的区域名，或“全部区域”。"
+                }
+            }
+        },
+        "start_mowing": {
+            "name": "开始割草（可选区域）",
+            "description": "立即开始割草，可指定本次作业的区域。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                },
+                "areas": {
+                    "name": "区域",
+                    "description": "填面板里显示的区域名（如 前庭、区域二），或“全部区域”。只对本次生效；不填则用面板当前选择的区域。"
+                }
+            }
+        },
+        "start_planned_mowing": {
+            "name": "开始计划作业",
+            "description": "厂商扩展：按 Select 上的已保存计划开始。官方 lawn_mower 实体没有此动作。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                },
+                "task_name": {
+                    "name": "Task Name",
+                    "description": "Plan/task name to start"
+                }
+            }
+        },
+        "pause_mowing": {
+            "name": "Pause Mowing",
+            "description": "兼容层：暂停割草。新自动化请使用 lawn_mower.pause。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "resume_mowing": {
+            "name": "Resume Mowing",
+            "description": "恢复已暂停的作业。activity 为暂停时，lawn_mower.start_mowing 也会发 resume。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "return_to_dock": {
+            "name": "Return to Dock",
+            "description": "兼容层：返回充电桩。新自动化请使用 lawn_mower.dock。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "cancel_return_to_dock": {
+            "name": "取消返回充电桩",
+            "description": "厂商扩展：取消返回充电桩。官方 lawn_mower 实体没有此动作。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        },
+        "end_current_job": {
+            "name": "结束当前作业",
+            "description": "厂商扩展：结束当前作业。官方 lawn_mower 实体没有此动作。",
+            "fields": {
+                "device_id": {
+                    "name": "Device ID",
+                    "description": "The device identifier"
+                }
+            }
+        }
+    },
+    "notification": {
+        "no_devices_title": "Mammotion",
+        "no_devices_message": "账号已连接，暂未发现割草机。若为新账号，请先在 Mammotion App 中绑定设备。",
+        "sse_connecting_title": "Mammotion · 实时状态",
+        "sse_connecting_message": "集成已就绪。云端连接建立后将显示实时状态；割草机上线前控制项将保持不可用。",
+        "local_network_title": "本地连接暂不可用",
+        "local_network_message": "暂时无法连接 {host} 上的设备 {device_id}。请确认与 Home Assistant 处于同一 Wi‑Fi 或局域网，且隔离、VLAN 或防火墙规则允许 7681 端口。集成将在后台继续尝试。",
+        "local_ws_setup_failed_title": "本地连接",
+        "local_ws_setup_failed_message": "暂未与割草机建立本地连接（{detail}）。集成保持运行，将在后台继续尝试。"
+    },
+    "issues": {
+        "local_network_unavailable": {
+            "title": "本地连接暂不可用",
+            "description": "暂时无法连接 {host} 上的设备 {device_id}。请确认与 Home Assistant 处于同一 Wi‑Fi 或局域网，且隔离、VLAN 或防火墙规则允许 7681 端口。集成将在后台继续尝试。"
+        }
+    }
+}

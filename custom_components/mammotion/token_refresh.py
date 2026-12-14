@@ -1,0 +1,85 @@
+"""OAuth token refresh watcher for the Mammotion integration."""
+from __future__ import annotations
+
+import asyncio
+import logging
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+
+from robotmower_sdk import MammotionSDK
+from robotmower_sdk.core.exceptions import AuthenticationError, SDKException
+
+from .const import AUTH_TYPE_OAUTH_PKCE
+from .cloud_env import active_cloud
+from .oauth import async_get_oauth_session, async_get_pkce_token_dict
+from .reauth import async_request_reauth
+from .utils import with_timeout
+
+_LOGGER = logging.getLogger(__name__)
+
+_REFRESH_POLL_MAX_SECONDS = 300
+_REFRESH_TIMEOUT = 30.0
+
+
+async def run_token_refresh_watcher(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    sdk: MammotionSDK,
+    *,
+    shutdown_event: asyncio.Event,
+) -> None:
+    """Refresh OAuth tokens before expiry; request reauth only for credential failures."""
+    while not shutdown_event.is_set():
+        auth = sdk.auth_manager
+        if auth is None or auth.access_token is None:
+            return
+
+        if auth.should_refresh_token():
+            try:
+                if entry.data.get("auth_type") == AUTH_TYPE_OAUTH_PKCE:
+                    impl, oauth_session = await async_get_oauth_session(hass, entry)
+                    token = await with_timeout(
+                        async_get_pkce_token_dict(oauth_session),
+                        _REFRESH_TIMEOUT,
+                        "PKCE OAuth token refresh",
+                        _LOGGER,
+                    )
+                    await with_timeout(
+                        sdk.sync_oauth_token(
+                            token,
+                            client_id=impl.client_id or active_cloud().pkce_client_id,
+                        ),
+                        _REFRESH_TIMEOUT,
+                        "SDK PKCE token sync",
+                        _LOGGER,
+                    )
+                else:
+                    await with_timeout(
+                        sdk.ensure_authenticated(),
+                        _REFRESH_TIMEOUT,
+                        "OAuth token refresh",
+                        _LOGGER,
+                    )
+                _LOGGER.debug("OAuth token refreshed for entry %s", entry.entry_id)
+            except AuthenticationError:
+                _LOGGER.exception("OAuth token refresh failed")
+                await async_request_reauth(hass, entry, reason="token_refresh_failed")
+                return
+            except (SDKException, asyncio.TimeoutError, OSError):
+                _LOGGER.exception("OAuth token refresh failed (will retry)")
+                await asyncio.sleep(min(30.0, _REFRESH_POLL_MAX_SECONDS))
+                continue
+            except Exception:
+                _LOGGER.exception("OAuth token refresh failed (will retry)")
+                await asyncio.sleep(min(30.0, _REFRESH_POLL_MAX_SECONDS))
+                continue
+
+        remaining = auth.seconds_until_expiry()
+        if remaining is None:
+            await asyncio.sleep(_REFRESH_POLL_MAX_SECONDS)
+            continue
+        if remaining <= 0:
+            await async_request_reauth(hass, entry, reason="token_expired")
+            return
+        await asyncio.sleep(min(remaining, _REFRESH_POLL_MAX_SECONDS))
