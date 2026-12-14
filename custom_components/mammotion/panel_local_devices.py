@@ -122,6 +122,13 @@ def _device_status_from_details(details: dict[str, Any] | None) -> str:
     """Best-effort mower state label from Open API device details (config flow only)."""
     if not isinstance(details, dict):
         return "unknown"
+    # 详情里的 status 是最后一次上报的 DEVICE_STATE，设备离线后不再上报，会一直冻结在
+    # 掉线前的状态（通常是待机）。online 是设备表的实时在线标记，明确为 0 时必须以离线为准，
+    # 否则本地页和切换框对同一台离线车会一个显示"待机"、一个显示"离线"。
+    online = details.get("online")
+    if online is not None:
+        if str(online).lower() in {"0", "false", "offline", "off"}:
+            return "offline"
     for key in (
         "mainStatus",
         "status",
@@ -132,7 +139,6 @@ def _device_status_from_details(details: dict[str, Any] | None) -> str:
         value = details.get(key)
         if value not in (None, ""):
             return str(value)
-    online = details.get("online")
     if online is not None:
         if str(online).lower() in {"1", "true", "online", "on"}:
             return "online"

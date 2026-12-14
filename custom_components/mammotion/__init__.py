@@ -27,7 +27,8 @@ from .const import (
     PLATFORMS,
     connection_mode_from_data,
 )
-# Must run before any module imports robotmower_sdk, or the automatic pip of wheels/ does not finish in time.
+# Must run before any module imports robotmower_sdk, so a local source override
+# is on sys.path ahead of the installed package.
 from .sdk_bootstrap import ensure_local_sdk_path
 
 ensure_local_sdk_path()
