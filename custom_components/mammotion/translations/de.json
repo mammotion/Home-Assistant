@@ -171,16 +171,16 @@
             "local_auth_ticket_stale": "Das neue Ticket läuft nicht später ab als das aktuelle (ticket_stale). Ein neues Ticket wird angefordert.",
             "local_auth_relogin": "Lokale Verbindung fehlgeschlagen. Bitte erneut anmelden.",
             "local_auth_unknown": "Lokale Authentifizierung fehlgeschlagen (unknown): Der Mäher hat die lokale Authentifizierung ohne erkennbaren Fehlercode abgelehnt. Prüfen Sie die Authentifizierungsprotokolle des Geräts.",
-            "cannot_connect": "Verbindung zu Mammotion-Servern fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Internetverbindung und versuchen Sie es erneut.",
-            "invalid_auth": "Authentifizierung fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Anmeldedaten und versuchen Sie es erneut.",
+            "cannot_connect": "Verbindung zu Mammotion-Servern fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+            "invalid_auth": "Authentifizierung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldedaten und versuchen Sie es erneut.",
             "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
-            "invalid_input": "Ung鐪塴tige Eingabe bereitgestellt. Bitte 鐪塨erpr鐪塮en Sie Ihre Eingaben.",
+            "invalid_input": "Ungültige Eingabe bereitgestellt. Bitte überprüfen Sie Ihre Eingaben.",
             "empty_client_id": "Client ID darf nicht leer sein",
             "client_id_too_short": "Client ID muss mindestens 3 Zeichen lang sein",
-            "client_id_too_long": "Client ID darf 200 Zeichen nicht 鐪塨erschreiten",
+            "client_id_too_long": "Client ID darf 200 Zeichen nicht überschreiten",
             "empty_client_secret": "Client Secret darf nicht leer sein",
             "client_secret_too_short": "Client Secret muss mindestens 6 Zeichen lang sein",
-            "client_secret_too_long": "Client Secret darf 500 Zeichen nicht 鐪塨erschreiten",
+            "client_secret_too_long": "Client Secret darf 500 Zeichen nicht überschreiten",
             "no_local_devices": "Kein Luba oder Yuka in der Nähe gefunden. Stellen Sie sicher, dass sich das Gerät im selben LAN befindet.",
             "local_device_not_found": "Der ausgewählte Mäher ist nicht mehr verfügbar. Suchen Sie erneut.",
             "local_network_unavailable": "Der Mäher wurde gefunden, aber Home Assistant konnte keine lokale Verbindung herstellen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob AP-Isolierung, VLAN, Firewall oder Regeln für TCP-Port 7681 den Zugriff blockieren.",
@@ -321,9 +321,9 @@
             "local_device_not_found": "Der ausgewählte Mäher ist nicht mehr verfügbar.",
             "local_network_unavailable": "Der Mäher wurde gefunden, aber Home Assistant konnte keine lokale Verbindung herstellen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob AP-Isolierung, VLAN, Firewall oder Regeln für TCP-Port 7681 den Zugriff blockieren.",
             "device_bound_other_user": "Dieser Mäher ist mit einem anderen Konto verknüpft. Bitten Sie den Eigentümer, die Bindung aufzuheben.",
-            "cannot_connect": "Verbindung zu Mammotion-Servern fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Internetverbindung und versuchen Sie es erneut.",
-            "invalid_auth": "Authentifizierung fehlgeschlagen. Bitte 鐪塨erpr鐪塮en Sie Ihre Anmeldedaten und versuchen Sie es erneut.",
-            "invalid_input": "Ung鐪塴tige Eingabe bereitgestellt. Bitte 鐪塨erpr鐪塮en Sie Ihre Eingaben.",
+            "cannot_connect": "Verbindung zu Mammotion-Servern fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+            "invalid_auth": "Authentifizierung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldedaten und versuchen Sie es erneut.",
+            "invalid_input": "Ungültige Eingabe bereitgestellt. Bitte überprüfen Sie Ihre Eingaben.",
             "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
             "local_device_name_missing": "Nur die Geräte-IP wurde gefunden. Wiederholen Sie die Suche oder geben Sie die tatsächliche Gerätekennung ein.",
             "reauth_required": "Ihre Mammotion-Anmeldung ist nicht mehr gültig. Melden Sie sich erneut an (Hinweis im Mammotion-Panel oder unter Einstellungen → Geräte & Dienste) und versuchen Sie es dann erneut.",
@@ -691,12 +691,12 @@
     },
     "services": {
         "start_mowing": {
-            "name": "M鐩瞙en starten",
+            "name": "Mähen starten",
             "description": "Kompatibilitaet: Mähen starten ohne gespeicherten Plan. Neue Automationen sollten lawn_mower.start_mowing verwenden.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 },
                 "areas": {
                     "name": "Bereiche",
@@ -705,12 +705,12 @@
             }
         },
         "start_planned_mowing": {
-            "name": "Geplantes M鐩瞙en starten",
+            "name": "Geplantes Mähen starten",
             "description": "Herstellererweiterung: gespeicherten Plan von der Select-Entitaet starten. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 },
                 "task_name": {
                     "name": "Aufgabenname",
@@ -719,42 +719,42 @@
             }
         },
         "pause_mowing": {
-            "name": "M鐩瞙en pausieren",
+            "name": "Mähen pausieren",
             "description": "Kompatibilitaet: Mähen pausieren. Neue Automationen sollten lawn_mower.pause verwenden.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 }
             }
         },
         "resume_mowing": {
-            "name": "M鐩瞙en fortsetzen",
+            "name": "Mähen fortsetzen",
             "description": "Pausierten Auftrag fortsetzen. lawn_mower.start_mowing setzt ebenfalls fort, wenn activity pausiert ist.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 }
             }
         },
         "return_to_dock": {
-            "name": "Zur Ladestation zur鐪塩kkehren",
+            "name": "Zur Ladestation zurückkehren",
             "description": "Kompatibilitaet: zur Ladestation zurueckkehren. Neue Automationen sollten lawn_mower.dock verwenden.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 }
             }
         },
         "cancel_return_to_dock": {
-            "name": "R鐪塩kkehr zur Ladestation abbrechen",
+            "name": "Rückkehr zur Ladestation abbrechen",
             "description": "Herstellererweiterung: Rueckkehr zur Ladestation abbrechen. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 }
             }
         },
@@ -763,8 +763,8 @@
             "description": "Herstellererweiterung: aktuellen Maehauftrag beenden. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
             "fields": {
                 "device_id": {
-                    "name": "Ger鐩瞭e-ID",
-                    "description": "Die Ger鐩瞭ekennung"
+                    "name": "Geräte-ID",
+                    "description": "Die Gerätekennung"
                 }
             }
         }
