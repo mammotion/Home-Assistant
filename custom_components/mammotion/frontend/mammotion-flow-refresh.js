@@ -17,9 +17,14 @@
     de: "Lokalen Zugriff aktivieren",
   };
   // The label text itself is the marker. The form strips zero-width characters, so they cannot be used to detect it.
+  // Every localized form that config_flow.py can put after the row label must be listed
+  // here (local access disabled and firmware unsupported labels), otherwise the row is
+  // not disabled in that language.
   const BLOCKED_PHRASES = [
     "(Local Access Disabled)",
     "(本地访问未开启)",
+    "(Lokaler Zugriff deaktiviert)",
+    "(Accès local désactivé)",
     "(Unavailable)",
     "(不可选)",
     "(Indisponible)",
@@ -27,6 +32,10 @@
     "(机型不支持)",
     "(Modèle non pris en charge)",
     "(Modell nicht unterstützt)",
+    "(Firmware not supported)",
+    "(固件版本不支持)",
+    "(Firmware non pris en charge)",
+    "(Firmware nicht unterstützt)",
   ];
   const isBlockedText = (text) => {
     const value = String(text || "").replace(/\s+/g, " ");
@@ -88,6 +97,43 @@
         step.step_id === "connection_mode" &&
         isMammotionFlow(dialog)
     );
+  };
+
+  // Read-only options steps. Submitting their form returns create_entry, so HA shows a
+  // success screen before closing. Closing the dialog directly makes the footer Close
+  // button behave like the header X.
+  const isInfoOnlyStep = (dialog) => {
+    const step = dialog?._step;
+    return Boolean(
+      step &&
+        step.type === "form" &&
+        (step.step_id === "local_access_local" ||
+          step.step_id === "local_access_cloud") &&
+        isMammotionFlow(dialog)
+    );
+  };
+
+  const closeFlowDialog = (dialog) => {
+    if (typeof dialog.closeDialog === "function") {
+      dialog.closeDialog();
+      return;
+    }
+    const root = dialog.shadowRoot || dialog;
+    deepQuery('[data-dialog="close"]', root)?.click();
+  };
+
+  const infoOnlyCloseDialog = (event) => {
+    const path = event.composedPath?.() || [];
+    const dialog = path.find(
+      (node) => node?.localName === "dialog-data-entry-flow"
+    );
+    if (!dialog || !isInfoOnlyStep(dialog)) return null;
+    // A form footer holds only the submit button. The slot markers on the header X
+    // and on links inside the markdown description are different.
+    const isSubmit = path.some(
+      (node) => node?.getAttribute?.("slot") === "primaryAction"
+    );
+    return isSubmit ? dialog : null;
   };
 
   const flowStep = async (dialog, flowId, userInput) => {
@@ -287,6 +333,13 @@
   document.addEventListener(
     "click",
     (event) => {
+      const infoDialog = infoOnlyCloseDialog(event);
+      if (infoDialog) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeFlowDialog(infoDialog);
+        return;
+      }
       if (blockedRowClick(event)) {
         event.preventDefault();
         event.stopPropagation();

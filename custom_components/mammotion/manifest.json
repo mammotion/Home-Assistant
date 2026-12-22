@@ -1,13 +1,14 @@
 {
   "domain": "mammotion",
   "name": "Mammotion",
-  "version": "1.1.1",
-  "requirements": ["mammotion-cloud-sdk>=1.1.1"],
+  "version": "1.1.2",
+  "requirements": ["mammotion-cloud-sdk>=1.1.2"],
   "dependencies": ["application_credentials", "auth", "http", "frontend", "persistent_notification", "zeroconf"],
   "after_dependencies": ["recorder"],
-  "codeowners": ["@Lorenza111"],
+  "codeowners": ["@Jacky-Mammotion"],
   "config_flow": true,
   "iot_class": "cloud_push",
   "icon": "mdi:robot-mower",
-    "platforms": ["lawn_mower", "sensor", "button", "select", "device_tracker"]
+  "documentation": "https://github.com/mammotion/Home-Assistant",
+  "issue_tracker": "https://github.com/mammotion/Home-Assistant/issues"
 }

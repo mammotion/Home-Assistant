@@ -154,8 +154,9 @@ def _dismiss_local_network_notification(
     )
 
 
-# 按设备缓存客户端证书：<config>/.storage/mammotion/local_certs/<deviceName>/
-# .storage 跟随 HA 备份、不随集成代码分发，也很少被用户整体上传，适合放私钥。
+# Per-device client certificate cache: <config>/.storage/mammotion/local_certs/<deviceName>/
+# .storage is included in HA backups and is not shipped with the integration code, and
+# users rarely upload it as a whole, so it is a good place for the private key.
 LOCAL_CERT_STORE = ("mammotion", "local_certs")
 
 
@@ -185,9 +186,10 @@ async def async_local_tls_config(
 ) -> LocalTlsConfig:
     """Resolve this mower's client certificate: the cache first, then the cloud.
 
-    一机一密：每台车只用自己的证书。没有缓存（或快到期）时用已登录账号向开发者服务
-    领取；领取失败就让本地连接不可用，不再回退到所有 HA 共用的 client-cert.pem /
-    client-key.pem，避免共用私钥继续被使用。
+    One key per mower: each mower uses only its own certificate. Without a cached one (or
+    when it is about to expire) it is fetched from the developer service with the signed-in
+    account; if that fails the local connection stays unavailable instead of falling back
+    to the shared client-cert.pem / client-key.pem, so the shared private key is no longer used.
     """
     cached = await async_cached_local_tls(hass, device_name)
     if cached is not None:
@@ -354,6 +356,11 @@ async def async_switch_panel_local_device(
             # The mower refused this HA (ticket, TLS). The panel shows the error; the
             # mower keeps its device and its "connection failed" state.
             raise RuntimeError("Local WebSocket reconnect failed after device switch")
+        if sdk.local_session_held(device_id=new_id):
+            # The mower still pushed ticket_invalid enable=0: Local Access is off, so the
+            # session stopped instead of retrying. Raise so the dialog shows the reason and
+            # the previous focus is restored; the row is blocked again by the live flag.
+            raise RuntimeError("local_access_disabled")
     except Exception:
         # The entry was saved before connecting. Without this the panel would stay on a
         # mower (or an IP) that never connected, and the previous working choice is lost.
@@ -514,6 +521,33 @@ async def start_local_websockets(
                 coordinator, _device_id, message.sdk_state
             )
 
+        def _cert_name(target_id: str) -> str:
+            # Each mower signs in with its own name, so the certificate cache key is the
+            # device name, never the device id.
+            device = coordinator.devices.get(target_id)
+            return str(getattr(device, "device_name", None) or target_id).strip()
+
+        async def _refresh_local_cert(refetch, *, _device_id=device_id):
+            """Drop this mower's cached certificate; fetch a new one when asked.
+
+            The SDK calls this after a refused TLS handshake (``refetch``) or when the
+            mower pushed enable=0 (drop only). Returning None makes the SDK stop the
+            loop instead of retrying with a certificate it no longer has.
+            """
+            name = _cert_name(_device_id)
+            await async_drop_local_cert(hass, name)
+            if not refetch:
+                return None
+            try:
+                return await async_local_tls_config(hass, sdk, name)
+            except Exception as err:  # noqa: BLE001 - the connect stops and reports it
+                _LOGGER.warning(
+                    "Could not fetch a new local client certificate for %s: %s",
+                    name,
+                    err,
+                )
+                return None
+
         async def _on_connection_state(connected: bool, *, _device_id=device_id):
             if connected:
                 coordinator.mark_local_session_connected(_device_id)
@@ -522,12 +556,25 @@ async def start_local_websockets(
                 # Local control is off and the ticket was dropped. Do not show this as reconnecting.
                 coordinator.live_connected = False
                 coordinator.live_connect_pending = False
+                # The mower pushed enable=0: record it so the switch dialog shows
+                # "Local Access Disabled" instead of a plain LAN failure.
+                coordinator.set_local_access_disabled(_device_id, True)
                 coordinator.update_local_connection_status(_device_id, "disconnected")
+                # The mower pushed enable=0, i.e. it revoked this Home Assistant's Local
+                # Access, and the certificate was issued for that access. Keeping the cached
+                # copy makes the next attempt present the same refused fingerprint, so drop
+                # it next to the ticket the SDK already discarded.
+                await async_drop_local_cert(hass, _cert_name(_device_id))
             elif sdk.local_login_required(device_id=_device_id):
                 await _prompt_local_relogin(hass, coordinator, _device_id)
             elif _local_connect_failed(sdk, _device_id):
                 # Not an IP/port problem: the SDK stopped retrying on purpose.
                 _mark_local_connect_failed(coordinator, _device_id)
+                if local_cert_rejected(sdk, _device_id):
+                    # The handshake itself was refused (TLS alert, no auth code), which is
+                    # what a re-issued or revoked certificate looks like. Drop the cached one
+                    # so the next attempt fetches a fresh certificate instead of looping.
+                    await async_drop_local_cert(hass, _cert_name(_device_id))
             else:
                 coordinator.mark_local_reconnecting()
                 # Link dropped but the SDK listen loop is retrying; show reconnecting, not disconnected.
@@ -584,7 +631,7 @@ async def start_local_websockets(
         device = coordinator.devices.get(device_id)
         # Each mower signs in with its own name (ticket deviceName and certificate).
         device_name = str(getattr(device, "device_name", None) or device_id).strip()
-        # 一机一密：每台车一张客户端证书，逐设备解析
+        # One key per mower: each mower has its own client certificate, resolved per device.
         tls = await async_local_tls_config(hass, sdk, str(device_name))
         ssl_context = await hass.async_add_executor_job(tls.ssl_context)
         await with_timeout(
@@ -608,6 +655,7 @@ async def start_local_websockets(
                 on_map_error=_on_map_error,
                 map_hashes=map_hashes,
                 on_connection_state=_on_connection_state,
+                refresh_client_cert=_refresh_local_cert,
             ),
             20.0,
             f"local WebSocket start ({device_id})",

@@ -98,11 +98,30 @@
                 "data": {
                     "local_device": "Tondeuse",
                     "local_client_ip": "IP LAN de HA accessible par la tondeuse (obligatoire avec Docker ou réseau bridge)",
-                    "local_device_name": "Identifiant de l’appareil"
+                    "local_device_name": "Identifiant de l’appareil",
+                    "local_device_host": "Adresse IP de la tondeuse"
                 },
                 "data_description": {
                     "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) ; sans elle, la tondeuse ne peut pas joindre Home Assistant et le mode local ne se connecte pas.",
-                    "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-…."
+                    "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-….",
+                    "local_device_host": "Utilisez une adresse IPv4 du même réseau local que Home Assistant. Le port 7681 doit être accessible."
+                },
+                "lan_prefix": "LAN",
+                "local_access_disabled": "(Accès local désactivé)",
+                "status": {
+                    "online": "En ligne",
+                    "offline": "Hors ligne",
+                    "lan_unreachable": "LAN inaccessible",
+                    "unknown": "Inconnu",
+                    "mowing": "Tonte",
+                    "working": "En cours",
+                    "taskpaused": "Tâche en pause",
+                    "paused": "En pause",
+                    "standby": "En veille",
+                    "returning": "Retour à la station",
+                    "charging": "En charge",
+                    "idle": "Au repos",
+                    "docked": "À la station"
                 }
             },
             "local_scan_failed": {
@@ -149,6 +168,13 @@
                     "local_device_name": "Utilisez l’identifiant réel Luba-… ou Yuka-…, et non un surnom personnalisé.",
                     "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) et assurez-vous que la tondeuse peut la joindre."
                 }
+            },
+            "cloud_device": {
+                "title": "Choisissez votre tondeuse",
+                "description": "Choisissez une tondeuse associée à votre compte. Chaque ligne indique son nom et si elle est en ligne. Toutes les tondeuses listées peuvent être sélectionnées.",
+                "data": {
+                    "cloud_device": "Tondeuse"
+                }
             }
         },
         "error": {
@@ -185,12 +211,26 @@
             "local_device_not_found": "La tondeuse sélectionnée n’est plus disponible. Relancez la recherche.",
             "local_network_unavailable": "La tondeuse a été découverte, mais Home Assistant n’a pas pu établir la connexion locale. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation AP, le VLAN, le pare-feu ou les règles du port TCP 7681 ne bloquent pas l’accès.",
             "device_bound_other_user": "Cette tondeuse est liée à un autre compte Mammotion. Demandez à son propriétaire de la dissocier.",
-            "local_device_name_missing": "Seule l’IP de l’appareil a été trouvée. Relancez la détection ou saisissez l’identifiant réel de l’appareil."
+            "local_device_name_missing": "Seule l’IP de l’appareil a été trouvée. Relancez la détection ou saisissez l’identifiant réel de l’appareil.",
+            "local_manual_connect_failed": "Impossible de se connecter avec votre compte. Vérifiez l’association, le nom de l’appareil, l’accès au LAN et le port 7681.",
+            "local_device_host_required": "Veuillez saisir l’adresse IPv4 de la tondeuse (surtout lorsque l’IP cloud est vide ou que le LAN n’est pas accessible).",
+            "ha_local_access_disabled": "L’accès local est désactivé pour cette tondeuse ; elle ne peut donc pas être sélectionnée.",
+            "ha_local_firmware_unsupported": "Le firmware de cette tondeuse ne prend pas en charge l’accès local ; elle ne peut donc pas être sélectionnée.",
+            "cloud_device_offline": "Cette tondeuse est hors ligne ; elle ne peut donc pas être sélectionnée.",
+            "cloud_device_unsupported": "Appareil non pris en charge",
+            "cloud_model_support_unknown": "Impossible de confirmer si ce modèle est pris en charge. Actualisez et réessayez.",
+            "cloud_device_not_found": "Cette tondeuse n’est plus disponible. Vous pouvez actualiser et réessayer.",
+            "no_cloud_devices": "Aucune tondeuse n’a été trouvée sur ce compte.",
+            "pkce_reauth_required": "Cette entrée utilise une ancienne méthode de connexion. Reconnectez-vous dans le navigateur, ou supprimez puis rajoutez l’intégration."
         },
         "abort": {
             "already_configured": "Mammotion ne peut être ajouté qu'une seule fois. Passez de Cloud à Local dans les paramètres de l'entrée existante.",
             "reauth_successful": "Re-authentication was successful.",
-            "missing_configuration": "La configuration est incomplète. Relancez l’ajout de l’intégration."
+            "missing_configuration": "La configuration est incomplète. Relancez l’ajout de l’intégration.",
+            "oauth_implementation_unavailable": "La connexion n’est pas encore prête. Redémarrez Home Assistant, vérifiez que vous utilisez la version 2024.2 ou ultérieure, puis ajoutez à nouveau l’intégration.",
+            "cannot_connect": "Impossible de joindre les serveurs Mammotion. Vérifiez votre connexion et réessayez.",
+            "invalid_auth": "Impossible de terminer la connexion. Vérifiez votre compte Mammotion et réessayez.",
+            "unknown": "Une erreur s’est produite lors de l’ajout de Mammotion. Les journaux peuvent contenir plus de détails si vous souhaitez réessayer."
         }
     },
     "selector": {
@@ -221,11 +261,30 @@
                 "data": {
                     "local_device": "Tondeuse",
                     "local_client_ip": "IP LAN de HA accessible par la tondeuse (obligatoire avec Docker ou réseau bridge)",
-                    "local_device_name": "Identifiant de l’appareil"
+                    "local_device_name": "Identifiant de l’appareil",
+                    "local_device_host": "Adresse IP de la tondeuse"
                 },
                 "data_description": {
                     "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) ; sans elle, la tondeuse ne peut pas joindre Home Assistant et le mode local ne se connecte pas.",
-                    "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-…."
+                    "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-….",
+                    "local_device_host": "Utilisez une adresse IPv4 du même réseau local que Home Assistant. Le port 7681 doit être accessible."
+                },
+                "lan_prefix": "LAN",
+                "local_access_disabled": "(Accès local désactivé)",
+                "status": {
+                    "online": "En ligne",
+                    "offline": "Hors ligne",
+                    "lan_unreachable": "LAN inaccessible",
+                    "unknown": "Inconnu",
+                    "mowing": "Tonte",
+                    "working": "En cours",
+                    "taskpaused": "Tâche en pause",
+                    "paused": "En pause",
+                    "standby": "En veille",
+                    "returning": "Retour à la station",
+                    "charging": "En charge",
+                    "idle": "Au repos",
+                    "docked": "À la station"
                 }
             },
             "local_scan_failed": {
@@ -333,7 +392,16 @@
             "no_compatible_devices": "Aucun appareil compatible trouvé. Le mode local n’est pas disponible pour ce compte.",
             "no_local_access_enabled": "Aucun appareil n’a Local Access activé. Activez Local Access sur au moins un appareil avant de passer en mode local (lien ci-dessus).",
             "no_local_mower_reachable": "Les tondeuses avec Local Access activé sont hors ligne ou n’ont pas encore d’adresse LAN ; en mode local aucune tondeuse ne pourrait se connecter. Allumez la tondeuse, connectez-la au Wi-Fi puis réessayez.",
-            "local_device_host_required": "Saisissez l’adresse IPv4 de la tondeuse (surtout si l’IP cloud est vide ou si le réseau local est injoignable)."
+            "local_device_host_required": "Saisissez l’adresse IPv4 de la tondeuse (surtout si l’IP cloud est vide ou si le réseau local est injoignable).",
+            "local_manual_connect_failed": "Impossible de se connecter avec votre compte. Vérifiez l’association, le nom de l’appareil, l’accès au LAN et le port 7681.",
+            "ha_local_access_disabled": "L’accès local est désactivé pour cette tondeuse ; elle ne peut donc pas être sélectionnée.",
+            "ha_local_firmware_unsupported": "Le firmware de cette tondeuse ne prend pas en charge l’accès local ; elle ne peut donc pas être sélectionnée.",
+            "cloud_device_offline": "Cette tondeuse est hors ligne ; elle ne peut donc pas être sélectionnée.",
+            "cloud_device_unsupported": "Appareil non pris en charge",
+            "cloud_model_support_unknown": "Impossible de confirmer si ce modèle est pris en charge. Actualisez et réessayez.",
+            "cloud_device_not_found": "Cette tondeuse n’est plus disponible. Vous pouvez actualiser et réessayer.",
+            "no_cloud_devices": "Aucune tondeuse n’a été trouvée sur ce compte.",
+            "pkce_reauth_required": "Cette entrée utilise une ancienne méthode de connexion. Reconnectez-vous dans le navigateur, ou supprimez puis rajoutez l’intégration."
         },
         "abort": {
             "already_configured": "Une entrée Mammotion Cloud est déjà configurée.",
@@ -634,6 +702,9 @@
                         "name": "Vitesse"
                     }
                 }
+            },
+            "next_job_minutes": {
+                "name": "Minutes avant la prochaine tâche"
             }
         },
         "select": {
@@ -767,6 +838,16 @@
                     "description": "The device identifier"
                 }
             }
+        },
+        "select_work_areas": {
+            "name": "Sélectionner les zones de travail",
+            "description": "Enregistre les zones utilisées par la prochaine tâche immédiate (identique au sélecteur de zones du panneau).",
+            "fields": {
+                "areas": {
+                    "name": "Zones",
+                    "description": "Noms des zones affichés dans le panneau, ou \"Toutes les zones\"."
+                }
+            }
         }
     },
     "notification": {
@@ -775,7 +856,9 @@
         "sse_connecting_title": "Mammotion – connexion aux mises à jour en direct",
         "sse_connecting_message": "L’intégration est chargée. L’état en temps réel s’affichera une fois la connexion aux notifications du cloud établie. Les commandes restent désactivées jusqu’à ce que la tondeuse soit en ligne.",
         "local_network_title": "Connexion locale Mammotion indisponible",
-        "local_network_message": "Home Assistant ne peut pas se connecter à la tondeuse {device_id} à l’adresse {host}. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation des clients, les règles VLAN ou le pare-feu ne bloquent pas le port TCP 7681. L’intégration continue les tentatives en arrière-plan."
+        "local_network_message": "Home Assistant ne peut pas se connecter à la tondeuse {device_id} à l’adresse {host}. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation des clients, les règles VLAN ou le pare-feu ne bloquent pas le port TCP 7681. L’intégration continue les tentatives en arrière-plan.",
+        "local_ws_setup_failed_title": "Connexion locale",
+        "local_ws_setup_failed_message": "Impossible d’ouvrir une liaison locale vers la tondeuse ({detail}). L’intégration reste active et réessaiera en arrière-plan."
     },
     "issues": {
         "local_network_unavailable": {

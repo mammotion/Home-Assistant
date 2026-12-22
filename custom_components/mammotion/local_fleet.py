@@ -15,6 +15,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
+from .cloud_work_reports import (
+    load_local_work_report_baseline,
+    reset_local_work_report_baseline,
+)
 from .const import (
     CONF_LOCAL_DEVICE_HOST,
     CONF_LOCAL_DEVICE_ID,
@@ -86,6 +90,28 @@ def connectable_local_rows(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, 
     return result
 
 
+def switcher_visible_rows(rows: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """Rows the panel's device switch dialog actually lists.
+
+    Mirrors the panel filter (mammotion-panel.js): unsupported models, firmware without
+    Local Access, and mowers disabled in Home Assistant are hidden from the list. A row
+    still visible there keeps its HA device and entities even when it cannot connect
+    (for example Local Access is off): turning Local Access off only makes the mower
+    unreachable in the panel. When the query leaves no visible row the panel shows the
+    empty state.
+    """
+    visible: list[Mapping[str, Any]] = []
+    for row in rows:
+        if row.get("ha_disabled"):
+            continue
+        if str(row.get("model_support") or "") == "no":
+            continue
+        if row.get("local_firmware_unsupported"):
+            continue
+        visible.append(row)
+    return visible
+
+
 def focus_update(
     entry: ConfigEntry, targets: list[dict[str, str]]
 ) -> dict[str, Any] | None:
@@ -133,6 +159,14 @@ async def async_reconcile_local_devices(
 
     targets = connectable_local_rows(rows)
     wanted = {item["device_id"]: item for item in targets}
+    # A mower still shown in the switch dialog keeps its HA device and entities even
+    # when it cannot connect now (Local Access off, unknown model support, ...). Only
+    # mowers the switch dialog would not list at all are cleaned up.
+    visible_ids = {
+        str(row.get("device_id") or "")
+        for row in switcher_visible_rows(rows)
+        if row.get("device_id")
+    }
     # A mower disabled in Home Assistant keeps its device entry (and so its disabled
     # state) but loses its session. remove_device would delete the registry entry.
     disabled_ids = {
@@ -142,8 +176,12 @@ async def async_reconcile_local_devices(
     }
 
     if allow_remove:
-        for device_id in [device_id for device_id in coordinator.devices if device_id not in wanted]:
-            _LOGGER.info("Local mower %s is no longer connectable; closing its session", device_id)
+        for device_id in [
+            device_id
+            for device_id in coordinator.devices
+            if device_id not in wanted and device_id not in visible_ids
+        ]:
+            _LOGGER.info("Local mower %s is no longer listed in the switch dialog; closing its session", device_id)
             await _stop_local_device(sdk, device_id)
             # Disabled in Home Assistant: keep the device and entity entries (and so the
             # disabled state and the saved task choice), drop only the runtime session.
@@ -160,6 +198,16 @@ async def async_reconcile_local_devices(
         existing = coordinator.devices.get(device_id)
         if existing is not None:
             if str(getattr(existing, "local_host", "") or "") == item["host"]:
+                # The mower pushed enable=0 and the SDK held the session. Once the fresh
+                # account answer says Local Access is on again, restart it: a held
+                # session never reconnects on its own.
+                if allow_remove and sdk.local_session_held(device_id=device_id):
+                    _LOGGER.info(
+                        "Local mower %s Local Access is back on; restarting its session",
+                        device_id,
+                    )
+                    await _stop_local_device(sdk, device_id)
+                    start_ids.append(device_id)
                 continue
             # The mower moved to another address: reconnect only this mower.
             _LOGGER.info("Local mower %s host changed; reconnecting it", device_id)
@@ -171,6 +219,15 @@ async def async_reconcile_local_devices(
         device_info = sdk.register_local_device(device_id, item["device_name"], item["host"])
         await coordinator.async_add_discovered_device(device_info)
         await coordinator._oauth_update_device_plans(device_id)
+        # remove_device dropped the old device store, so the job report list is empty
+        # again. Reload the baseline like the setup and panel-switch paths, otherwise
+        # the panel card is empty while the history file on disk still has reports.
+        reset_local_work_report_baseline([device_id])
+        entry.async_create_background_task(
+            hass,
+            load_local_work_report_baseline(hass, sdk, coordinator, [device_id]),
+            f"{DOMAIN}_{entry.entry_id}_local_work_reports_{device_id}",
+        )
         start_ids.append(device_id)
 
     if start_ids:

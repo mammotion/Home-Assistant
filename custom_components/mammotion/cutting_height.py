@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from robotmower_sdk.transport.local import work_parameters
 from robotmower_sdk.transport.local.work_parameters import (
     WORK_PARAMETERS,
     knife_height_median,
@@ -9,6 +10,20 @@ from robotmower_sdk.transport.local.work_parameters import (
 )
 
 from .device_capabilities import mower_family
+
+
+def preload_knife_height_table() -> None:
+    """Warm the product table every knife-height lookup reads.
+
+    Blocking: call it through the executor. The integration does this during setup so
+    that ``native_min_value`` and friends never read a file on the event loop.
+    """
+    loader = getattr(work_parameters, "preload_work_parameters", None)
+    if loader is None:
+        # SDK builds older than the public hook: the loader it wraps is the same cached read.
+        loader = getattr(work_parameters, "_ext_mod_height_ranges", None)
+    if loader is not None:
+        loader()
 
 
 def list_model(device: Any) -> str | None:

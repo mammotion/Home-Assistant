@@ -98,11 +98,30 @@
                 "data": {
                     "local_device": "Mäher",
                     "local_client_ip": "Vom Mäher erreichbare HA-LAN-IP (Pflicht bei Docker oder Bridge-Netzwerk)",
-                    "local_device_name": "Gerätekennung"
+                    "local_device_name": "Gerätekennung",
+                    "local_device_host": "IP-Adresse des Mähers"
                 },
                 "data_description": {
                     "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20); ohne sie kann der Mäher Home Assistant nicht erreichen und der lokale Modus verbindet sich nicht.",
-                    "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat."
+                    "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat.",
+                    "local_device_host": "Verwenden Sie eine IPv4-Adresse im selben LAN wie Home Assistant. Port 7681 sollte erreichbar sein."
+                },
+                "lan_prefix": "LAN",
+                "local_access_disabled": "(Lokaler Zugriff deaktiviert)",
+                "status": {
+                    "online": "Online",
+                    "offline": "Offline",
+                    "lan_unreachable": "LAN nicht erreichbar",
+                    "unknown": "Unbekannt",
+                    "mowing": "Mäht",
+                    "working": "In Arbeit",
+                    "taskpaused": "Aufgabe pausiert",
+                    "paused": "Pausiert",
+                    "standby": "Bereit",
+                    "returning": "Kehrt zur Ladestation zurück",
+                    "charging": "Lädt",
+                    "idle": "Leerlauf",
+                    "docked": "An der Ladestation"
                 }
             },
             "local_scan_failed": {
@@ -149,6 +168,13 @@
                     "local_device_name": "Verwenden Sie die tatsächliche Luba-…- oder Yuka-…-Kennung, keinen selbst vergebenen Namen.",
                     "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20) und stellen Sie sicher, dass der Mäher sie erreichen kann."
                 }
+            },
+            "cloud_device": {
+                "title": "Mäher auswählen",
+                "description": "Wählen Sie einen mit Ihrem Konto verknüpften Mäher. Jede Zeile zeigt den Namen und ob er online ist. Jeder aufgeführte Mäher kann ausgewählt werden.",
+                "data": {
+                    "cloud_device": "Mäher"
+                }
             }
         },
         "error": {
@@ -185,12 +211,26 @@
             "local_device_not_found": "Der ausgewählte Mäher ist nicht mehr verfügbar. Suchen Sie erneut.",
             "local_network_unavailable": "Der Mäher wurde gefunden, aber Home Assistant konnte keine lokale Verbindung herstellen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob AP-Isolierung, VLAN, Firewall oder Regeln für TCP-Port 7681 den Zugriff blockieren.",
             "device_bound_other_user": "Dieser Mäher ist mit einem anderen Mammotion-Konto verknüpft. Bitten Sie den Eigentümer, die Bindung aufzuheben.",
-            "local_device_name_missing": "Nur die Geräte-IP wurde gefunden. Wiederholen Sie die Suche oder geben Sie die tatsächliche Gerätekennung ein."
+            "local_device_name_missing": "Nur die Geräte-IP wurde gefunden. Wiederholen Sie die Suche oder geben Sie die tatsächliche Gerätekennung ein.",
+            "local_manual_connect_failed": "Die Verbindung mit Ihrem Konto ist fehlgeschlagen. Bitte prüfen Sie Bindung, Gerätename, LAN-Zugriff und Port 7681.",
+            "local_device_host_required": "Bitte geben Sie die IPv4-Adresse des Mähers ein (insbesondere wenn die Cloud-IP leer ist oder das LAN nicht erreichbar ist).",
+            "ha_local_access_disabled": "Der lokale Zugriff ist für diesen Mäher deaktiviert, daher kann er nicht ausgewählt werden.",
+            "ha_local_firmware_unsupported": "Die Firmware dieses Mähers unterstützt den lokalen Zugriff nicht, daher kann er nicht ausgewählt werden.",
+            "cloud_device_offline": "Dieser Mäher ist offline und kann daher nicht ausgewählt werden.",
+            "cloud_device_unsupported": "Nicht unterstütztes Gerät",
+            "cloud_model_support_unknown": "Es konnte nicht bestätigt werden, ob dieses Modell unterstützt wird. Aktualisieren Sie und versuchen Sie es erneut.",
+            "cloud_device_not_found": "Dieser Mäher ist nicht mehr verfügbar. Sie können aktualisieren und es erneut versuchen.",
+            "no_cloud_devices": "Auf diesem Konto wurden keine Mäher gefunden.",
+            "pkce_reauth_required": "Dieser Eintrag verwendet eine ältere Anmeldemethode. Bitte melden Sie sich erneut im Browser an oder entfernen und fügen Sie die Integration erneut hinzu."
         },
         "abort": {
             "already_configured": "Mammotion kann nur einmal hinzugefügt werden. Wechseln Sie zwischen Cloud und Lokal in den Einstellungen des vorhandenen Eintrags.",
             "reauth_successful": "Erneute Authentifizierung war erfolgreich.",
-            "missing_configuration": "Die Einrichtung ist unvollständig. Starten Sie die Einrichtung der Integration erneut."
+            "missing_configuration": "Die Einrichtung ist unvollständig. Starten Sie die Einrichtung der Integration erneut.",
+            "oauth_implementation_unavailable": "Die Anmeldung ist noch nicht bereit. Starten Sie Home Assistant neu, stellen Sie sicher, dass Sie Version 2024.2 oder neuer verwenden, und fügen Sie die Integration dann erneut hinzu.",
+            "cannot_connect": "Die Mammotion-Server konnten nicht erreicht werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+            "invalid_auth": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte prüfen Sie Ihr Mammotion-Konto und versuchen Sie es erneut.",
+            "unknown": "Beim Hinzufügen von Mammotion ist ein Fehler aufgetreten. Die Protokolle enthalten möglicherweise weitere Details, wenn Sie es erneut versuchen möchten."
         }
     },
     "selector": {
@@ -221,11 +261,30 @@
                 "data": {
                     "local_device": "Mäher",
                     "local_client_ip": "Vom Mäher erreichbare HA-LAN-IP (Pflicht bei Docker oder Bridge-Netzwerk)",
-                    "local_device_name": "Gerätekennung"
+                    "local_device_name": "Gerätekennung",
+                    "local_device_host": "IP-Adresse des Mähers"
                 },
                 "data_description": {
                     "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20); ohne sie kann der Mäher Home Assistant nicht erreichen und der lokale Modus verbindet sich nicht.",
-                    "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat."
+                    "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat.",
+                    "local_device_host": "Verwenden Sie eine IPv4-Adresse im selben LAN wie Home Assistant. Port 7681 sollte erreichbar sein."
+                },
+                "lan_prefix": "LAN",
+                "local_access_disabled": "(Lokaler Zugriff deaktiviert)",
+                "status": {
+                    "online": "Online",
+                    "offline": "Offline",
+                    "lan_unreachable": "LAN nicht erreichbar",
+                    "unknown": "Unbekannt",
+                    "mowing": "Mäht",
+                    "working": "In Arbeit",
+                    "taskpaused": "Aufgabe pausiert",
+                    "paused": "Pausiert",
+                    "standby": "Bereit",
+                    "returning": "Kehrt zur Ladestation zurück",
+                    "charging": "Lädt",
+                    "idle": "Leerlauf",
+                    "docked": "An der Ladestation"
                 }
             },
             "local_scan_failed": {
@@ -333,7 +392,16 @@
             "no_compatible_devices": "Keine kompatiblen Geräte gefunden. Der lokale Modus ist für dieses Konto nicht verfügbar.",
             "no_local_access_enabled": "Auf keinem Gerät ist Local Access aktiviert. Aktivieren Sie Local Access auf mindestens einem Gerät, bevor Sie in den lokalen Modus wechseln (Link oben).",
             "no_local_mower_reachable": "Die Mäher mit aktiviertem Local Access sind offline oder haben noch keine LAN-Adresse; im lokalen Modus könnte sich kein Mäher verbinden. Schalten Sie den Mäher ein, verbinden Sie ihn mit dem WLAN und versuchen Sie es erneut.",
-            "local_device_host_required": "Geben Sie die IPv4-Adresse des Mähers ein (besonders wenn die Cloud-IP leer ist oder das LAN nicht erreichbar ist)."
+            "local_device_host_required": "Geben Sie die IPv4-Adresse des Mähers ein (besonders wenn die Cloud-IP leer ist oder das LAN nicht erreichbar ist).",
+            "local_manual_connect_failed": "Die Verbindung mit Ihrem Konto ist fehlgeschlagen. Bitte prüfen Sie Bindung, Gerätename, LAN-Zugriff und Port 7681.",
+            "ha_local_access_disabled": "Der lokale Zugriff ist für diesen Mäher deaktiviert, daher kann er nicht ausgewählt werden.",
+            "ha_local_firmware_unsupported": "Die Firmware dieses Mähers unterstützt den lokalen Zugriff nicht, daher kann er nicht ausgewählt werden.",
+            "cloud_device_offline": "Dieser Mäher ist offline und kann daher nicht ausgewählt werden.",
+            "cloud_device_unsupported": "Nicht unterstütztes Gerät",
+            "cloud_model_support_unknown": "Es konnte nicht bestätigt werden, ob dieses Modell unterstützt wird. Aktualisieren Sie und versuchen Sie es erneut.",
+            "cloud_device_not_found": "Dieser Mäher ist nicht mehr verfügbar. Sie können aktualisieren und es erneut versuchen.",
+            "no_cloud_devices": "Auf diesem Konto wurden keine Mäher gefunden.",
+            "pkce_reauth_required": "Dieser Eintrag verwendet eine ältere Anmeldemethode. Bitte melden Sie sich erneut im Browser an oder entfernen und fügen Sie die Integration erneut hinzu."
         },
         "abort": {
             "already_configured": "Ein Mammotion-Cloud-Eintrag ist bereits eingerichtet.",
@@ -634,6 +702,9 @@
                         "name": "Geschwindigkeit"
                     }
                 }
+            },
+            "next_job_minutes": {
+                "name": "Minuten bis zum nächsten Auftrag"
             }
         },
         "select": {
@@ -767,6 +838,16 @@
                     "description": "Die Gerätekennung"
                 }
             }
+        },
+        "select_work_areas": {
+            "name": "Arbeitsbereiche auswählen",
+            "description": "Speichert die Bereiche für den nächsten sofortigen Auftrag (wie die Bereichsauswahl im Panel).",
+            "fields": {
+                "areas": {
+                    "name": "Bereiche",
+                    "description": "Bereichsnamen wie im Panel angezeigt, oder \"Alle Bereiche\"."
+                }
+            }
         }
     },
     "notification": {
@@ -775,7 +856,9 @@
         "sse_connecting_title": "Mammotion – Verbindung zu Live-Aktualisierungen",
         "sse_connecting_message": "Die Integration wurde geladen. Der Echtzeitstatus erscheint, sobald die Cloud-Push-Verbindung hergestellt ist. Die Steuertasten bleiben deaktiviert, bis der Mäher online ist.",
         "local_network_title": "Lokale Mammotion-Verbindung nicht verfügbar",
-        "local_network_message": "Home Assistant kann den Mäher {device_id} unter {host} nicht erreichen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob Client-Isolation, VLAN- oder Firewall-Regeln den TCP-Port 7681 blockieren. Die Integration versucht die Verbindung im Hintergrund erneut."
+        "local_network_message": "Home Assistant kann den Mäher {device_id} unter {host} nicht erreichen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob Client-Isolation, VLAN- oder Firewall-Regeln den TCP-Port 7681 blockieren. Die Integration versucht die Verbindung im Hintergrund erneut.",
+        "local_ws_setup_failed_title": "Lokale Verbindung",
+        "local_ws_setup_failed_message": "Die lokale Verbindung zum Mäher konnte nicht hergestellt werden ({detail}). Die Integration bleibt aktiv und versucht es im Hintergrund erneut."
     },
     "issues": {
         "local_network_unavailable": {

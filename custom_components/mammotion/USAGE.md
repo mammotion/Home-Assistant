@@ -4,9 +4,9 @@ This package adds your Mammotion mower to Home Assistant. After installation you
 
 Home Assistant **2024.2 or newer** is required. Use the same Mammotion account that is already paired with the mower in the Mammotion app. This package talks to the production cloud by default.
 
-You only need a command line for copying the files, and later only if the SDK has to be installed by hand. Adding the integration is done in the Home Assistant interface.
+You only need a command line for copying the files. Adding the integration is done in the Home Assistant interface.
 
-The Mammotion Cloud SDK is a normal dependency: Home Assistant installs **`mammotion-cloud-sdk`** from PyPI on first load, so there is no wheel to copy and no separate install step.
+Home Assistant installs the Mammotion Cloud SDK from PyPI on first load, so there is no separate install step.
 
 ## 1. Copy the plugin
 
@@ -18,21 +18,21 @@ Unzip into the Home Assistant **config** directory, so the plugin lands in `cust
 
 ```bash
 cd /config
-unzip -o mammotion-ha-plugin-1.1.1.zip -d custom_components
+unzip -o mammotion-ha-plugin-1.1.2.zip -d custom_components
 ```
 
 **Home Assistant Container (Docker).** Unzip on the computer that holds the config folder you mounted into the container. If that folder is `./config`:
 
 ```bash
 cd /path/to/config
-unzip -o mammotion-ha-plugin-1.1.1.zip -d custom_components
+unzip -o mammotion-ha-plugin-1.1.2.zip -d custom_components
 ```
 
 **Home Assistant Core (Python, no Docker).** Unzip into the configuration directory, the folder that contains `configuration.yaml`:
 
 ```bash
 cd /path/to/your/config
-unzip -o mammotion-ha-plugin-1.1.1.zip -d custom_components
+unzip -o mammotion-ha-plugin-1.1.2.zip -d custom_components
 ```
 
 Unzipping also places `mammotion-install-instruction.md` inside `custom_components`. Home Assistant does not load that file. You can delete it after installation.
@@ -58,7 +58,7 @@ docker restart homeassistant
 
 Settings → Devices & services → Add integration, then search for **Mammotion**.
 
-The first time the integration loads, Home Assistant installs the SDK from PyPI. You do not run a separate install command.
+The first time the integration loads, Home Assistant installs the Mammotion Cloud SDK from PyPI. You do not run a separate install command.
 
 Choose **Cloud** or **Local**, then sign in with the same Mammotion account as the mobile app. Keep that browser tab open until it returns to Home Assistant.
 
@@ -67,31 +67,7 @@ Choose **Cloud** or **Local**, then sign in with the same Mammotion account as t
 
 Open **Mammotion** in the sidebar. The panel shows status, the lawn map, and the job controls.
 
-## 4. Install the SDK by hand only if startup failed
-
-Use this section when the log says `mammotion-cloud-sdk` could not be installed, or `robotmower_sdk` cannot be imported.
-
-Home Assistant OS Terminal & SSH, or a shell on the Docker host. These commands run inside the `homeassistant` container:
-
-```bash
-docker exec -it homeassistant python3 -m pip install --upgrade mammotion-cloud-sdk
-```
-
-Home Assistant Core in a virtual environment, or a shell that is already inside the container:
-
-```bash
-python3 -m pip install --upgrade mammotion-cloud-sdk
-```
-
-Restart Home Assistant, then confirm the SDK:
-
-```bash
-python3 -c "import robotmower_sdk; print(robotmower_sdk.__file__)"
-```
-
-The path should be under Home Assistant `site-packages`, and the command should not raise an error.
-
-## 5. Sandbox cloud (internal QA only)
+## 4. Sandbox cloud (internal QA only)
 
 The published package contains both endpoint tables. To point the integration at the Mammotion sandbox, set an environment variable for the Home Assistant process before it starts:
 

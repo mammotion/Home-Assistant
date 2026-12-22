@@ -1,145 +1,156 @@
-# Mammotion SDK Integration for Home Assistant
+# Mammotion for Home Assistant
 
-Thin integration: core logic lives in the PyPI package **`mammotion-cloud-sdk`** (import name `robotmower_sdk`). Home Assistant installs it from `manifest.json` → `requirements` when this integration loads.
+Bring your Mammotion robot mower into Home Assistant. Sign in with your Mammotion account, control your mower from Home Assistant, and follow every job on the Mammotion panel with the live lawn map and status.
+
+## Quick start
+
+1. [Install Home Assistant](#install-home-assistant) — if you do not have it yet
+2. [Install this integration](#installation) — add it through HACS
+3. [Add the integration](#adding-the-integration) — connect your Mammotion account
+
+## Supported models
+
+Currently supports **HM434, HM442, MN231, MN232** — more models are on the way.
 
 ## Features
 
-- Official `lawn_mower` entity per device (activity + start / pause / dock)
-- OAuth Open API authentication
-- Device discovery and cloud polling
-- Sensors, buttons, task selection, and device tracker
-- Vendor services for planned mowing, cancel dock, and end job
+- **Mammotion panel** — live mower status, the lawn map, and job controls (start, pause, dock) in the sidebar.
+- **Two connection modes** — connect through the Mammotion cloud or directly to the mower on your LAN; see [Connection modes](#connection-modes).
+- **Status and health** — status, battery and charging, faults, self-check, and signal strength.
+- **Job tracking** — job progress, area, remaining time, and usage totals.
+- **Location** — the mower's GPS position on the Home Assistant map.
+- **Automations** — sensors and actions for dashboards and automations; see [Automations](#automations).
 
-## Release notes (Phase C) — breaking
+## Requirements
 
-**Removed buttons** (migrate automations to the official lawn mower entity):
+- Home Assistant **2024.2 or newer**
+- A Mammotion account with your mower paired in the Mammotion app
+- **Cloud mode:** outbound internet access to reach the Mammotion cloud; the mower must be online
+- **Local network mode:** the mower and Home Assistant on the same LAN, TCP port 7681 reachable, and **Local Access** enabled for the mower in the Mammotion app
 
-| Removed | Use instead |
-|---|---|
-| `button.start_mowing` | `lawn_mower.start_mowing` |
-| `button.pause_mowing` | `lawn_mower.pause` |
-| `button.return_to_dock` | `lawn_mower.dock` |
-| `button.resume_mowing` | `lawn_mower.start_mowing` (resumes when paused) |
+## Install Home Assistant
 
-Leftover entity-registry rows for those unique_ids are deleted on setup.
+This integration runs inside Home Assistant. If you do not have Home Assistant yet, install it first by following the official guide at [home-assistant.io/installation](https://www.home-assistant.io/installation/). Home Assistant OS is the simplest choice for a dedicated device such as Home Assistant Green or Yellow, a Raspberry Pi, or a mini PC.
 
-**Not removed:** planned-mowing / cancel-dock / end-job buttons, and all `mammotion.*` services. `pause_mowing` / `return_to_dock` **services** remain a compatibility layer only. `mammotion.start_mowing` is kept as well, and it is the service to use when an automation needs to pick the areas (see below).
+## Installation
 
-**Standard control** is the `lawn_mower` entity:
+This integration is installed through HACS. If you do not have HACS yet, install it first from [hacs.xyz](https://hacs.xyz/).
 
-- `lawn_mower.start_mowing` — if the mower is paused this resumes; otherwise it sends `CMD_START` with no plan name
-- `lawn_mower.pause`
-- `lawn_mower.dock`
+1. In Home Assistant, open **HACS** → ⋮ → **Custom repositories**.
+2. Paste `https://github.com/mammotion/Home-Assistant`, choose category **Integration**, and click **Add**.
+3. Open the **Mammotion** repository you just added in HACS and click **Download**.
+4. Restart Home Assistant.
 
-`lawn_mower.start_mowing` never reads the selected plan. Pick a plan on the Select entity, then use the planned-mowing button or service.
+[![Open your Home Assistant instance and open the Mammotion integration in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mammotion&repository=Home-Assistant&category=integration)
 
-Vendor extensions: `mammotion.start_planned_mowing`, `cancel_return_to_dock`, `end_current_job`.
+Always use the repository from step 2 — other integrations with a similar name in HACS are not ours.
 
-### Start mowing in chosen areas
+Updates are installed from HACS too: open the **Mammotion** repository → **Update** (or **Redownload**) and restart Home Assistant.
 
-`mammotion.start_mowing` takes an optional `areas` field: area names as shown in the panel (custom names, `区域二`, `Zone 1`, `Name (3)` for duplicates), or an all-areas alias such as `全部区域`. A single name may be given as a string.
+Or install manually: on GitHub choose **Code → Download ZIP**, copy the `mammotion` folder into `<config>/custom_components/`, and restart Home Assistant.
+
+## Connection modes
+
+The connection mode applies to every mower on the account. Choose it when adding the integration, or change it later under **Configure**.
+
+| | Cloud | Local network |
+|---|---|---|
+| How it connects | Through the Mammotion cloud | Directly to the mower over your LAN |
+| Where it works | Anywhere Home Assistant has internet access | Home Assistant and the mower on the same LAN, TCP port 7681 reachable |
+| Mower setup | The mower is online in the Mammotion app | **Local Access** is enabled for the mower in the Mammotion app |
+
+- In **Cloud** mode, a mower that is offline does not appear until it comes online.
+- In **Local network** mode, at least one supported mower must have Local Access enabled. A mower that is unreachable right now keeps retrying, and the panel can switch between the account's local mowers.
+- In Local mode, if the Home Assistant LAN address changes, sign in again.
+
+**Which to choose**
+
+- **Cloud** — no network setup and works from anywhere the mower is online. A good fit when Home Assistant is not on the same network as the mower, or when you want the simplest setup.
+- **Local network** — status and control go directly between Home Assistant and the mower over your LAN instead of through the cloud. A good fit when the mower and Home Assistant share a stable LAN and you want the fastest response.
+
+## Adding the integration
+
+1. Go to **Settings → Devices & services → Add integration** and search for **Mammotion**.
+2. Choose **Cloud** or **Local network** mode (see [Connection modes](#connection-modes)).
+3. Sign in with the same Mammotion account as the Mammotion app and keep the browser tab open until it returns to Home Assistant.
+4. Pick your mower.
+
+[![Open your Home Assistant instance and start setting up the Mammotion integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mammotion)
+
+## Mammotion panel
+
+Open **Mammotion** in the sidebar. The panel shows the mower's live status, the lawn map, and job controls (start, pause, dock). The cog next to the battery opens the same settings menu as **Configure** on the integration entry.
+
+In Local mode the panel can switch between the account's local mowers.
+
+## Automations
+
+### Sensors
+
+Dashboards and automations get these sensors for each mower:
+
+- **Status** — what the mower is doing: mowing, paused, returning, standby, docked, charging, error, offline and similar states.
+- **Battery and charging** — battery level in percent and whether the mower is charging.
+- **Faults** — whether a fault or self-check is blocking mowing, the fault code, and the self-check code.
+- **Connectivity** — Wi-Fi state, Wi-Fi signal strength, 4G signal strength, and whether the local connection is up.
+- **Job** — progress in percent, job area and remaining area, elapsed and remaining time (elapsed time is cloud only).
+- **Usage** — total mileage, total work time, battery cycles, and blade usage time (local only).
+- **Location** — the mower's GPS position, shown on the Home Assistant map.
+
+### Actions
+
+The mower card and the panel use the standard mower control: start mowing (resumes when paused), pause, and dock.
+
+For automations, the integration provides these actions:
+
+| Action | What it does |
+|--------|--------------|
+| `mammotion.start_mowing` | Start now, optionally in chosen areas |
+| `mammotion.start_planned_mowing` | Start a saved plan |
+| `mammotion.pause_mowing` | Pause the job |
+| `mammotion.resume_mowing` | Resume the job |
+| `mammotion.return_to_dock` | Send the mower home |
+| `mammotion.cancel_return_to_dock` | Cancel returning to the dock |
+| `mammotion.end_current_job` | End the running job |
+| `mammotion.select_work_areas` | Change the saved work-area selection |
+
+#### Start mowing in chosen areas
+
+`mammotion.start_mowing` accepts an optional `areas` list with area names as shown in the panel (or an all-areas name such as `All areas`):
 
 ```yaml
 action: mammotion.start_mowing
 data:
   device_id: <mower device id>
   areas:
-    - 前庭
-    - 区域二
+    - Front yard
+    - Zone 2
 ```
 
-The areas apply to this job only. The selection saved in the panel is not changed, and when `areas` is left out that saved selection is used. An unknown name fails the call and the error lists the valid names.
+The areas apply to this job only; the saved selection is unchanged. Leave `areas` out to mow the saved selection.
 
-`mammotion.select_work_areas` changes the saved selection instead. Target the mower device or the work-area select entity; on a device it only acts on the work-area select.
+## Settings
 
-### Automation editor
+**Settings → Devices & services → Mammotion → Configure**:
 
-For a mower, the editor's "By target" view lists each action on its own: `lawn_mower.pause` / `dock` / `start_mowing`, and `mammotion.start_mowing` (choose areas), `start_planned_mowing`, `cancel_return_to_dock`, `end_current_job`, `select_work_areas`. These `mammotion.*` services take the mower as a target (device or its `lawn_mower` entity, one mower per call); `data: device_id` keeps working as before.
+- **Connection settings** — switch the account between **Cloud** and **Local network** mode. Local mode requires at least one supported mower with Local Access enabled.
+- **Mowers on this account** — show each mower's Local Access state.
+- **Log out** — sign out and close all mower connections.
 
-The three buttons, the work-area select, the task select and the cutting-height number are configuration entities, so their generic actions (press button, select option, set value) no longer appear there or on auto-generated dashboards, and the device page lists them in its configuration card. Automations that target them by entity id keep working.
+## Troubleshooting
 
-### Entities for automations
+| Problem | What to check |
+|---------|---------------|
+| Integration does not load | Confirm Home Assistant can reach the internet, then restart Home Assistant |
+| Mower shows offline in Cloud mode | The mower must be online in the Mammotion app |
+| Local mode switch is blocked | Enable Local Access for a supported mower in the Mammotion app |
+| Local mode cannot connect | Home Assistant and the mower are on the same LAN and port 7681 is reachable |
+| Sign-in expired | Sign in again from the repair notification or the integration entry |
+| Automations stopped after an update | Entity ids changed; update the entity ids in the automation |
 
-Entity ids are `<domain>.<mower serial>_<object id>`, for example `sensor.yuka_mv882223_status`. They do not change with the nickname, the HA language or a rename of the device. The main entity is `lawn_mower.<mower serial>`.
+## License
 
-**Breaking:** ids registered before are renamed to this scheme on startup. History and statistics move to the new id, but automations, scripts and dashboards that use an old id are not updated and stop working without a warning; replace the old ids by hand. When the new id already has recorded history, Home Assistant keeps the old history under the old id and logs a warning.
+Released under the MIT License.
 
-| Entity | States / unit |
-|--------|---------------|
-| `lawn_mower.<mower>` | `mowing` / `paused` / `returning` / `docked` / `error` (HA has no idle state, so standby also shows `docked`) |
-| `sensor.<mower>_status` | `mowing`, `paused`, `returning`, `standby`, `docked`, `charging`, `mapping`, `updating`, `error`, `offline`, `other` |
-| `sensor.<mower>_online` | `online` / `offline` |
-| `binary_sensor.<mower>_charging` | `on` while charging |
-| `binary_sensor.<mower>_problem` | `on` while a fault is active or a self-check blocks the job |
-| `sensor.<mower>_error_code` | fault code, `0` when none; `recent_history` lists faults and work events (`kind`) |
-| `sensor.<mower>_self_check` | self-check code `10`–`45` (translated), `10` is normal |
-| `sensor.<mower>_battery` | % |
-| `sensor.<mower>_wifi` | `connected` / `disconnected` |
-| `sensor.<mower>_wifi_signal`, `_4g_signal` | 0–4 bars |
-| `sensor.<mower>_job_progress`, `_job_area`, `_job_remaining_area` | %, m²; unknown when no job is running |
-| `sensor.<mower>_job_remaining_time`, `_job_elapsed_time` | duration in minutes; elapsed time is cloud only |
-| `sensor.<mower>_total_mileage`, `_total_work_time`, `_battery_cycles`, `_blade_usage_time` | local only (cloud does not report them) |
-| `sensor.<mower>_job_report` | end time of the latest local job report (timestamp) |
-| `sensor.<mower>_local_connection` | local mode: `connecting` / `connected` / `reconnecting` / `disconnected` / `failed` |
-| `device_tracker.<mower>_location` | zone (`home` / `not_home` / zone name) when the mower reports GPS |
-
-Connection details (`device_unbound`, `live_connect_pending`, `last_rest_error`, `last_command_error`, `firmware_upgrade`) are attributes of the `lawn_mower` entity only.
-
-## Settings and Local mode
-
-Settings → Devices & services → Mammotion → **Configure** opens a menu. The cog to the right of the battery in the Mammotion panel opens the same menu inside the panel.
-
-- **Connection settings**: Cloud or Local mode for the whole account. Local mode is allowed when at least one supported mower has Local Access on; otherwise the switch is blocked with the reason (no compatible mowers, no Local Access, sign-in expired, query failed — retry). Switching to Cloud lists mowers that still have Local Access on.
-- **Mowers on this account** (Local Access): each mower's Local Access state and what the current mode allows. Home Assistant does not turn Local Access on or off; that is done on the account authentication page, which the dialog links to.
-- **Log out**: sign out and close all mower connections. The entry stays; the panel shows a sign-in prompt. To switch accounts, log out and sign in with the other account; the previous account's mowers are then removed from Home Assistant.
-
-In Local mode every mower with Local Access on, a supported model and a known IP gets its own connection, device and entities. A mower that cannot connect is only listed in the panel switch dialog with the reason. The switch dialog picks the mower the panel shows; it does not open or close connections. Refresh in that dialog re-reads the account: newly enabled mowers connect, and mowers whose Local Access was turned off are removed.
-
-## Installation
-
-1. Copy the `mammotion` folder into your Home Assistant `config/custom_components/` directory.
-2. Ensure **`mammotion-cloud-sdk`** is available to Home Assistant (see below).
-3. Restart Home Assistant (or reload the integration).
-4. Ensure the version in `manifest.json` matches the published **`mammotion-cloud-sdk`** on PyPI (see `requirements`).
-
-### Before the first PyPI publish / offline clone
-
-`manifest.json` requires **`mammotion-cloud-sdk`**. Home Assistant runs `pip install` on it at first load, so the version in `requirements` must already exist on PyPI. When that release is not published yet, install it into the HA Python environment once:
-
-```bash
-# inside the HA container
-python3 -m pip install --upgrade mammotion-cloud-sdk
-```
-
-For the SDK sandbox endpoints, set `MAMMOTION_CLOUD_ENV=sandbox` on the Home Assistant process. Production is the default.
-
-## Local SDK development (optional)
-
-To force-load the checkout under `config/Mammotion_Ha/src/robotmower_sdk` instead of the pip package, set environment variable **`MAMMOTION_SDK_USE_LOCAL_SRC=1`** for the Home Assistant process and keep the `Mammotion_Ha` tree next to `custom_components` as in this repo layout.
-
-## Layout
-
-- `frontend/` — panel / more-info JavaScript loaded by Home Assistant
-- `www/` — demo Lovelace YAML (not a build of `frontend/`)
-
-## Local tests
-
-```bash
-cd config/custom_components
-python -m pytest mammotion/tests -q
-```
-
-Critical-path unit tests (config flow / coordinator / setup) run with lightweight Home Assistant stubs and do **not** require a full HA install. Tests that import the real HA package are skipped automatically when only stubs are present.
-
-Use the parent `custom_components/pytest.ini` so Python's stdlib `select` module is not shadowed by this integration's `select.py` platform file.
-
-## Configuration
-
-1. Settings → Devices & services → Add integration  
-2. Search for Mammotion  
-3. Enter OAuth `client_id` and `client_secret`
-
-## Requirements
-
-- Home Assistant on any supported Python version (the SDK wheel is pure Python)
-- **`mammotion-cloud-sdk`** (installed automatically via `manifest.json`)
+Mammotion is a trademark of its owner. This project is not affiliated with or
+endorsed by Home Assistant or the Open Home Foundation.

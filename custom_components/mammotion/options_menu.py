@@ -482,15 +482,17 @@ async def _async_mark_local_ready(
     _seed_account_hosts_from_devices(
         hosts, [by_id[mower.device_id] for mower in wanted if mower.device_id in by_id]
     )
-    # mDNS 优先：局域网里当场问到的地址比云端上报落库的旧 IP 可靠。
-    # 与详情请求并行发出，打开设置页不为 mDNS 多等一次。
+    # mDNS first: the LAN address it returns right away is more reliable than the
+    # stale IP stored from the cloud. Run it in parallel with the detail requests so
+    # opening the settings page does not wait for mDNS.
     semaphore = asyncio.Semaphore(_SETTINGS_DETAIL_CONCURRENCY)
 
     def _skips_detail(mower: AccountMower) -> bool:
         """Do not ask for details when the answer cannot add anything.
 
-        local 模式下本地开关没开的车连不上本地会话，详情只换来一行状态文字；
-        cloud 模式下列表行已经给出离线状态，离线车不必再打一次云端。
+        In local mode a mower whose local switch is off cannot open a local session, so
+        details only add a status line; in cloud mode the list row already carries the
+        offline state and an offline mower does not need another cloud detail request.
         """
         if connection_mode == CONNECTION_MODE_LOCAL and mower.local_access is False:
             return True
@@ -530,7 +532,8 @@ async def _async_mark_local_ready(
                 detail, _device_status_from_details(detail)
             )
         elif _skips_detail(mower):
-            # 主动跳过详情时，列表行的在线标记就是这一行能拿到的最好答案
+            # When details are skipped on purpose, the list row's online flag is the best
+            # answer this row can get.
             list_device = by_id.get(mower.device_id)
             mower.online = (
                 None if list_device is None else _device_list_online(list_device)
@@ -593,6 +596,7 @@ async def async_account_local_state(
         await asyncio.wait_for(
             sdk.initialize(session=async_get_clientsession(hass)), timeout=30.0
         )
+        _LOGGER.debug("Settings: signing in with stored PKCE token")
         signed_in = await asyncio.wait_for(
             sdk.login_by_pkce_token(
                 entry.data.get("token") or {}, client_id=active_cloud().pkce_client_id
@@ -601,6 +605,7 @@ async def async_account_local_state(
         )
         if not signed_in:
             return AccountLocalState(error="reauth_required")
+        _LOGGER.debug("Settings: signed in; listing account devices")
         try:
             devices = list(await asyncio.wait_for(sdk.discover_devices(), timeout=40.0) or [])
         except Exception as err:

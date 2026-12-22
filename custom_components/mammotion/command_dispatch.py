@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 import inspect
+import logging
 from typing import TYPE_CHECKING, Any
 
 from robotmower_sdk.core.exceptions import (
@@ -20,6 +21,8 @@ from .utils import cloud_command_user_message, with_timeout
 
 if TYPE_CHECKING:
     from .coordinator import MammotionDataUpdateCoordinator
+
+_LOGGER = logging.getLogger(__name__)
 
 MapError = Callable[[Exception], BaseException]
 
@@ -93,14 +96,23 @@ async def async_execute_device_command(
             awaitable.close()
         raise_if_firmware_upgrading(coordinator, device_id, to_error)
     raise_if_device_unbound(coordinator, device_id)
+    _LOGGER.debug("Executing command operation=%s device=%s", operation, device_id)
     try:
         result = await with_timeout(
             awaitable, timeout, operation, log_exception=False
         )
     except DeviceNotBoundError as err:
         # The transport callback already scheduled the unbound mark and local stop.
+        _LOGGER.debug(
+            "Command %s device=%s rejected: device not bound", operation, device_id
+        )
         raise localized_exception(to_error, coordinator.hass, "unbound") from err
     except AuthenticationError as err:
+        _LOGGER.debug(
+            "Command %s device=%s rejected: authentication expired",
+            operation,
+            device_id,
+        )
         await async_request_reauth(
             coordinator.hass,
             coordinator.config_entry,
@@ -108,20 +120,35 @@ async def async_execute_device_command(
         )
         raise localized_exception(to_error, coordinator.hass, "auth") from err
     except TimeoutError as err:
+        _LOGGER.debug(
+            "Command %s device=%s timed out after %ss", operation, device_id, timeout
+        )
         friendly = error_message(coordinator.hass, "timeout")
         coordinator.record_command_error(device_id, friendly)
         raise localized_exception(to_error, coordinator.hass, "timeout") from err
     except SDKConnectionError as err:
+        _LOGGER.debug(
+            "Command %s device=%s failed: %s", operation, device_id, err
+        )
         source = err if error_details(err)[0] else cloud_command_user_message(err) or "云端连接中断"
         coordinator.record_command_error(device_id, localize_error(coordinator.hass, source))
         raise mapped_error(to_error, coordinator.hass, source) from err
     except Exception as err:
+        _LOGGER.debug(
+            "Command %s device=%s failed: %s", operation, device_id, err
+        )
         friendly = cloud_command_user_message(err)
         if friendly:
             coordinator.record_command_error(device_id, localize_error(coordinator.hass, friendly))
             raise mapped_error(to_error, coordinator.hass, friendly) from err
         raise mapped_error(to_error, coordinator.hass, err) from err
     if not result.success:
+        _LOGGER.debug(
+            "Command %s device=%s rejected: %s",
+            operation,
+            device_id,
+            str(getattr(result, "message", "") or "unknown error"),
+        )
         if operation == "start mowing" and _battery_self_check_failed(result):
             friendly = _battery_check_message(coordinator)
             coordinator.record_command_error(device_id, friendly)
@@ -144,6 +171,7 @@ async def async_execute_device_command(
         coordinator.record_command_error(device_id, message)
         raise mapped_error(to_error, coordinator.hass, raw)
     coordinator.clear_command_error(device_id)
+    _LOGGER.debug("Command %s device=%s succeeded", operation, device_id)
     if operation in {"return to dock", "end current job"}:
         coordinator.mark_cloud_job_ending(device_id)
     elif operation in {"start mowing", "resume mowing", "start planned mowing"}:

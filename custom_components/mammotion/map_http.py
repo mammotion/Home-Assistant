@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
@@ -14,6 +16,8 @@ from robotmower_sdk.transport.local.map_data import (
 from .cloud_work_map import cloud_sdk_for_device, schedule_cloud_work_map_refresh
 from .const import DOMAIN
 from .data_paths import maps_dir
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class MammotionMapView(HomeAssistantView):
@@ -42,10 +46,19 @@ class MammotionMapView(HomeAssistantView):
         if isinstance(data, dict) and not data.get("available") and device_id:
             device_dir = maps_root / str(device_id)
             # A failed query still returns available=false and the panel keeps the old map. cleared is set only when the vehicle has explicitly reported no map.
-            if cloud and cloud_map_absent(device_dir):
+            # Both checks read a small json file, so they run in the executor: a file read on the loop is flagged by Home Assistant and blocks every other request.
+            cleared = await hass.async_add_executor_job(
+                cloud_map_absent if cloud else local_maps_cleared, device_dir
+            )
+            if cleared:
                 data = {**data, "cleared": True}
-            elif not cloud and local_maps_cleared(device_dir):
-                data = {**data, "cleared": True}
+        _LOGGER.debug(
+            "Map request device=%s mode=%s cloud=%s available=%s",
+            device_id,
+            requested_mode or "(default)",
+            cloud,
+            bool(isinstance(data, dict) and data.get("available")),
+        )
         if cloud:
             # Disk already has the map this response returns. Do not bump the
             # revision, or the panel will request it again and query the cloud twice.

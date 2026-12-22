@@ -419,7 +419,13 @@ async def async_refresh_cloud_work_map(
         texture_updated = False
         if need_map:
             try:
+                _LOGGER.debug(
+                    "Downloading work map device=%s map_hash=%s", safe_id, map_hash
+                )
                 payload = await _download_map(session, map_path)
+                _LOGGER.debug(
+                    "Work map downloaded device=%s bytes=%d", safe_id, len(payload)
+                )
                 await hass.async_add_executor_job(
                     _store_and_install, device_dir, payload, map_hash
                 )
@@ -430,7 +436,15 @@ async def async_refresh_cloud_work_map(
                 _LOGGER.warning("Work map download failed for %s", safe_id, exc_info=True)
         if need_texture:
             try:
+                _LOGGER.debug(
+                    "Downloading texture map device=%s texture_md5=%s",
+                    safe_id,
+                    texture_current,
+                )
                 payload = await _download_map(session, texture_path)
+                _LOGGER.debug(
+                    "Texture map downloaded device=%s bytes=%d", safe_id, len(payload)
+                )
                 await hass.async_add_executor_job(
                     _store_texture, device_dir, payload, texture_current
                 )

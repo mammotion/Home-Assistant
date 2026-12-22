@@ -453,7 +453,7 @@
         },
         "sensor": {
             "error_code": {
-                "name": "Error Code"
+                "name": "Error code"
             },
             "device_nickname": {
                 "name": "Nickname"
@@ -702,6 +702,9 @@
                         "name": "Speed"
                     }
                 }
+            },
+            "next_job_minutes": {
+                "name": "Minutes until next job"
             }
         },
         "select": {
@@ -778,7 +781,7 @@
                 },
                 "areas": {
                     "name": "Areas",
-                    "description": "Area names as shown in the panel (e.g. 前庭, 区域二, Zone 1), or \"All areas\". Only for this job; leave empty to use the areas selected in the panel."
+                    "description": "Area names as shown in the panel (e.g. Front yard, Zone 2), or \"All areas\". Only for this job; leave empty to use the areas selected in the panel."
                 }
             }
         },

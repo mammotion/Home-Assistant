@@ -31,6 +31,7 @@ _ENTITY_KEY_ORDER: tuple[str, ...] = (
     "lawn_mower",
     "oauth_task_select",
     "next_scheduled_job",
+    "next_job_minutes",
     "immediate_knife_height",
     "immediate_work_area",
     "device_nickname",
@@ -135,6 +136,7 @@ for _sensor_key in (
     "blade_used_time",
     "task_report",
     "next_scheduled_job",
+    "next_job_minutes",
     "local_connection_status",
 ):
     _KEY_ENTITY_DOMAIN[_sensor_key] = "sensor"
@@ -343,12 +345,16 @@ def _translation_lookup_key(entity_key: str) -> str:
     return f"component.{DOMAIN}.entity.{domain}.{entity_key}.name"
 
 
-def _device_names(hass: HomeAssistant) -> dict[str, str]:
+def _device_names(hass: HomeAssistant, entry_id: str) -> dict[str, str]:
     """HA device id → name shown when an entity has no name of its own."""
     from homeassistant.helpers import device_registry as dr
 
+    registry = dr.async_get(hass)
     names: dict[str, str] = {}
-    for device in dr.async_get(hass).devices.values():
+    # Only this config entry's devices are looked up (see _is_ours). Iterating the
+    # registry container with .devices.values() is deprecated and stops working in
+    # Home Assistant 2027.9.0; the helper is the supported lookup.
+    for device in dr.async_entries_for_config_entry(registry, entry_id):
         name = device.name_by_user or device.name
         if name:
             names[device.id] = name
@@ -395,7 +401,7 @@ async def _normalize_registry_entries(
     was pinned and the other's stayed after Wi-Fi, so the lists never matched.
     """
     names = await _canonical_names(hass)
-    device_names = _device_names(hass)
+    device_names = _device_names(hass, entry_id)
     changed = False
     for entity_id, entry in list(data.items()):
         if not _is_ours(entry, entry_id):

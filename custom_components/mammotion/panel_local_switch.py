@@ -59,11 +59,10 @@ async def async_apply_panel_local_switch(
         # The model supports Local Access but this firmware does not. Refuse here so the
         # panel can say so instead of opening a session that can only fail (DCM-4838).
         raise RuntimeError("local_firmware_unsupported")
-    if selected_row.get("ha_local_blocked"):
-        # Local Access off: the cloud refuses the ticket, so the mower cannot connect.
-        # Use the code the panel dictionaries actually know; "ha_local_access_disabled"
-        # was not in any of the four frontend languages and showed as a bare key.
-        raise RuntimeError("local_access_disabled")
+    # A ha_local_blocked row is not refused here: the flag is either a stale cloud answer
+    # or an old enable=0 push, and the mower may have Local Access on again. The LAN probe
+    # below and the mower's ticket check decide; a refused ticket raises
+    # "local_access_disabled" from the session start after re-marking the row.
     resolved_host = str(host or selected_row.get("host") or "").strip()
     if not resolved_host:
         raise RuntimeError("Missing mower IP")

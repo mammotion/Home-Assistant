@@ -21,9 +21,10 @@ def merge_network_info(store: dict[str, Any], update: dict[str, Any]) -> bool:
 def merge_network_push(store: dict[str, Any], state: dict[str, Any]) -> bool:
     fields = {
         "wifi": {"wifiSsid": "ssid", "wifiIp": "ip", "wifiMac": "mac",
-                 "wifiRssi": "rssi", "wifiEnable": "available", "wifiSignalGrid": "signal_grid"},
+                 "wifiConnected": "connected", "wifiRssi": "rssi",
+                 "wifiEnable": "available", "wifiSignalGrid": "signal_grid"},
         "cellular": {"fourGIp": "ip", "fourGImei": "imei", "fourGApn": "apn",
-                     "fourGRssi": "rssi", "fourGEnable": "enabled",
+                     "fourGRssi": "rssi", "fourGEnable": "enabled", "fourGLinkType": "link_type",
                      "fourGAvailable": "available", "fourGSignalGrid": "signal_grid"},
     }
     update = {}

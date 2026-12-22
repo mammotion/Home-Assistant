@@ -11,7 +11,7 @@ select_work_areas:
   fields:
     areas:
       required: true
-      example: ["区域 1", "区域 2"]
+      example: ["Zone 1", "Zone 2"]
       selector:
         object:
 
@@ -25,7 +25,7 @@ start_mowing:
   fields:
     areas:
       required: false
-      example: ["前庭", "区域二"]
+      example: ["Front yard", "Zone 2"]
       selector:
         text:
           multiple: true

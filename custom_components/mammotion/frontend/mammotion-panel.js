@@ -22,7 +22,6 @@ const REPORT_TRANSLATIONS = {
     lan_reachable: "Reachable",
     lan_unreachable: "Unreachable",
     lan_unverified: "Not verified",
-    local_cert_unverified: "Certificate not verified",
     local_subnet_mismatch: "Different subnet",
     local_lan_unreachable: "LAN unreachable",
     local_not_admitted: "Connection refused",
@@ -67,7 +66,6 @@ const REPORT_TRANSLATIONS = {
     panel_no_local_mower_title: "No mower available in Local mode", empty_refresh: "Refresh", empty_refreshing: "Refreshing…",
     panel_no_local_mower_after_refresh: "Still no mower can connect locally. Check that Local Access is on.",
     panel_no_local_mower_hint: "Turn on Local Access for a mower on the account authorization page, then refresh. Or switch to Cloud mode in Settings.",
-    panel_no_mower_hint: "Add a Mammotion device in Settings → Devices & services.",
     panel_registry_error: "Could not load the device list. Refresh the page or restart Home Assistant.",
     reauth_title: "Sign-in expired",
     reauth_body: "If this was not you, review your account security.",
@@ -83,12 +81,12 @@ const REPORT_TRANSLATIONS = {
     completed: "Completed", interrupted: "Interrupted", user_ended: "Ended by user", area: "Area", duration: "Duration", completion: "Coverage",
     no_active_job: "No active job", job_unavailable: "Job information unavailable", ready_next: "Ready for the next job", map_removed: "No map on this mower",
     repeats: "Repeats", zones: "Work areas", speed: "Speed", cutting_height: "Cutting height", job_cutting_height: "Job cutting height", path_spacing: "Path spacing", enabled: "Enabled", disabled: "Disabled",
-    live: "LIVE",
     zone: "Zone", zone_name: "Zone", safe_zone: "Safe zone", no_go: "No-go zone", road: "Path", wall: "Virtual wall",
     pattern: "Pattern", charge_area: "Waiting area", charger: "Charger", mower: "Mower",
     location_updated: "Location updated", focus_device: "Focus on mower", show_full_map: "Show full map",
     zoom_in: "Zoom in", zoom_out: "Zoom out",
     trail: "Mowed area", zone_selected: "Selected zone",
+    legend_more: "+{count} more", legend_less: "Show less",
     work_area_legend: "Work areas",
     work_area_count: "{count} areas selected", work_area_none: "No areas selected", work_area_select_all: "Select all",
     events_and_errors: "Events and errors", events: "Events", errors: "Errors", no_events_or_errors: "No events or errors yet",
@@ -120,7 +118,6 @@ const REPORT_TRANSLATIONS = {
     lan_reachable: "可达",
     lan_unreachable: "不可达",
     lan_unverified: "未校验",
-    local_cert_unverified: "证书未校验",
     local_subnet_mismatch: "不同网段",
     local_lan_unreachable: "局域网不通",
     local_not_admitted: "连接被拒",
@@ -165,7 +162,6 @@ const REPORT_TRANSLATIONS = {
     panel_no_local_mower_title: "本地模式下暂无可用割草机", empty_refresh: "刷新", empty_refreshing: "刷新中…",
     panel_no_local_mower_after_refresh: "仍没有可本地连接的割草机，请确认已开启本地访问。",
     panel_no_local_mower_hint: "在账号授权页为割草机开启本地访问后点刷新，或在设置中改用云端模式。",
-    panel_no_mower_hint: "请先在「设置 → 设备与服务」中添加 Mammotion 集成。",
     panel_registry_error: "无法加载设备列表，请刷新页面或重启 Home Assistant。",
     reauth_title: "登录失效",
     reauth_body: "如非本人操作，请留意账号安全。",
@@ -181,12 +177,12 @@ const REPORT_TRANSLATIONS = {
     completed: "已完成", interrupted: "作业中断", user_ended: "用户结束", area: "作业面积", duration: "作业耗时", completion: "完成度",
     no_active_job: "当前没有作业", job_unavailable: "作业信息不可用", ready_next: "已准备好下次作业", map_removed: "这台车当前没有地图",
     repeats: "重复日期", zones: "作业区域", speed: "速度", cutting_height: "割草高度", job_cutting_height: "作业割草高度", path_spacing: "路径间距", enabled: "已启用", disabled: "已停用",
-    live: "实时",
     zone: "区域", zone_name: "区域", safe_zone: "安全区", no_go: "禁区", road: "通道", wall: "虚拟墙",
     pattern: "图案记录", charge_area: "待转区", charger: "充电桩", mower: "设备位置",
     location_updated: "位置更新于", focus_device: "聚焦设备", show_full_map: "地图全览",
     zoom_in: "放大", zoom_out: "缩小",
     trail: "已作业", zone_selected: "已选区域",
+    legend_more: "+{count} 项", legend_less: "收起",
     work_area_legend: "作业区域",
     work_area_count: "已选 {count} 个区域", work_area_none: "未选择区域", work_area_select_all: "全选",
     events_and_errors: "事件与错误", events: "事件", errors: "错误", no_events_or_errors: "暂无事件或错误",
@@ -202,8 +198,11 @@ const REPORT_TRANSLATIONS = {
     switch_device: "Changer de tondeuse", select_local_device: "Choisir une tondeuse locale",
     scanning_devices: "Recherche des tondeuses sur le réseau local…", loading_device_list: "Chargement de la liste des tondeuses…",
     no_devices_found: "Aucune tondeuse sur ce compte. Associez d’abord un appareil dans l’application Mammotion.",
-    device_switch_ip_col: "IP", lan_reachable: "Accessible", lan_unreachable: "Inaccessible", lan_unverified: "Non vérifié", local_cert_unverified: "Certificat non vérifié", local_subnet_mismatch: "Autre sous-réseau", local_lan_unreachable: "LAN injoignable", local_not_admitted: "Connexion refusée",
+    device_switch_ip_col: "IP", lan_reachable: "Accessible", lan_unreachable: "Inaccessible", lan_unverified: "Non vérifié", local_subnet_mismatch: "Autre sous-réseau", local_lan_unreachable: "LAN injoignable", local_not_admitted: "Connexion refusée",
     local_access_disabled: "L’accès local est désactivé", local_firmware_unsupported: "Le firmware ne prend pas en charge l’accès local", local_access_on: "Accès local activé", local_access_on_cloud_hint: "L’accès local est activé en mode Cloud. Désactivez-le pour arrêter le service WebSocket local.", ip_missing: "Adresse IP locale absente",
+    model_supported: "Pris en charge", model_unsupported: "Appareil non pris en charge",
+    model_support_unknown: "Inconnu",
+    cloud_model_support_unknown: "Impossible de confirmer si ce modèle est pris en charge. Actualisez et réessayez.",
     ip_lan_placeholder: "Saisissez l’adresse IP locale de la tondeuse", ip_duplicate: "Cette adresse IP est déjà utilisée par une autre tondeuse.",
     ip_lan_required: "Saisissez l’adresse IP locale de la tondeuse.", probing_lan: "Vérification…",
     local_network_unavailable: "La tondeuse a été détectée, mais Home Assistant ne peut pas établir de connexion locale. Vérifiez que les appareils sont sur le même réseau et que l’isolation AP, le VLAN, le pare-feu ou le port TCP 7681 ne bloquent pas la connexion.",
@@ -212,7 +211,6 @@ const REPORT_TRANSLATIONS = {
     panel_no_local_mower_title: "Aucune tondeuse disponible en mode local", empty_refresh: "Actualiser", empty_refreshing: "Actualisation…",
     panel_no_local_mower_after_refresh: "Aucune tondeuse ne peut encore se connecter en local. Vérifiez que l’accès local est activé.",
     panel_no_local_mower_hint: "Activez l’accès local d’une tondeuse sur la page d’autorisation du compte, puis actualisez. Ou passez en mode Cloud dans les paramètres.",
-    panel_no_mower_hint: "Ajoutez un appareil Mammotion dans Paramètres → Appareils et services.",
     panel_registry_error: "Impossible de charger la liste des appareils. Actualisez la page ou redémarrez Home Assistant.",
     panel_mower_offline_line: "Réseau local déconnecté · nouvelle tentative en cours",
     local_link_ok: "Réseau local connecté", local_link_connecting: "Connexion…", local_link_reconnecting: "Reconnexion…", local_link_off: "Réseau local inaccessible", local_link_failed: "Échec de la connexion", local_link_short: "Local",
@@ -249,12 +247,12 @@ const REPORT_TRANSLATIONS = {
     completed: "Terminée", interrupted: "Interrompue", user_ended: "Terminée par l’utilisateur", area: "Surface", duration: "Durée", completion: "Couverture",
     no_active_job: "Aucune tâche active", job_unavailable: "Informations indisponibles", ready_next: "Prêt pour la prochaine tâche", map_removed: "Aucune carte sur cette tondeuse",
     repeats: "Répétition", zones: "Zones de travail", speed: "Vitesse", cutting_height: "Hauteur de coupe", job_cutting_height: "Hauteur de coupe du travail", path_spacing: "Espacement", enabled: "Activé", disabled: "Désactivé",
-    live: "DIRECT",
     zone: "Zone", zone_name: "Zone", safe_zone: "Zone sûre", no_go: "Zone interdite", road: "Passage", wall: "Mur virtuel",
     pattern: "Motif", charge_area: "Zone d'attente", charger: "Station de charge", mower: "Tondeuse",
     location_updated: "Position mise à jour", focus_device: "Centrer sur la tondeuse", show_full_map: "Vue d'ensemble",
     zoom_in: "Zoom avant", zoom_out: "Zoom arrière",
     trail: "Zone tondue", zone_selected: "Zone sélectionnée",
+    legend_more: "+{count} de plus", legend_less: "Réduire",
     work_area_legend: "Zones de travail",
     work_area_count: "{count} zones sélectionnées", work_area_none: "Aucune zone sélectionnée", work_area_select_all: "Tout sélectionner",
     events_and_errors: "Événements et erreurs", events: "Événements", errors: "Erreurs", no_events_or_errors: "Aucun événement ni erreur",
@@ -270,8 +268,11 @@ const REPORT_TRANSLATIONS = {
     switch_device: "Mäher wechseln", select_local_device: "Lokalen Mäher auswählen",
     scanning_devices: "Suche nach Mähern im lokalen Netzwerk…", loading_device_list: "Mäherliste wird geladen…",
     no_devices_found: "Keine Mäher in diesem Konto. Verbinden Sie zuerst ein Gerät in der Mammotion-App.",
-    device_switch_ip_col: "IP", lan_reachable: "Erreichbar", lan_unreachable: "Nicht erreichbar", lan_unverified: "Nicht geprüft", local_cert_unverified: "Zertifikat nicht geprüft", local_subnet_mismatch: "Anderes Subnetz", local_lan_unreachable: "LAN nicht erreichbar", local_not_admitted: "Verbindung abgelehnt",
+    device_switch_ip_col: "IP", lan_reachable: "Erreichbar", lan_unreachable: "Nicht erreichbar", lan_unverified: "Nicht geprüft", local_subnet_mismatch: "Anderes Subnetz", local_lan_unreachable: "LAN nicht erreichbar", local_not_admitted: "Verbindung abgelehnt",
     local_access_disabled: "Lokaler Zugriff ist ausgeschaltet", local_firmware_unsupported: "Firmware unterstützt keinen lokalen Zugriff", local_access_on: "Lokaler Zugriff aktiv", local_access_on_cloud_hint: "Lokaler Zugriff ist im Cloud-Modus aktiviert. Deaktivieren Sie ihn, um den lokalen WebSocket-Dienst zu stoppen.", ip_missing: "Keine lokale IP-Adresse",
+    model_supported: "Unterstützt", model_unsupported: "Nicht unterstütztes Gerät",
+    model_support_unknown: "Unbekannt",
+    cloud_model_support_unknown: "Es konnte nicht bestätigt werden, ob dieses Modell unterstützt wird. Aktualisieren Sie und versuchen Sie es erneut.",
     ip_lan_placeholder: "Lokale IP-Adresse des Mähers eingeben", ip_duplicate: "Diese IP-Adresse wird bereits von einem anderen Mäher verwendet.",
     ip_lan_required: "Geben Sie die lokale IP-Adresse des Mähers ein.", probing_lan: "Prüfung läuft…",
     local_network_unavailable: "Der Mäher wurde gefunden, aber Home Assistant kann keine lokale Verbindung herstellen. Prüfen Sie das Netzwerk sowie AP-Isolation, VLAN, Firewall und TCP-Port 7681.",
@@ -280,7 +281,6 @@ const REPORT_TRANSLATIONS = {
     panel_no_local_mower_title: "Kein Mäher im lokalen Modus verfügbar", empty_refresh: "Aktualisieren", empty_refreshing: "Wird aktualisiert…",
     panel_no_local_mower_after_refresh: "Noch kann sich kein Mäher lokal verbinden. Prüfen Sie, ob der lokale Zugriff aktiviert ist.",
     panel_no_local_mower_hint: "Aktivieren Sie auf der Autorisierungsseite des Kontos den lokalen Zugriff für einen Mäher und aktualisieren Sie. Oder wechseln Sie in den Einstellungen in den Cloud-Modus.",
-    panel_no_mower_hint: "Fügen Sie unter Einstellungen → Geräte und Dienste ein Mammotion-Gerät hinzu.",
     panel_registry_error: "Geräteliste konnte nicht geladen werden. Laden Sie die Seite neu oder starten Sie Home Assistant neu.",
     panel_mower_offline_line: "Lokales Netzwerk getrennt · erneuter Versuch läuft",
     local_link_ok: "Lokal verbunden", local_link_connecting: "Verbindung wird hergestellt…", local_link_reconnecting: "Erneute Verbindung…", local_link_off: "Lokales Netzwerk nicht erreichbar", local_link_failed: "Verbindung fehlgeschlagen", local_link_short: "Lokal",
@@ -317,12 +317,12 @@ const REPORT_TRANSLATIONS = {
     completed: "Abgeschlossen", interrupted: "Unterbrochen", user_ended: "Vom Benutzer beendet", area: "Fläche", duration: "Dauer", completion: "Fortschritt",
     no_active_job: "Kein aktiver Auftrag", job_unavailable: "Auftragsinformationen nicht verfügbar", ready_next: "Bereit für den nächsten Auftrag", map_removed: "Kein Kartenmaterial auf diesem Mäher",
     repeats: "Wiederholung", zones: "Arbeitsbereiche", speed: "Geschwindigkeit", cutting_height: "Schnitthöhe", job_cutting_height: "Schnitthöhe des Auftrags", path_spacing: "Spurabstand", enabled: "Aktiviert", disabled: "Deaktiviert",
-    live: "LIVE",
     zone: "Zone", zone_name: "Bereich", safe_zone: "Sicherheitszone", no_go: "Sperrzone", road: "Verbindungsweg", wall: "Virtuelle Wand",
     pattern: "Muster", charge_area: "Wartebereich", charger: "Ladestation", mower: "Mäher",
     location_updated: "Position aktualisiert", focus_device: "Auf Mäher fokussieren", show_full_map: "Gesamte Karte",
     zoom_in: "Vergrößern", zoom_out: "Verkleinern",
     trail: "Gemäht", zone_selected: "Ausgewählte Zone",
+    legend_more: "+{count} weitere", legend_less: "Weniger",
     work_area_legend: "Arbeitsbereiche",
     work_area_count: "{count} Bereiche ausgewählt", work_area_none: "Keine Bereiche ausgewählt", work_area_select_all: "Alle auswählen",
     events_and_errors: "Ereignisse und Fehler", events: "Ereignisse", errors: "Fehler", no_events_or_errors: "Noch keine Ereignisse oder Fehler",
@@ -343,19 +343,90 @@ const MAP_ROAD_FILL_PX = 14.4;
 const MAP_ROAD_DASH_PX = 1.21;
 const MAP_ROAD_DASH_ARRAY_PX = [7.29, 7.29];
 
-const MAP_MOWER_ICON_RULES = [
-  { match: /yuka[\s_-]*mini/i, url: "/mammotion-static/icons/yuka_mini.png" },
-  { match: /yuka/i, url: "/mammotion-static/icons/yuka.png" },
-  { match: /luba[\s_-]*2/i, url: "/mammotion-static/icons/luba2.png" },
-  { match: /luba/i, url: "/mammotion-static/icons/luba1.png" },
+// Map markers are inline vector art on an 88x88 grid instead of 88px PNGs. The old bitmaps
+// were scaled through a nested <svg><image> and looked soft on high-DPI desktop screens;
+// vector paths stay sharp at any device pixel ratio and map zoom. The red arrow points up
+// (north) to match the mowerRotation heading convention. Every entry is the full markup
+// placed inside the nested <svg viewBox="0 0 88 88">, so no CSS filter is needed on it.
+const MAP_MOWER_HEADING_ARROW = '<path d="M44 1 L54 14 L44 10.5 L34 14 Z" fill="#FF3B30"/>';
+const MAP_MOWER_LUBA_WHEELS =
+  '<rect x="24.35" y="26.3" width="8.5" height="5.6" rx="2.2" transform="rotate(-24 28.6 29.1)" fill="#323232"/>' +
+  '<rect x="55.15" y="26.3" width="8.5" height="5.6" rx="2.2" transform="rotate(24 59.4 29.1)" fill="#323232"/>' +
+  '<rect x="24.15" y="57.2" width="8.5" height="5.6" rx="2.2" transform="rotate(24 28.4 60)" fill="#323232"/>' +
+  '<rect x="55.35" y="57.2" width="8.5" height="5.6" rx="2.2" transform="rotate(-24 59.6 60)" fill="#323232"/>';
+const MAP_MOWER_LUBA_BODY =
+  '<path d="M44 21 C48.5 21 50 25 52 30 C54 34 63 34.5 63 42 L63 49 C63 56 54 56.5 52 60.5 C50 64.5 48.5 67 44 67 C39.5 67 38 64.5 36 60.5 C34 56.5 25 56 25 49 L25 42 C25 34.5 34 34 36 30 C38 25 39.5 21 44 21 Z" fill="#FFFFFF" stroke="#B8C3BD" stroke-width="1.4" stroke-linejoin="round"/>';
+const MAP_MOWER_LUBA_DOT = '<ellipse cx="44" cy="54.5" rx="4.2" ry="3.6" fill="#FF3B30"/>';
+const MAP_MOWER_YUKA_BODY =
+  '<path d="M44 21 C52 21 58 24.5 61 30 C63 34 63.5 38 63 42 C62.5 47 58 50 54.5 52 C52.5 53.5 52 54.5 52 57 L52 63 C52 66 49 67 44 67 C39 67 36 66 36 63 L36 57 C36 54.5 35.5 53.5 33.5 52 C30 50 25.5 47 25 42 C24.5 38 25 34 27 30 C30 24.5 36 21 44 21 Z" fill="#FFFFFF" stroke="#B8C3BD" stroke-width="1.4" stroke-linejoin="round"/>';
+const MAP_MOWER_YUKA_MINI_BODY =
+  '<path d="M44 20 C52 20 58 23 61 29 C63 33 63.5 37 62.5 41 C62 45 57 47 54.5 49 C52.5 50.5 52 52 52 55 L51.5 62 C51.5 65.5 48 67 44 67 C40 67 36.5 65.5 36.5 62 L36 55 C36 52 35.5 50.5 33.5 49 C31 47 26 45 25.5 41 C24.5 37 25 33 27 29 C30 23 36 20 44 20 Z" fill="#999999" stroke="#6F6F6F" stroke-width="1.2" stroke-linejoin="round"/>';
+const MAP_MOWER_MARKERS = {
+  yuka_mini:
+    MAP_MOWER_HEADING_ARROW +
+    '<rect x="25" y="52" width="6.5" height="13" rx="3" fill="#323232"/>' +
+    '<rect x="55.5" y="52" width="6.5" height="13" rx="3" fill="#323232"/>' +
+    MAP_MOWER_YUKA_MINI_BODY +
+    '<rect x="39" y="27.5" width="10" height="29" rx="4" fill="#323232"/>' +
+    '<rect x="30.2" y="31.5" width="3.4" height="11" rx="1.7" fill="#00EF6F" transform="rotate(-6 31.9 37)"/>' +
+    '<rect x="54.4" y="31.5" width="3.4" height="11" rx="1.7" fill="#00EF6F" transform="rotate(6 56.1 37)"/>' +
+    '<ellipse cx="44" cy="45.5" rx="3.8" ry="3.5" fill="#FF3B30"/>',
+  yuka:
+    MAP_MOWER_HEADING_ARROW +
+    '<rect x="26" y="52" width="6.5" height="13" rx="3" fill="#323232"/>' +
+    '<rect x="55.5" y="52" width="6.5" height="13" rx="3" fill="#323232"/>' +
+    MAP_MOWER_YUKA_BODY +
+    '<rect x="40" y="27.5" width="9" height="29" rx="4" fill="#323232"/>' +
+    '<rect x="30.4" y="33.5" width="1.8" height="6.2" rx="0.9" fill="#323232"/>' +
+    '<rect x="55.8" y="33.5" width="1.8" height="6.2" rx="0.9" fill="#323232"/>' +
+    '<circle cx="44" cy="45.5" r="3.3" fill="#FF3B30"/>' +
+    '<rect x="41" y="55.5" width="6" height="1.4" rx="0.7" fill="#B3B2B3"/>',
+  luba2:
+    MAP_MOWER_HEADING_ARROW +
+    MAP_MOWER_LUBA_WHEELS +
+    MAP_MOWER_LUBA_BODY +
+    '<rect x="39" y="34" width="10" height="4" rx="2" fill="#ADADAD"/>' +
+    MAP_MOWER_LUBA_DOT,
+  luba1: MAP_MOWER_HEADING_ARROW + MAP_MOWER_LUBA_WHEELS + MAP_MOWER_LUBA_BODY + MAP_MOWER_LUBA_DOT,
+  default: MAP_MOWER_HEADING_ARROW + MAP_MOWER_LUBA_WHEELS + MAP_MOWER_LUBA_BODY,
+};
+const MAP_MOWER_VARIANT_RULES = [
+  // YUKA mini 2 (model code nm232, reported as e.g. "YUKA mini 2 1000H") has a white
+  // body, so it must be checked before the first-generation YUKA mini grey rule.
+  { match: /(yuka[\s_-]*mini[\s_-]*2|nm232)/i, variant: "yuka" },
+  { match: /yuka[\s_-]*mini/i, variant: "yuka_mini" },
+  { match: /yuka/i, variant: "yuka" },
+  { match: /luba[\s_-]*2/i, variant: "luba2" },
+  { match: /luba/i, variant: "luba1" },
 ];
-const MAP_MOWER_DEFAULT_ICON_URL = "/mammotion-static/icons/default_device.png";
+const MAP_MOWER_DEFAULT_VARIANT = "default";
+
+function mapMowerVariant(group) {
+  const text = `${group?.model || ""} ${group?.name || ""}`;
+  const rule = MAP_MOWER_VARIANT_RULES.find((item) => item.match.test(text));
+  return (rule || {}).variant || MAP_MOWER_DEFAULT_VARIANT;
+}
+
+function mapMowerMarkerMarkup(group) {
+  return MAP_MOWER_MARKERS[mapMowerVariant(group)] || MAP_MOWER_MARKERS[MAP_MOWER_DEFAULT_VARIANT];
+}
+
+// The legend swatch keeps its CSS background slot, so it takes the same vector as a data URL.
+// encodeURIComponent leaves apostrophes untouched; escape them so url('...') stays intact.
+function mapMowerMarkerDataUrl(group) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88">${mapMowerMarkerMarkup(group)}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}`;
+}
 
 // Align with backend lawn_mower_activity._MOWING_STATUSES: only these states count as actively mowing.
 // Transit paths such as return-to-dock, transfer, and pause are not recorded or trail-colored.
 const MOWING_STATUS_KEYS = new Set(["mowing", "working"]);
 // Do not record or draw the trail yet. Mow areas use a light-green fill; the travel ribbon no longer marks completed work.
 const MAP_TRAIL_ENABLED = false;
+
+// How many legend entries stay visible before the rest go behind the toggle. Keep in sync
+// with the `nth-of-type(n + 5)` cutoff in the .map-legend rule.
+const MAP_LEGEND_VISIBLE = 4;
 
 // Align with backend coordinate normalization: only 0.1mm fixed-point values
 // (absolute value >= 1000) are divided by 10000. The old logic used 50m as the threshold, so real
@@ -695,6 +766,16 @@ const CLOUD_STATUS_LABELS = {
     mowing: "割草中", working: "作业中", taskpaused: "任务暂停", paused: "已暂停",
     standby: "待机", returning: "回充中", charging: "充电中", idle: "空闲", docked: "在桩",
   },
+  fr: {
+    online: "En ligne", offline: "Hors ligne", unknown: "Inconnu",
+    mowing: "Tonte", working: "Tonte", taskpaused: "En pause", paused: "En pause",
+    standby: "Prêt", returning: "Retour à la base", charging: "En charge", idle: "Prêt", docked: "Stationné",
+  },
+  de: {
+    online: "Online", offline: "Offline", unknown: "Unbekannt",
+    mowing: "Mähen", working: "Mähen", taskpaused: "Pausiert", paused: "Pausiert",
+    standby: "Bereit", returning: "Zur Ladestation", charging: "Wird geladen", idle: "Bereit", docked: "An der Ladestation",
+  },
 };
 
 const ALIASES = {
@@ -995,6 +1076,12 @@ const STATUS_TRANSLATIONS = {
     error: ["ATTENTION", "Anomalie", "La tondeuse nécessite votre attention"],
     fault: ["ATTENTION", "Anomalie", "La tondeuse nécessite votre attention"],
     unknown: ["INDISPONIBLE", "Indisponible", "État de l’appareil indisponible"],
+    offline: ["HORS LIGNE", "Hors ligne", "Impossible de communiquer avec la tondeuse pour le moment"],
+    local_disconnected: ["RÉSEAU LOCAL", "Déconnecté", "Non connecté en local"],
+    local_failed: ["RÉSEAU LOCAL", "Échec de la connexion", "Modifiez le réseau dans Changer d’appareil puis reconnectez-vous"],
+    local_connecting: ["RÉSEAU LOCAL", "Connexion", "Établissement de la connexion locale"],
+    local_reconnecting: ["RÉSEAU LOCAL", "Reconnexion", "Rétablissement de la connexion locale"],
+    local_unreachable: ["RÉSEAU LOCAL", "Réseau local inaccessible", "Impossible de joindre la tondeuse via le réseau local"],
   },
   de: {
     mapping: ["KARTIERUNG", "Kartierung", "Der Mäher erstellt die Karte"],
@@ -1011,6 +1098,12 @@ const STATUS_TRANSLATIONS = {
     error: ["ACHTUNG", "Störung", "Der Mäher benötigt Aufmerksamkeit"],
     fault: ["ACHTUNG", "Störung", "Der Mäher benötigt Aufmerksamkeit"],
     unknown: ["NICHT VERFÜGBAR", "Nicht verfügbar", "Gerätestatus nicht verfügbar"],
+    offline: ["OFFLINE", "Offline", "Der Mäher ist derzeit nicht erreichbar"],
+    local_disconnected: ["LOKALES NETZWERK", "Getrennt", "Nicht lokal verbunden"],
+    local_failed: ["LOKALES NETZWERK", "Verbindung fehlgeschlagen", "Ändern Sie das Netzwerk unter Gerät wechseln und verbinden Sie erneut"],
+    local_connecting: ["LOKALES NETZWERK", "Verbinden", "Lokale Verbindung wird hergestellt"],
+    local_reconnecting: ["LOKALES NETZWERK", "Erneut verbinden", "Lokale Verbindung wird wiederhergestellt"],
+    local_unreachable: ["LOKALES NETZWERK", "LAN nicht erreichbar", "Keine Verbindung zum Mäher über das lokale Netzwerk möglich"],
   },
 };
 
@@ -1089,6 +1182,7 @@ class MammotionPanel extends HTMLElement {
     this._stopReauthReturnWatch();
     window.clearTimeout(this._lawnMapRetryTimer);
     this._lawnMapRetryTimer = null;
+    this._stopStartupPoll();
   }
 
   _watchRegistry() {
@@ -1145,9 +1239,20 @@ class MammotionPanel extends HTMLElement {
     });
   }
 
+  // HA reports the active theme on hass.themes.darkMode. The map paints its own colours
+  // from the --map-* tokens, so it has to be told about the theme separately; otherwise a
+  // dark card keeps a light grey map inside it.
+  _syncMapTheme() {
+    const dark = Boolean(this._hass?.themes?.darkMode);
+    if (dark === this._mapDark) return;
+    this._mapDark = dark;
+    this.toggleAttribute("data-map-dark", dark);
+  }
+
   set hass(hass) {
     const previousHass = this._hass;
     this._hass = hass;
+    this._syncMapTheme();
 
     // HA calls this setter on every state change. One malformed state from a mower used to
     // throw here and stop every later update, leaving the panel frozen; log it and let the
@@ -1496,8 +1601,7 @@ class MammotionPanel extends HTMLElement {
   }
 
   async _fetchPanelLocalCandidateCount() {
-    if (!this._hass?.fetchWithAuth) return 0;
-    try {
+    if (!this._hass?.fetchWithAuth) return 0;    try {
       const response = await this._panelFetch(this._panelLocalDevicesApiUrl(false));
       if (!response.ok) return 0;
       const payload = await response.json();
@@ -1526,7 +1630,13 @@ class MammotionPanel extends HTMLElement {
       // The empty panel needs this too: with no mower listed it still offers the settings menu, as long as an entry exists.
       if (payload?.entry_id) this._panelEntryId = payload.entry_id;
       if (payload.stale) return 0;
-      const devices = payload.devices || payload.candidates || [];
+      // A fresh answer is the only one the startup window may trust: a stale reply (the
+      // integration is not set up yet, so it answers from the last saved list) still shows
+      // the previous account's mowers here.
+      this._panelLocalCandidatesFresh = true;
+      const devices = this._deviceSwitchVisibleRows(
+        payload.devices || payload.candidates || []
+      );
       if (devices.length && !payload.stale) {
         this._panelLocalDevicesCache = payload;
       }
@@ -1596,8 +1706,125 @@ class MammotionPanel extends HTMLElement {
   _panelViewState(groups) {
     if (this._registryError) return "registry_error";
     if (this._hass && this._entities === undefined) return "loading";
-    if (!groups.length) return "empty";
+    if (!groups.length) {
+      if (!this._panelStartupSince && !this._panelStartupClosed && this._panelStartupEvidence()) {
+        this._panelStartupSince = Date.now();
+      }
+      return this._panelStartupPending() ? "loading" : "empty";
+    }
     return "ready";
+  }
+
+  // Positive evidence that this entry's mower devices are about to appear. Anything else
+  // (no answer from the account list, a panel API error, no row that can connect) is a
+  // real empty result: guessing "still loading" there would leave the page spinning, and
+  // the empty page at least offers Refresh and Settings.
+  _panelStartupEvidence() {
+    const entryState = String(this._mammotionEntryState || "");
+    if (entryState && entryState !== "loaded") return true;
+    return this._panelHasConnectableCandidate();
+  }
+
+  _panelHasConnectableCandidate() {
+    return this._panelLocalCandidatesFresh && (this._panelLocalCandidateCount || 0) > 0;
+  }
+
+  // Signing in, switching account, or recovering from a refused local ticket reloads the
+  // config entry. The reload removes this entry's mower devices, and they come back only
+  // after a local session connects, which can take a minute. Rendering the empty page in
+  // that window tells the user "no mower" while the mowers are still being restored, so
+  // an empty registry keeps the loading page while there is evidence of a restore.
+  _panelStartupPending() {
+    const since = Number(this._panelStartupSince || 0);
+    if (!since) return false;
+    // Anchored to the first evidence and never extended: a retrying entry reports a state
+    // change on every attempt, and extending the window would keep the page loading forever.
+    if (Date.now() - since > 60000) {
+      // Closed until something genuinely new happens (the entry loads, devices appear, a
+      // new sign-in starts). Without this the evidence below would reopen the window on
+      // the next event and the page would spin indefinitely.
+      this._panelStartupSince = 0;
+      this._panelStartupClosed = true;
+      return false;
+    }
+    const entryState = String(this._mammotionEntryState || "");
+    if (entryState && entryState !== "loaded") return true;
+    // Right after the account page the first registry and account-list answers are still
+    // on their way; past that the account list has to name a mower for the wait to go on.
+    if (Date.now() - since < 6000) return true;
+    return this._panelHasConnectableCandidate();
+  }
+
+  // config_entries/subscribe items carry the entry state, which is the only signal that a
+  // reload is running; the panel needs it to tell a reloading entry from a missing one.
+  _noteEntryState(items) {
+    // Known entry states only: an older Home Assistant that omits the field must not be
+    // read as "still reloading", or the panel would wait out the whole startup window.
+    const known = [
+      "loaded",
+      "not_loaded",
+      "setup_in_progress",
+      "setup_retry",
+      "setup_error",
+      "migration_error",
+      "failed_unload",
+    ];
+    let state = null;
+    for (const item of items) {
+      if (item?.entry?.domain !== "mammotion") continue;
+      if (item?.type === "removed") {
+        state = "removed";
+        continue;
+      }
+      const next = String(item?.entry?.state || "");
+      state = known.includes(next) ? next : "";
+    }
+    if (state === null) return;
+    if (state === "removed") {
+      // The entry itself is gone: nothing is being restored, show the real empty page.
+      this._mammotionEntryState = "";
+      this._panelStartupSince = 0;
+      return;
+    }
+    const prev = String(this._mammotionEntryState || "");
+    const changed = state !== prev;
+    this._mammotionEntryState = state;
+    if (!changed) return;
+    if (state !== "loaded") {
+      // A reload starts only after the entry was loaded, or on the first state heard for it.
+      // setup_retry -> setup_in_progress -> setup_retry is the same failing setup trying
+      // again, and must not reopen a closed window. The account list on screen belongs to
+      // the entry being replaced, so mark it unknown until the next fetch answers for the
+      // new one.
+      if (prev === "loaded" || prev === "") {
+        this._panelStartupClosed = false;
+        if (!this._panelStartupSince) this._panelStartupSince = Date.now();
+      }
+      this._panelLocalCandidatesFresh = false;
+      return;
+    }
+    // Loaded: devices are restored from here on, so the window may open again if needed.
+    this._panelStartupClosed = false;
+    // Reload done: re-read the registry, the devices may have been registered while the
+    // panel was still looking at the snapshot taken before the reload.
+    if (this.isConnected) this._loadRegistry();
+  }
+
+  // Keeps the loading page honest while the startup window is open: a mower that registers
+  // without a registry event we subscribed to would otherwise leave the panel spinning
+  // until the cap. Stops by itself once the view is ready or the window expires.
+  _scheduleStartupPoll() {
+    if (this._startupPollTimer || !this.isConnected) return;
+    this._startupPollTimer = window.setTimeout(() => {
+      this._startupPollTimer = null;
+      if (!this.isConnected) return;
+      this._loadRegistry();
+    }, 3000);
+  }
+
+  _stopStartupPoll() {
+    if (this._startupPollTimer) window.clearTimeout(this._startupPollTimer);
+    this._startupPollTimer = null;
   }
 
   _emptyPanelHtml(viewState) {
@@ -1608,6 +1835,7 @@ class MammotionPanel extends HTMLElement {
         <div class="empty empty-loading">
           <ha-icon icon="mdi:progress-clock"></ha-icon>
           <strong>${this._esc(this._reportText("panel_loading"))}</strong>
+          ${this._emptyPanelActionsHtml()}
         </div>
       `;
     }
@@ -1639,7 +1867,8 @@ class MammotionPanel extends HTMLElement {
         : localMode
           // Local mode with an entry: the integration is installed, no mower is connectable.
           ? "panel_no_local_mower_hint"
-          : "panel_no_mower_hint";
+          // Cloud mode with an entry: the Settings button sits right below, so no hint line is shown.
+          : "";
     const titleKey = localMode ? "panel_no_local_mower_title" : "panel_no_mower_title";
     return `
       ${menu}
@@ -1649,7 +1878,7 @@ class MammotionPanel extends HTMLElement {
           <strong>${this._esc(this._reportText(titleKey))}</strong>
           ${refresh}
         </div>
-        <p class="empty-hint">${this._esc(this._reportText(hintKey))}</p>
+        ${hintKey ? `<p class="empty-hint">${this._esc(this._reportText(hintKey))}</p>` : ""}
         ${this._emptyPanelActionsHtml()}
       </div>
     `;
@@ -2634,6 +2863,36 @@ class MammotionPanel extends HTMLElement {
     return reason;
   }
 
+  // A live local session to this row's IP beats a failed or pending probe: the probe opens
+  // a new connection that can fail once while the established one keeps working, which
+  // showed "LAN unreachable" next to "LAN connected"; while probing, the cloud "Offline"
+  // showed instead (cloud state says nothing about a working LAN session). Only for the
+  // IP the session uses; a different IP typed into the field is judged by its own probe.
+  // The same rule applies to a passed LAN probe: the mower answered and admitted this HA.
+  _deviceSwitchEffectiveReachable(item, host, reachable) {
+    if (reachable === true) return true;
+    const liveHost = String(item?.host || item?.cloud_host || "").trim();
+    return Boolean(
+      host &&
+        host === liveHost &&
+        String(item?.local_connection_status || "").trim().toLowerCase() === "connected"
+    );
+  }
+
+  // Blocks that a passed LAN probe or a live session cannot clear: an unbound mower, an
+  // unsupported or unchecked model, or firmware without Local Access. "Local Access
+  // Disabled" is a cloud switch state that a stale cloud answer or an earlier enable=0
+  // push can leave behind; once the probe passes (or the session is connected), the mower
+  // is reachable and admits this HA, so the row shows no error and stays selectable.
+  _deviceSwitchRowBlocked(item, host, reachable) {
+    if (!item) return true;
+    if (item.device_unbound) return true;
+    if (String(item.model_support || "unknown") !== "yes") return true;
+    if (item.local_firmware_unsupported) return true;
+    if (!item.ha_local_blocked) return false;
+    return !this._deviceSwitchEffectiveReachable(item, host, reachable);
+  }
+
   _deviceSwitchBlockReason(item, host, reachable) {
     // After unbind, a LAN probe that succeeds still must not connect. Keep that copy beside the name.
     if (item?.device_unbound) return this._reportText("device_unbound");
@@ -2644,38 +2903,15 @@ class MammotionPanel extends HTMLElement {
     // Same class of reasons as the integration device-picker: the switch is off, there is no IP, or the LAN probe failed.
     // A server failReason (for example the device is unsupported) takes priority over the fixed copy.
     const blockedReason = this._deviceSwitchBlockedReason(item);
-    // A live local session to this same IP beats a failed or pending probe: the probe opens
-    // a new connection that can fail once while the established one keeps working, which
-    // showed "LAN unreachable" next to "LAN connected"; while probing, the cloud "Offline"
-    // showed instead (cloud state says nothing about a working LAN session). Only for the
-    // IP the session uses; a different IP typed into the field is judged by its own probe.
-    const liveHost = String(item?.host || item?.cloud_host || "").trim();
-    // A live session is proof the certificate was accepted, so a TCP-only probe verdict
-    // no longer counts for this IP.
-    let verifiedBySession = false;
-    if (
-      reachable !== true &&
-      host &&
-      host === liveHost &&
-      String(item?.local_connection_status || "").trim().toLowerCase() === "connected"
-    ) {
-      reachable = true;
-      verifiedBySession = true;
-    }
+    if (this._deviceSwitchEffectiveReachable(item, host, reachable)) reachable = true;
     // The red offline label only means it cannot be reached right now. Remove it after a successful LAN probe so a cloud "Device offline" does not stay on the name.
-    // Local access disabled and device unsupported are not network states, so they stay shown even after a successful probe.
+    // A passed probe or a live session also clears a stale "Local Access Disabled"; only
+    // firmware without Local Access still cannot connect, so its message stays.
     if (reachable === true) {
-      // TCP answered but the probe could not check the client certificate: say so instead
-      // of leaving the name looking healthy.
-      const tcpOnly =
-        !verifiedBySession &&
-        String(this._deviceSwitchReachReasonByKey?.[item?.key] || "") === "unverified";
-      if (tcpOnly) {
-        return blockedReason || this._reportText("local_cert_unverified");
-      }
-      if (blockedReason && !this._deviceSwitchStatusOffline(blockedReason)) return blockedReason;
-      // Reachable now, so drop "offline"; Local Access is still off (the row is blocked).
-      if (blockedReason) return this._reportText("local_access_disabled");
+      // A probe that could only check TCP is not shown: the integration now refetches a
+      // certificate and reconnects on its own, and a certificate warning here would only
+      // ask the user to act on something they cannot change from this dialog.
+      if (item?.local_firmware_unsupported) return blockedReason;
       return "";
     }
     if (blockedReason) return blockedReason;
@@ -2696,7 +2932,16 @@ class MammotionPanel extends HTMLElement {
   }
 
   _syncDeviceSwitchReason(row, item, host, reachable) {
-    const reasonEl = row?.querySelector(".device-switch-reason");
+    if (!row) return;
+    // A probe finishing (or a live session connecting) can clear a stale Local Access
+    // Disabled block, so the radio's enabled state follows the reason shown beside the name.
+    if (item) {
+      const blocked = this._deviceSwitchRowBlocked(item, host, reachable);
+      row.classList.toggle("is-blocked", blocked);
+      const radio = row.querySelector('input[name="mammotion-device-switch"]');
+      if (radio) radio.disabled = blocked;
+    }
+    const reasonEl = row.querySelector(".device-switch-reason");
     if (!reasonEl) return;
     const reason = this._deviceSwitchBlockReason(item, host, reachable);
     reasonEl.hidden = !reason;
@@ -2752,6 +2997,9 @@ class MammotionPanel extends HTMLElement {
     const item = key ? this._deviceSwitchItem(key) : null;
     const host = this._getDeviceSwitchRowHost(row, item);
     this._syncDeviceSwitchReason(row, item, host, Boolean(reachable));
+    // The link label depends on the badge (a green check suppresses the error text), so
+    // redraw it here: a probe that just finished can flip the badge either way.
+    if (item) this._updateDeviceSwitchRowConn(item);
     this._syncDeviceSwitchConfirmButton();
   }
 
@@ -2788,13 +3036,53 @@ class MammotionPanel extends HTMLElement {
     });
     devices.forEach((item) => {
       const group = groupsByDeviceId.get(String(item?.device_id || "").trim());
+      const link = group ? this._localWsLinkEntity(group) : null;
+      // The mower pushed ticket_invalid enable=0 on the local WebSocket: Local Access is
+      // off even though the cloud snapshot still says it is on. Show the same reason the
+      // cloud query gives instead of waiting for the dialog's Refresh button.
+      if (link?.attributes?.local_access_disabled && !item.ha_local_blocked) {
+        item.ha_local_blocked = true;
+        item.block_reason = "";
+        this._markDeviceSwitchRowBlocked(item);
+      }
       const live = this._deviceSwitchLiveLinkState(group);
       if (live === null) return;
       const current = String(item.local_connection_status || "").trim().toLowerCase();
       if (current === live) return;
       item.local_connection_status = live;
       this._updateDeviceSwitchRowConn(item);
+      // A live session proves the mower is reachable: refresh the row's block state so
+      // a stale Local Access Disabled clears (and returns if the session drops again).
+      const row = [...this.querySelectorAll(".device-switch-option")].find(
+        (node) => node.dataset?.deviceKey === String(item?.key || "")
+      );
+      if (row) {
+        this._syncDeviceSwitchReason(
+          row,
+          item,
+          this._getDeviceSwitchRowHost(row, item),
+          this._deviceSwitchReachByKey?.[item.key]
+        );
+      }
     });
+  }
+
+  // A row blocked by a live enable=0 push: disable it and swap its reason without a full
+  // re-render, so an IP being typed keeps its text and focus.
+  _markDeviceSwitchRowBlocked(item) {
+    const key = String(item?.key || "");
+    if (!key) return;
+    const row = [...this.querySelectorAll(".device-switch-option")].find(
+      (node) => node.dataset?.deviceKey === key
+    );
+    if (!row) return;
+    row.classList.add("is-blocked");
+    const radio = row.querySelector('input[name="mammotion-device-switch"]');
+    if (radio) radio.disabled = true;
+    const host = this._getDeviceSwitchRowHost(row, item);
+    this._syncDeviceSwitchReason(row, item, host, this._deviceSwitchReachByKey?.[key]);
+    this._updateDeviceSwitchRowConn(item);
+    this._syncDeviceSwitchConfirmButton();
   }
 
   _updateDeviceSwitchRowConn(item) {
@@ -2807,8 +3095,13 @@ class MammotionPanel extends HTMLElement {
     if (!name) return;
     const state = String(item.local_connection_status || "").trim().toLowerCase();
     const conn = state ? this._localWsLinkPresentation(state) : null;
+    // Same rule as the initial render: a green check on the LAN badge wins over the link
+    // label, so the error-colored "LAN unreachable" is dropped while the probe passes.
+    // A row blocked by Local Access being off already names the real reason.
+    const badgeOk = Boolean(row?.querySelector("[data-lan-badge]")?.classList.contains("is-ok"));
+    const hideErrorTone = (badgeOk || Boolean(item?.ha_local_blocked)) && conn?.tone === "is-off";
     let span = name.querySelector(".device-switch-conn");
-    if (!conn?.label) {
+    if (!conn?.label || hideErrorTone) {
       span?.remove();
       return;
     }
@@ -2851,12 +3144,16 @@ class MammotionPanel extends HTMLElement {
   _getDeviceSwitchRowHost(row, item) {
     const key = row?.dataset?.deviceKey;
     const ipInput = row?.querySelector(".device-switch-ip");
-    return String(
-      (key && this._deviceSwitchHostOverrides?.[key]) ||
-        ipInput?.value ||
-        item?.host ||
-        ""
-    ).trim();
+    // A field the user cleared records an empty override, which an `||` chain would treat
+    // as "not set" and fall back to the IP the dialog opened with. That kept the row
+    // reading "LAN unreachable" for an address nobody had entered, and let Reconnect
+    // reuse the old IP. Only a key that was never recorded falls through to the row.
+    const overrides = this._deviceSwitchHostOverrides || {};
+    const recorded = key && Object.prototype.hasOwnProperty.call(overrides, key);
+    const raw = recorded
+      ? overrides[key]
+      : ipInput?.value ?? item?.host ?? "";
+    return String(raw ?? "").trim();
   }
 
   _deviceSwitchHostsByKey() {
@@ -2911,12 +3208,20 @@ class MammotionPanel extends HTMLElement {
     if (!payload || !key) return false;
     const devices = payload.devices || payload.candidates || [];
     const item = devices.find((candidate) => candidate.key === key);
-    if (!item || item.ha_local_blocked || item.device_unbound) return false;
+    if (!item || item.device_unbound) return false;
     if (String(item.model_support || "unknown") !== "yes") return false;
     const row = this._getDeviceSwitchSelectedRow();
     const host = this._getDeviceSwitchRowHost(row, item);
     if (!host) return false;
     if (this._deviceSwitchHostIsDuplicate(key, host)) return false;
+    // A passed probe (or a live session to this IP) also lifts a stale Local Access
+    // Disabled block; the backend still asks the mower to admit the connection attempt.
+    const reachable = this._deviceSwitchEffectiveReachable(
+      item,
+      host,
+      this._deviceSwitchReachByKey?.[key] === true
+    );
+    if (this._deviceSwitchRowBlocked(item, host, reachable)) return false;
     if (item.selected) {
       if (!this._deviceSwitchReconnectsCurrent(item, host)) return false;
       // The user changed the current mower's IP: that is them fixing the network, so
@@ -2925,7 +3230,7 @@ class MammotionPanel extends HTMLElement {
       if (host !== loadedHost) return this._isIpv4(host);
     }
     // Switching to another mower, or retrying the same IP, still needs the probe to pass.
-    if (this._deviceSwitchReachByKey?.[key] !== true) return false;
+    if (!reachable) return false;
     return true;
   }
 
@@ -3037,25 +3342,33 @@ class MammotionPanel extends HTMLElement {
     return String(item?.device_name || "");
   }
 
-  _renderDeviceSwitchRows(devices) {
-    const list = this.querySelector(".device-switch-list");
-    if (!list) return;
+  _deviceSwitchVisibleRows(devices) {
     // The local switch list hides mowers whose model is unsupported, mowers whose
     // firmware has no Local Access (they can never open a session here), and mowers the
     // user disabled in Home Assistant (cloud mode hides those too; a disabled mower
-    // would otherwise still show a live "Connected").
-    devices = (devices || []).filter(
+    // would otherwise still show a live "Connected"). The same rows decide whether the
+    // panel has an available mower or must show the empty state.
+    return (devices || []).filter(
       (item) =>
         String(item?.model_support || "") !== "no" &&
         !item?.local_firmware_unsupported &&
         !item?.ha_disabled
     );
+  }
+
+  _renderDeviceSwitchRows(devices) {
+    const list = this.querySelector(".device-switch-list");
+    if (!list) return;
+    devices = this._deviceSwitchVisibleRows(devices);
+    // Default radio: rows that are not blocked before any probe result is known. A row
+    // with a stale Local Access Disabled block is re-enabled once its probe passes.
     const selectable = devices.filter(
       (item) =>
-        !item.ha_local_blocked &&
-        !item.local_firmware_unsupported &&
-        !item.device_unbound &&
-        String(item.model_support || "unknown") === "yes"
+        !this._deviceSwitchRowBlocked(
+          item,
+          String(item.host || item.cloud_host || "").trim(),
+          typeof item.reachable === "boolean" ? Boolean(item.reachable) : undefined
+        )
     );
     const defaultKey =
       selectable.find((item) => item.selected)?.key || selectable[0]?.key || null;
@@ -3072,15 +3385,14 @@ class MammotionPanel extends HTMLElement {
       const hasReach = typeof item.reachable === "boolean";
       const reachable = hasReach ? Boolean(item.reachable) : false;
       const unbound = Boolean(item.device_unbound);
-      const supportState = String(item.model_support || "unknown");
-      const blocked =
-        Boolean(item.ha_local_blocked) ||
-        Boolean(item.local_firmware_unsupported) ||
-        unbound ||
-        supportState !== "yes";
       // No IP → unreachable; never show the row-level "probing" clock. A TCP-only probe
       // (reason "unverified") keeps a warning mark, not the green check.
       const noHost = !host;
+      const blocked = this._deviceSwitchRowBlocked(
+        item,
+        host,
+        noHost || hasReach ? reachable : undefined
+      );
       const reachReason = String(item.reach_reason || "");
       const reachState = noHost
         ? "fail"
@@ -3112,7 +3424,13 @@ class MammotionPanel extends HTMLElement {
       // Empty when this mower has no session (not connectable: the reason above says why).
       const connState = String(item.local_connection_status || "").trim().toLowerCase();
       const conn = connState ? this._localWsLinkPresentation(connState) : null;
-      const connHtml = conn?.label
+      // The probe's green check already says the LAN is reachable, so an error-colored link
+      // label ("LAN unreachable") beside it would contradict the badge. Keep only the
+      // positive link states on a row the probe passed, or on a row blocked because Local
+      // Access is off (the reason span already names that).
+      const hideConnError =
+        (reachState === "ok" || Boolean(item.ha_local_blocked)) && conn?.tone === "is-off";
+      const connHtml = conn?.label && !hideConnError
         ? `<span class="device-switch-conn ${conn.tone}">${this._esc(conn.label)}</span>`
         : "";
       return `<label class="device-switch-option${blocked ? " is-blocked" : ""}" data-device-key="${this._esc(item.key)}">
@@ -3492,10 +3810,27 @@ class MammotionPanel extends HTMLElement {
       this._hass.callWS({
         type: "frontend/get_translations", language, category, integration: ["mammotion"],
       }).then((result) => result?.resources || {}).catch(() => ({}));
-    const [options, selectors] = await Promise.all([fetchCategory("options"), fetchCategory("selector")]);
-    const resources = { ...selectors, ...options };
+    const [options, config, selectors] = await Promise.all([
+      fetchCategory("options"),
+      fetchCategory("config"),
+      fetchCategory("selector"),
+    ]);
+    const resources = { ...selectors, ...options, ...config };
     this._settingsI18n = { language, resources };
     return resources;
+  }
+
+  // Options steps come from the "options" translations, re-login picker steps
+  // (config flow) from "config"; both share the same step ids and field names.
+  _flowCategory() {
+    return this._settingsFlowCategory === "config" ? "config" : "options";
+  }
+
+  // Config flows (re-login, add integration) and options flows use different endpoints.
+  _flowApiBase(kind = this._settingsFlowKind) {
+    return kind === "config"
+      ? "config/config_entries/flow"
+      : "config/config_entries/options/flow";
   }
 
   _settingsT(key, placeholders = {}) {
@@ -3603,35 +3938,67 @@ class MammotionPanel extends HTMLElement {
     if (typeof this._hass?.callApi !== "function" || typeof this._hass?.callWS !== "function") return;
     if (this._settingsBusy) return;
     await this._closeSettingsDialog();
+    // Dialog session id: closing while a request is in flight bumps it, so the stale
+    // response or error must not re-open the dialog, draw over the next session or clear
+    // the next session's busy flag.
+    const seq = (this._settingsDialogSeq || 0) + 1;
+    this._settingsDialogSeq = seq;
+    this._settingsFlowKind = "options";
+    this._settingsFlowCategory = "options";
     this._settingsBusy = true;
     this._settingsFormValues = null;
     this._renderSettingsDialog({ loading: true });
     try {
       await this._settingsTranslations();
+      if (this._settingsDialogSeq !== seq) return;
       const entryId = await this._settingsEntryId();
+      if (this._settingsDialogSeq !== seq) return;
       if (!entryId) throw new Error("no entry");
       let step = await this._hass.callApi("POST", "config/config_entries/options/flow", { handler: entryId });
+      if (this._settingsDialogSeq !== seq) {
+        // Closed while the flow was being created: abort it so it does not linger in HA.
+        const orphanId = step?.flow_id;
+        if (orphanId) {
+          try {
+            await this._hass.callApi("DELETE", `config/config_entries/options/flow/${orphanId}`);
+          } catch (_error) {
+            // Already gone.
+          }
+        }
+        return;
+      }
+      // Remember the flow as soon as it exists: closing during the step below can then abort it.
+      this._settingsStep = step;
       // The switch dialog's cog goes straight to the connection step.
       if (startStep && step?.type === "menu" && (step.menu_options || []).includes(startStep)) {
         step = await this._hass.callApi("POST", `config/config_entries/options/flow/${step.flow_id}`, { next_step_id: startStep });
+        if (this._settingsDialogSeq !== seq) return;
+        this._settingsStep = step;
       }
-      this._settingsStep = step;
       this._renderSettingsDialog({ step });
     } catch (error) {
+      if (this._settingsDialogSeq !== seq) return;
       console.error("Mammotion settings flow failed", error);
       this._renderSettingsDialog({ failed: true });
     } finally {
-      this._settingsBusy = false;
+      if (this._settingsDialogSeq === seq) this._settingsBusy = false;
     }
   }
 
   async _settingsSubmit(userInput) {
     const step = this._settingsStep;
     if (!step?.flow_id || this._settingsBusy) return;
+    const kind = this._settingsFlowKind === "config" ? "config" : "options";
+    const seq = this._settingsDialogSeq;
     this._settingsBusy = true;
     this._renderSettingsDialog({ step, loading: true });
     try {
-      const next = await this._hass.callApi("POST", `config/config_entries/options/flow/${step.flow_id}`, userInput);
+      const next = await this._hass.callApi("POST", `${this._flowApiBase(kind)}/${step.flow_id}`, userInput);
+      if (this._settingsDialogSeq !== seq) return;
+      if (kind === "config") {
+        this._handleReauthPickerResult(step, next);
+        return;
+      }
       // Finished without a message (e.g. the mode was switched): just close.
       if (next?.type === "create_entry") {
         this._settingsStep = null;
@@ -3643,38 +4010,63 @@ class MammotionPanel extends HTMLElement {
       this._settingsFormValues = null;
       this._renderSettingsDialog({ step: next });
     } catch (error) {
+      // The dialog was closed while the request ran (its flow was aborted): drop the error.
+      if (this._settingsDialogSeq !== seq) return;
       console.error("Mammotion settings step failed", error);
-      this._renderSettingsDialog({ step, failed: true });
+      const fieldErrors = kind === "config" ? error?.body?.errors : null;
+      if (fieldErrors && typeof fieldErrors === "object" && !Array.isArray(fieldErrors)) {
+        // HA rejected the form before the step ran (e.g. nothing picked yet).
+        this._renderSettingsDialog({ step: { ...step, errors: fieldErrors } });
+      } else {
+        this._renderSettingsDialog({ step, failed: true });
+      }
     } finally {
-      this._settingsBusy = false;
+      if (this._settingsDialogSeq === seq) this._settingsBusy = false;
     }
   }
 
   async _closeSettingsDialog() {
     const flowId = this._settingsStep?.flow_id;
+    const kind = this._settingsFlowKind === "config" ? "config" : "options";
+    const wasReauthPicker = Boolean(this._reauthPickerFlowId);
+    // Invalidate in-flight open/submit requests so a later response cannot re-open the
+    // dialog (or show an error) after it was closed.
+    this._settingsDialogSeq = (this._settingsDialogSeq || 0) + 1;
+    this._settingsBusy = false;
     this._settingsStep = null;
+    this._settingsFlowKind = "options";
+    this._settingsFlowCategory = "options";
+    this._reauthPickerFlowId = "";
     this.querySelector(".settings-backdrop")?.remove();
     // An unfinished flow would otherwise stay open in HA until it times out.
     if (flowId) {
       try {
-        await this._hass.callApi("DELETE", `config/config_entries/options/flow/${flowId}`);
+        await this._hass.callApi("DELETE", `${this._flowApiBase(kind)}/${flowId}`);
       } catch (_error) {
         // Already finished or gone.
       }
+    }
+    if (wasReauthPicker) {
+      // The re-login picker was closed without a choice: its flow is gone too, so
+      // the panel goes back to the sign-in prompt.
+      this._reauthPickerRequested?.delete(flowId);
+      this._setReauthPhase("");
+      this._refreshReauthFlows();
     }
   }
 
   _settingsFormFieldsHtml(step) {
     // Select fields become radios (connection mode). The mower picker also opens here
     // when no mower has a LAN address, so its IPv4 text fields must render too.
+    const category = this._flowCategory();
     return (step.data_schema || []).map((field) => {
-      const label = this._settingsT(`options.step.${step.step_id}.data.${field.name}`) || field.name;
+      const label = this._settingsT(`${category}.step.${step.step_id}.data.${field.name}`) || field.name;
       const current = this._settingsFormValues?.[field.name] ?? field.default ?? "";
       // A text selector serializes as {text: {...}} and the config may be an empty object.
       if (field?.selector && Object.prototype.hasOwnProperty.call(field.selector, "text")) {
         // Same helper line the native HA dialog shows under the field (data_description),
         // e.g. the Docker hint for the HA LAN IP on the mower picker.
-        const hint = this._settingsT(`options.step.${step.step_id}.data_description.${field.name}`);
+        const hint = this._settingsT(`${category}.step.${step.step_id}.data_description.${field.name}`);
         const hintHtml = hint ? `<small class="settings-hint">${this._esc(hint)}</small>` : "";
         return `<label class="settings-field settings-text"><span>${this._esc(label)}</span><input type="text" name="${this._esc(field.name)}" value="${this._esc(current)}" autocomplete="off"${field.required ? " required" : ""}>${hintHtml}</label>`;
       }
@@ -3711,13 +4103,14 @@ class MammotionPanel extends HTMLElement {
     const deviceRows = this._settingsDeviceRows(placeholders.device_table);
     if (deviceRows) placeholders.device_rows = deviceRows;
     const closeLabel = this._esc(this._reportText("close"));
+    const category = this._flowCategory();
     let title = this._reportText("settings_title");
     let body = "";
     let actions = "";
     if (!step) {
       body = `<p class="settings-note">${this._esc(this._reportText(failed ? "settings_failed" : "settings_loading"))}</p>`;
     } else if (step.type === "menu") {
-      const base = `options.step.${step.step_id}`;
+      const base = `${category}.step.${step.step_id}`;
       title = this._settingsT(`${base}.title`, placeholders) || title;
       const description = this._settingsT(`${base}.description`, placeholders);
       const options = Array.isArray(step.menu_options) ? step.menu_options : Object.keys(step.menu_options || {});
@@ -3727,10 +4120,13 @@ class MammotionPanel extends HTMLElement {
           <ha-icon icon="mdi:chevron-right"></ha-icon>
         </button>`).join("")}</div>`;
     } else if (step.type === "form") {
-      const base = `options.step.${step.step_id}`;
+      const base = `${category}.step.${step.step_id}`;
       title = this._settingsT(`${base}.title`, placeholders) || title;
       const errors = Object.values(step.errors || {})
-        .map((key) => this._settingsT(`options.error.${key}`, placeholders) || key);
+        .map((item) => {
+          const key = Array.isArray(item) ? item[0] : item;
+          return this._settingsT(`${category}.error.${key}`, placeholders) || String(key ?? "");
+        });
       const description = this._settingsT(`${base}.description`, placeholders);
       body = `${errors.map((text) => `<p class="settings-error">${this._esc(text)}</p>`).join("")}
         ${this._settingsMarkdown(description)}
@@ -3745,7 +4141,7 @@ class MammotionPanel extends HTMLElement {
         <button type="button" class="primary" data-settings-submit${loading ? " disabled" : ""}>${this._esc(loading ? this._reportText("settings_loading") : submit)}</button>
       </div>`;
     } else if (step.type === "abort") {
-      const text = this._settingsT(`options.abort.${step.reason}`, placeholders) || String(step.reason || "");
+      const text = this._settingsT(`${category}.abort.${step.reason}`, placeholders) || String(step.reason || "");
       body = this._settingsMarkdown(text);
       actions = `<div class="settings-actions"><button type="button" class="primary" data-settings-close>${closeLabel}</button></div>`;
     } else {
@@ -3900,7 +4296,9 @@ class MammotionPanel extends HTMLElement {
       this._deviceSwitchPayload = payload;
       this._panelLocalDevicesCache = payload;
       this._syncHaDeviceLink(overlay, payload);
-      const devices = payload.devices || payload.candidates || [];
+      const devices = this._deviceSwitchVisibleRows(
+        payload.devices || payload.candidates || []
+      );
       this._panelLocalCandidateCount = payload.stale ? 0 : devices.length;
       if (payload.stale || !devices.length) {
         if (list) list.innerHTML = "";
@@ -3938,7 +4336,9 @@ class MammotionPanel extends HTMLElement {
     this._deviceSwitchSelectedKey = null;
 
     const cached = this._panelLocalDevicesCache;
-    const cachedDevices = cached?.devices || cached?.candidates || [];
+    const cachedDevices = this._deviceSwitchVisibleRows(
+      cached?.devices || cached?.candidates || []
+    );
     if (cachedDevices.length && !cached.stale) {
       this._deviceSwitchPayload = cached;
       this._syncHaDeviceLink(overlay, cached);
@@ -3954,7 +4354,9 @@ class MammotionPanel extends HTMLElement {
       this._deviceSwitchPayload = payload;
       this._panelLocalDevicesCache = payload;
       this._syncHaDeviceLink(overlay, payload);
-      const devices = payload.devices || payload.candidates || [];
+      const devices = this._deviceSwitchVisibleRows(
+        payload.devices || payload.candidates || []
+      );
       if (payload.stale) {
         list.innerHTML = "";
         status.textContent = this._reportText("no_devices_found");
@@ -3992,9 +4394,9 @@ class MammotionPanel extends HTMLElement {
     const row = [...this.querySelectorAll(".device-switch-option")].find(
       (element) => element.dataset.deviceKey === key
     );
-    const hostInput = row?.querySelector(".device-switch-ip");
-    const host =
-      String(this._deviceSwitchHostOverrides[key] || hostInput?.value || item.host || "").trim();
+    // Same resolution as the row itself, so a cleared field asks for an IP instead of
+    // quietly reconnecting to the address the dialog opened with.
+    const host = this._getDeviceSwitchRowHost(row, item);
     if (!host) {
       alert(this._reportText("ip_lan_required"));
       return;
@@ -4129,7 +4531,17 @@ class MammotionPanel extends HTMLElement {
     // _lawnMapRequested and _cloudFocusRequestedId keep both requests from being sent again.
     const leftAuthPage = Boolean(this._authPageRendered);
     this._authPageRendered = "";
-    if (leftAuthPage) this._discardStaleDeviceCaches();
+    if (leftAuthPage) {
+      this._discardStaleDeviceCaches();
+      // Sign-in just ended: the entry reloads and its devices register again, so the
+      // registry is empty for a while. Start the startup window here so the panel shows
+      // the loading page instead of "no mower" during that reload. A fresh sign-in is a
+      // new episode, so it also clears a window that was closed by its timeout.
+      this._panelStartupClosed = false;
+      this._panelStartupSince = Date.now();
+      this._panelLocalCandidatesFresh = false;
+      if (this._hass?.callWS) this._loadRegistry();
+    }
     const groups = this._groups();
     this._updateSelection();
     if (this._renderedDevice !== this._selected) this._resetDeviceView(this._selected);
@@ -4156,8 +4568,15 @@ class MammotionPanel extends HTMLElement {
       this._style();
       this._syncNavMenu();
       this._syncReauthDialog();
+      // Only the startup wait polls: a real empty page has nothing to wait for.
+      if (viewState === "loading" && this._panelStartupPending()) this._scheduleStartupPoll();
       return;
     }
+
+    // Devices are on screen: end the startup window so a later empty registry answers at once.
+    this._panelStartupSince = 0;
+    this._panelStartupClosed = false;
+    this._stopStartupPoll();
 
     const group =
       groups.find(
@@ -4254,7 +4673,6 @@ class MammotionPanel extends HTMLElement {
                     <button type="button" data-map-mode="standard"></button>
                     <button type="button" data-map-mode="texture"></button>
                   </div>
-                <span class="map-status"></span>
                 </div>
 
               </div>
@@ -4326,9 +4744,6 @@ class MammotionPanel extends HTMLElement {
 
     this.querySelector(".map-title").textContent = this._reportText("lawn_map");
     this._syncMapRevision(group);
-    const mapStatus = this.querySelector(".map-status");
-    mapStatus.textContent = this._reportText("live");
-    mapStatus.classList.toggle("is-active", this._mode(key) === "active");
     const mapMode = this._mapMode || "standard";
     const textureAvailable = Boolean(this._lawnMapData?.texture?.data_uri);
     this.querySelectorAll("[data-map-mode]").forEach((button) => {
@@ -4519,7 +4934,12 @@ class MammotionPanel extends HTMLElement {
     this._hass.connection.subscribeMessage(
       (event) => {
         const items = Array.isArray(event) ? event : [event];
-        if (items.some((item) => item?.entry?.domain === "mammotion")) this._refreshSignedOutState();
+        const mammotionItems = items.filter((item) => item?.entry?.domain === "mammotion");
+        if (!mammotionItems.length) return;
+        // The entry state drives the startup window: a reloading entry has no mower
+        // devices in the registry yet, so the panel must not draw the empty page.
+        this._noteEntryState(mammotionItems);
+        this._refreshSignedOutState();
       },
       { type: "config_entries/subscribe" }
     ).then((unsubscribe) => {
@@ -4621,7 +5041,8 @@ class MammotionPanel extends HTMLElement {
     // After the post-login checks would have finished, show the sign-in button again.
     if (this._reauthPhase() === "loading") {
       const started = Number(window.sessionStorage.getItem("mammotion-reauth-loading-at") || 0);
-      if (started && Date.now() - started > 20000) this._setReauthPhase("");
+      // The mower picker stays on top until the user chooses: keep the loading page behind it.
+      if (started && Date.now() - started > 20000 && !this._reauthPickerOpen()) this._setReauthPhase("");
     }
     const phase = this._reauthPhase() === "loading" ? "loading" : "prompt";
     return `${phase}-${signedOut ? "signed-out" : "expired"}`;
@@ -4639,6 +5060,7 @@ class MammotionPanel extends HTMLElement {
     } else {
       this._reauthLoginOpened = false;
       this._stopReauthPoll();
+      if (this._reauthPickerOpen()) this._closeReauthPicker();
       // The flow ends before the entry has reloaded. While the entry still reports
       // "signed out", keep the loading state instead of offering sign-in again.
       if (!this._reauthSignedOut) this._setReauthPhase("");
@@ -4723,6 +5145,9 @@ class MammotionPanel extends HTMLElement {
       // progressed event was missed, same as the integration dialog's fetch.
       for (const flow of next.values()) {
         if (flow.step_id === "creation") this._continueReauthFlow(flow.flow_id);
+        // The login is done and the picker is waiting for a choice: open it, also
+        // after a page reload mid-flow.
+        else if (this._isReauthPickerStep(flow.step_id)) this._loadReauthPickerStep(flow.flow_id);
       }
     } catch (_error) {
       // Keep the dialog if the progress query fails.
@@ -4769,21 +5194,111 @@ class MammotionPanel extends HTMLElement {
     });
   }
 
+  // Same header HA's own config flow dialog sends. The backend picks the OAuth
+  // redirect_uri from it, so the authorize URL matches the address this browser uses.
+  _flowRequestHeaders() {
+    return { "HA-Frontend-Base": `${window.location.protocol}//${window.location.host}` };
+  }
+
   async _continueReauthFlow(flowId) {
     if (!flowId || this._reauthContinued?.has(flowId)) return;
     if (!this._reauthContinued) this._reauthContinued = new Set();
     this._reauthContinued.add(flowId);
     this._setReauthPhase("loading");
     this._syncReauthDialog();
+    let step = null;
     try {
-      // GET is HA's fetchFlow: it runs the creation step (token + device load).
+      // GET is HA's fetchFlow: it runs the creation step (token + device load) and
+      // returns the step that follows, the mower picker.
       if (typeof this._hass?.callApi === "function") {
-        await this._hass.callApi("GET", `config/config_entries/flow/${flowId}`);
+        step = await this._hass.callApi("GET", `config/config_entries/flow/${flowId}`, undefined, this._flowRequestHeaders());
       }
     } catch (_error) {
       // The flow can already be gone, or the integration dialog is continuing it.
     }
+    if (step?.type === "form" || step?.type === "menu") {
+      this._openReauthPicker(step);
+      return;
+    }
     this._refreshReauthFlows();
+  }
+
+  // Steps of the re-login (reauth) config flow that ask for a mower. They use the same
+  // dialog as add-integration ("Choose your mower").
+  _isReauthPickerStep(stepId) {
+    return ["local_device", "cloud_device", "local_scan_failed", "enter_manual_local"].includes(
+      String(stepId || "")
+    );
+  }
+
+  // True while the re-login picker is the dialog on screen.
+  _reauthPickerOpen() {
+    return Boolean(
+      this._reauthPickerFlowId &&
+        this._settingsStep?.flow_id === this._reauthPickerFlowId
+    );
+  }
+
+  // Drops the picker dialog and its state without touching the flow (it already ended).
+  _closeReauthPicker() {
+    this._settingsStep = null;
+    this._settingsFlowKind = "options";
+    this._settingsFlowCategory = "options";
+    this._reauthPickerFlowId = "";
+    this.querySelector(".settings-backdrop")?.remove();
+  }
+
+  _handleReauthPickerResult(step, next) {
+    // Validation errors and menu choices return the next form, e.g. a wrong IP.
+    if (next?.type === "form" || next?.type === "menu") {
+      this._settingsStep = next;
+      this._settingsFormValues = null;
+      this._renderSettingsDialog({ step: next });
+      return;
+    }
+    // Aborted ("reauth_successful") or created: the flow is gone and the entry reloads.
+    this._reauthPickerRequested?.delete(step.flow_id);
+    this._closeReauthPicker();
+    // Restart the loading timer for the reload that follows the pick.
+    this._setReauthPhase("");
+    this._setReauthPhase("loading");
+    this._refreshSignedOutState();
+    this._refreshReauthFlows();
+  }
+
+  // Fetches the current picker step once per flow (after a reload mid-flow).
+  async _loadReauthPickerStep(flowId) {
+    if (!flowId || typeof this._hass?.callApi !== "function") return;
+    if (!this._reauthPickerRequested) this._reauthPickerRequested = new Set();
+    if (this._reauthPickerRequested.has(flowId)) return;
+    this._reauthPickerRequested.add(flowId);
+    try {
+      const step = await this._hass.callApi("GET", `config/config_entries/flow/${flowId}`, undefined, this._flowRequestHeaders());
+      if (step?.type === "form" || step?.type === "menu") {
+        await this._openReauthPicker(step);
+      } else {
+        this._reauthPickerRequested.delete(flowId);
+      }
+    } catch (_error) {
+      // The flow can already be gone.
+      this._reauthPickerRequested.delete(flowId);
+    }
+  }
+
+  async _openReauthPicker(step) {
+    if (!step?.flow_id) return;
+    if (!this._reauthPickerRequested) this._reauthPickerRequested = new Set();
+    this._reauthPickerRequested.add(step.flow_id);
+    // The same step polled again: keep the dialog (and the typed IP) as it is.
+    if (this._reauthPickerOpen() && this._settingsStep?.step_id === step.step_id) return;
+    this._settingsBusy = false;
+    this._settingsFlowKind = "config";
+    this._settingsFlowCategory = "config";
+    this._settingsFormValues = null;
+    this._settingsStep = step;
+    this._reauthPickerFlowId = step.flow_id;
+    await this._settingsTranslations();
+    this._renderSettingsDialog({ step });
   }
 
   _watchReauthReturn() {
@@ -4862,7 +5377,7 @@ class MammotionPanel extends HTMLElement {
     }
     try {
       // GET continues the in-progress reauth step and returns its authorize URL.
-      const step = await this._hass.callApi("GET", `config/config_entries/flow/${flowId}`);
+      const step = await this._hass.callApi("GET", `config/config_entries/flow/${flowId}`, undefined, this._flowRequestHeaders());
       const url = step?.url;
       if (step?.type !== "external" || !url) {
         this._refreshReauthFlows();
@@ -5214,6 +5729,17 @@ class MammotionPanel extends HTMLElement {
           return;
         }
 
+        const mapLegendToggle = origin?.closest("[data-map-legend-toggle]");
+        if (mapLegendToggle && this.contains(mapLegendToggle)) {
+          event.preventDefault();
+          event.stopPropagation();
+          // The pointer release already flipped the legend for this press; keep keyboard
+          // activation (which never fires a pointer event) on the click path.
+          if (Date.now() - (this._mapLegendPointerToggleAt || 0) < 500) return;
+          this._toggleMapLegend();
+          return;
+        }
+
         if (
           button &&
           this.contains(button)
@@ -5500,15 +6026,6 @@ class MammotionPanel extends HTMLElement {
       ...this._recentDeviceErrors,
       ...this._recentDeviceEvents,
     ]);
-    const versionState =
-      this._state(
-        group,
-        "version"
-      );
-
-    const version =
-      value(versionState) ||
-      group.sw_version;
     const wifiBars = this._networkSignalGrid(group);
     const fourGBars = this._networkSignalGrid(group, true);
 
@@ -5527,14 +6044,6 @@ class MammotionPanel extends HTMLElement {
         fourGBars,
         "",
         "signal",
-      ],
-
-      [
-        "mdi:chip",
-        this._reportText("firmware"),
-        version,
-        "",
-        "firmware",
       ],
     ];
 
@@ -5950,7 +6459,7 @@ class MammotionPanel extends HTMLElement {
       return {
         ...STATUS_PRESENTATIONS.standby,
         ...(localized ? { eyebrow: localized[0], description: localized[2] } : {}),
-        title: `${label}：${Number(upgrade.progress)}%`,
+        title: `${label}: ${Number(upgrade.progress)}%`,
       };
     }
 
@@ -6041,6 +6550,16 @@ class MammotionPanel extends HTMLElement {
         )
       );
 
+    // Rendered with the summary row so the firmware chip sits just left of the settings gear.
+    const version =
+      value(
+        this._state(
+          group,
+          "version"
+        )
+      ) ||
+      group.sw_version;
+
     return `
       <div
         class="online ${
@@ -6073,6 +6592,17 @@ class MammotionPanel extends HTMLElement {
 
       </div>
 
+      <span
+        class="connection-chip is-neutral"
+        title="${this._esc(this._reportText("firmware"))}"
+        aria-label="${this._esc(this._reportText("firmware"))}">
+
+        <ha-icon icon="mdi:chip"></ha-icon>
+
+        <b>${this._esc(version === null || version === undefined ? "—" : version)}</b>
+
+      </span>
+
       <button type="button" class="header-settings" data-panel-settings
         title="${this._esc(this._reportText("settings_title"))}"
         aria-label="${this._esc(this._reportText("settings_title"))}">
@@ -6086,8 +6616,9 @@ class MammotionPanel extends HTMLElement {
     if (raw === null || raw === undefined || raw === "" || !Number.isFinite(grid)) {
       return "mdi:wifi-strength-alert-outline";
     }
+    // The fan glyph stays fixed so both link icons share one shape; the number carries the level.
     const bars = Math.min(4, Math.max(0, Math.trunc(grid)));
-    return bars === 0 ? "mdi:wifi-strength-outline" : `mdi:wifi-strength-${bars}`;
+    return bars === 0 ? "mdi:wifi-strength-outline" : "mdi:wifi";
   }
 
   _cellularSignalIcon(raw) {
@@ -7167,7 +7698,7 @@ class MammotionPanel extends HTMLElement {
                 </div>
                 <div class="schedule-detail-grid">
                   ${detailItems.map(([icon, label, current, kind]) => `
-                    <span class="${kind === "areas" || kind === "repeats" ? "schedule-detail-wide" : ""}">
+                    <span>
                       <ha-icon icon="${icon}"></ha-icon>
                       <small>${label}</small>
                       <b${kind === "repeats" ? ` title="${this._esc(current)}"` : ""}>${this._esc(current)}</b>
@@ -8104,6 +8635,14 @@ class MammotionPanel extends HTMLElement {
       };
     };
     stage.addEventListener("pointerdown", (event) => {
+      // The legend is an overlay with a real button in it. Capturing the pointer here would
+      // retarget the following click to the stage, so the toggle never reaches the delegated
+      // handler and looks dead. Let presses that start inside the legend stay there.
+      if (event.target instanceof Element && event.target.closest(".map-legend")) {
+        this._mapLegendPress = Boolean(event.target.closest("[data-map-legend-toggle]"));
+        return;
+      }
+      this._mapLegendPress = false;
       if (event.button !== undefined && event.button !== 0) return;
       stage.setPointerCapture?.(event.pointerId);
       this._mapPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -8170,6 +8709,22 @@ class MammotionPanel extends HTMLElement {
     };
     stage.addEventListener("pointerup", endPointer);
     stage.addEventListener("pointercancel", endPointer);
+    // A pointer capture or a mid-press re-render can swallow the click that follows a press on
+    // the legend toggle. Resolving the release point against the live DOM keeps the toggle
+    // working anyway; the delegated click handler skips the press this already handled.
+    stage.addEventListener("pointerup", (event) => {
+      const pressedToggle = this._mapLegendPress;
+      this._mapLegendPress = false;
+      if (!pressedToggle) return;
+      if (event.button !== undefined && event.button !== 0) return;
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      if (!hit || !hit.closest("[data-map-legend-toggle]")) return;
+      this._mapLegendPointerToggleAt = Date.now();
+      this._toggleMapLegend();
+    });
+    stage.addEventListener("pointercancel", () => {
+      this._mapLegendPress = false;
+    });
     stage.addEventListener("wheel", (event) => {
       if (!this._mapView) return;
       event.preventDefault();
@@ -8223,10 +8778,8 @@ class MammotionPanel extends HTMLElement {
   }
 
   _mowerIconUrl(group) {
-    // Map: top-down PNG with heading arrow — not Open API product renders.
-    const text = `${group?.model || ""} ${group?.name || ""}`;
-    const rule = MAP_MOWER_ICON_RULES.find((item) => item.match.test(text));
-    return (rule || {}).url || MAP_MOWER_DEFAULT_ICON_URL;
+    // Legend swatch only: the map marker is drawn inline from MAP_MOWER_MARKERS.
+    return mapMowerMarkerDataUrl(group);
   }
 
   _recordMapTrailPoint(group) {
@@ -8463,19 +9016,40 @@ class MammotionPanel extends HTMLElement {
     const mowerIconUrl = extras.mowerIconUrl || this._mowerIconUrl(group);
     const roadItems = extras.roadItems || data?.roads || [];
     const patterns = extras.patterns ?? Boolean(data?.patterns?.length);
-    return [
-      data?.zones?.length ? `<span><i class="zone"></i>${this._esc(this._reportText("zone"))}</span>` : "",
-      selectedZoneIds.size ? `<span><i class="zone-selected"></i>${this._esc(this._reportText("zone_selected"))}</span>` : "",
-      trailSwaths ? `<span><i class="trail"></i>${this._esc(this._reportText("trail"))}</span>` : "",
-      data?.safe_zones?.length ? `<span><i class="safe"></i>${this._esc(this._reportText("safe_zone"))}</span>` : "",
-      data?.no_go_zones?.length ? `<span><i class="no-go"></i>${this._esc(this._reportText("no_go"))}</span>` : "",
-      roadItems.length ? `<span><i class="road"></i>${this._esc(this._reportText("road"))}</span>` : "",
-      data?.walls?.length ? `<span><i class="wall"></i>${this._esc(this._reportText("wall"))}</span>` : "",
-      patterns ? `<span><i class="pattern"></i>${this._esc(this._reportText("pattern"))}</span>` : "",
-      (Boolean(data?.charge_area?.points?.length >= 4) || charger) ? `<span><i class="charge-area"></i>${this._esc(this._reportText("charge_area"))}</span>` : "",
-      charger ? `<span><i class="charger"></i>${this._esc(this._reportText("charger"))}</span>` : "",
-      mower ? `<span><i class="mower" style="background-image:url('${mowerIconUrl}')"></i>${this._esc(this._reportText("mower"))}</span>` : "",
-    ].join("");
+    const items = [
+      data?.zones?.length ? `<span class="map-legend-item"><i class="zone"></i>${this._esc(this._reportText("zone"))}</span>` : "",
+      selectedZoneIds.size ? `<span class="map-legend-item"><i class="zone-selected"></i>${this._esc(this._reportText("zone_selected"))}</span>` : "",
+      trailSwaths ? `<span class="map-legend-item"><i class="trail"></i>${this._esc(this._reportText("trail"))}</span>` : "",
+      data?.safe_zones?.length ? `<span class="map-legend-item"><i class="safe"></i>${this._esc(this._reportText("safe_zone"))}</span>` : "",
+      data?.no_go_zones?.length ? `<span class="map-legend-item"><i class="no-go"></i>${this._esc(this._reportText("no_go"))}</span>` : "",
+      roadItems.length ? `<span class="map-legend-item"><i class="road"></i>${this._esc(this._reportText("road"))}</span>` : "",
+      data?.walls?.length ? `<span class="map-legend-item"><i class="wall"></i>${this._esc(this._reportText("wall"))}</span>` : "",
+      patterns ? `<span class="map-legend-item"><i class="pattern"></i>${this._esc(this._reportText("pattern"))}</span>` : "",
+      (Boolean(data?.charge_area?.points?.length >= 4) || charger) ? `<span class="map-legend-item"><i class="charge-area"></i>${this._esc(this._reportText("charge_area"))}</span>` : "",
+      charger ? `<span class="map-legend-item"><i class="charger"></i>${this._esc(this._reportText("charger"))}</span>` : "",
+      mower ? `<span class="map-legend-item"><i class="mower" style="background-image:url('${mowerIconUrl}')"></i>${this._esc(this._reportText("mower"))}</span>` : "",
+    ].filter(Boolean);
+    // Eleven entries are possible and wrapping them covered a third of the map. Keep the
+    // first few and put the rest behind a toggle. MAP_LEGEND_VISIBLE must stay in sync with
+    // the `nth-of-type(n + 5)` cutoff in the .map-legend rule.
+    if (items.length <= MAP_LEGEND_VISIBLE) return items.join("");
+    const expanded = Boolean(this._mapLegendExpanded);
+    const moreLabel = this._reportText("legend_more").replace("{count}", String(items.length - MAP_LEGEND_VISIBLE));
+    const lessLabel = this._reportText("legend_less");
+    // Both labels ride on the button so the toggle can flip text without a re-render.
+    return `${items.join("")}<button type="button" class="map-legend-toggle" data-map-legend-toggle aria-expanded="${expanded}" data-more="${this._esc(moreLabel)}" data-less="${this._esc(lessLabel)}">${this._esc(expanded ? lessLabel : moreLabel)}</button>`;
+  }
+
+  // Both labels are precomputed on the button, so flipping the legend only touches a class
+  // and some text: no map re-render and no flicker while the mower is moving.
+  _toggleMapLegend() {
+    this._mapLegendExpanded = !this._mapLegendExpanded;
+    const legend = this.querySelector(".lawn-map-stage .map-legend");
+    legend?.classList.toggle("is-expanded", Boolean(this._mapLegendExpanded));
+    const toggle = legend?.querySelector("[data-map-legend-toggle]");
+    if (!toggle) return;
+    toggle.textContent = this._mapLegendExpanded ? (toggle.dataset.less || "") : (toggle.dataset.more || "");
+    toggle.setAttribute("aria-expanded", String(Boolean(this._mapLegendExpanded)));
   }
 
   _patchLawnMap(container, data, group) {
@@ -8513,6 +9087,10 @@ class MammotionPanel extends HTMLElement {
       const zone = (data.zones || [])[index];
       const selected = zone != null && selectedZoneIds.has(String(zone.id));
       pathEl.classList.toggle("map-zone-selected", selected);
+      // The halo path is rendered just before its zone path, so the selection state can be
+      // mirrored without touching the trail swath inserted after the last zone path.
+      const halo = pathEl.previousElementSibling;
+      if (halo?.classList.contains("map-zone-halo")) halo.classList.toggle("is-visible", selected);
       const title = pathEl.querySelector("title");
       if (title) title.textContent = zoneDisplayName(zone, index, this._reportText("zone"), data.zones || []);
     });
@@ -8592,6 +9170,9 @@ class MammotionPanel extends HTMLElement {
         legend._legendHtml = legendHtml;
         legend.innerHTML = legendHtml;
       }
+      // The wrapper is reused across patches, so its expanded state has to be re-applied
+      // after the inner markup is replaced.
+      legend.classList.toggle("is-expanded", Boolean(this._mapLegendExpanded));
     }
     this._applyMapView();
     return true;
@@ -8673,6 +9254,31 @@ class MammotionPanel extends HTMLElement {
     return [min, max];
   }
 
+  // Grid lines land on round map units: pick 1/2/5 x 10^n so about eight cells span the
+  // map whatever its size. Drawn in user space so the grid pans and zooms with the map.
+  _mapGridStep(span) {
+    const target = (Number(span) || 0) / 8;
+    if (!(target > 0) || !Number.isFinite(target)) return 0;
+    const magnitude = 10 ** Math.floor(Math.log10(target));
+    const normalized = target / magnitude;
+    return (normalized >= 5 ? 5 : normalized >= 2 ? 2 : 1) * magnitude;
+  }
+
+  _mapGridMarkup(minX, maxX, minY, maxY) {
+    const width = Math.abs(maxX - minX);
+    const height = Math.abs(maxY - minY);
+    const step = this._mapGridStep(Math.max(width, height));
+    if (!step) return { defs: "", rect: "" };
+    // Six times the map extent covers any pan the gesture handler allows, so the rect is
+    // sized once at render time instead of on every frame.
+    const reach = Math.max(width, height) * 6 + step * 4;
+    const centerX = (minX + maxX) / 2;
+    const centerY = -(minY + maxY) / 2;
+    const defs = `<pattern id="mammotion-grid" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><path class="map-grid-line" d="M ${step} 0 L 0 0 0 ${step}" fill="none" stroke-width="1"></path></pattern>`;
+    const rect = `<rect class="map-grid" x="${centerX - reach}" y="${centerY - reach}" width="${reach * 2}" height="${reach * 2}" fill="url(#mammotion-grid)"></rect>`;
+    return { defs, rect };
+  }
+
   _renderLawnMap(container, data, group) {
     const roadItems = this._connectRoadsToCharger(data.roads, data.charger);
     const collections = [...(data.zones || []), ...(data.no_go_zones || []), ...(data.safe_zones || []), ...roadItems, ...(data.walls || [])];
@@ -8698,6 +9304,7 @@ class MammotionPanel extends HTMLElement {
     const span = Math.max(maxX - minX, maxY - minY, 1), pad = span * 0.07;
     const aspect = this._mapContainerAspect(container);
     const fitWidth = Math.max(maxX - minX + pad * 2, (maxY - minY + pad * 2) * aspect);
+    const grid = this._mapGridMarkup(minX, maxX, minY, maxY);
     this._mapFitView = { cx: (minX + maxX) / 2, cy: -(minY + maxY) / 2, w: fitWidth };
     if (!this._mapView || this._mapViewResetToken !== this._lawnMapRevision) {
       this._mapView = { ...this._mapFitView };
@@ -8729,7 +9336,10 @@ class MammotionPanel extends HTMLElement {
     const polygons = (items, className) => (items || []).map((item, index) => {
       const isSelected = className === "map-zone" && selectedZoneIds.has(String(item.id));
       const cls = isSelected ? `${className} map-zone-selected` : className;
-      return `<path class="${cls}" data-map-id="${this._esc(item.id)}" d="${path(item.points, true)}"><title>${this._esc(`${this._reportText("zone_name")} ${index + 1} · ID ${item.id}`)}</title></path>`;
+      const d = path(item.points, true);
+      // Work zones carry a halo layer before the main path (selected zones only); safe zones do not.
+      const halo = className === "map-zone" ? `<path class="map-zone-halo${isSelected ? " is-visible" : ""}" d="${d}"></path>` : "";
+      return `${halo}<path class="${cls}" data-map-id="${this._esc(item.id)}" d="${d}"><title>${this._esc(`${this._reportText("zone_name")} ${index + 1} · ID ${item.id}`)}</title></path>`;
     }).join("");
     const textureData = data.texture;
     const texture = this._mapMode === "texture" && textureData?.data_uri
@@ -8743,7 +9353,10 @@ class MammotionPanel extends HTMLElement {
       const d = path(item.points, true);
       return `<path class="map-no-go" data-map-id="${this._esc(item.id)}" d="${d}"></path><path class="map-no-go-hatch" d="${d}"></path>`;
     }).join("");
-    const walls = (data.walls || []).map((item) => `<path class="map-wall" d="${path(item.points)}"></path>`).join("");
+    const walls = (data.walls || []).map((item) => {
+      const d = path(item.points);
+      return `<path class="map-wall-halo" d="${d}"></path><path class="map-wall" d="${d}"></path>`;
+    }).join("");
     const patterns = (data.patterns || []).map((pattern) => {
       const scaleX = Number(pattern.width) / Number(pattern.pixel_width);
       const scaleY = Number(pattern.height) / Number(pattern.pixel_height);
@@ -8782,7 +9395,8 @@ class MammotionPanel extends HTMLElement {
       console.log('[MAP-DEBUG] heading:', localHeading.toFixed(4), 'compassDeg:', (localHeading * 100).toFixed(1), '| moveAngle:', _moveAngle, '| rotation:', mowerRotation.toFixed(1), '| pos:', localX.toFixed(4), localY.toFixed(4));
     }
     const mowerIconUrl = this._mowerIconUrl(group);
-    const mower = hasLocalPosition ? `<g class="map-mower" transform="translate(${localX} ${-localY})"><circle class="map-mower-pulse" r="${mowerInitSize * 0.72}"></circle><g transform="rotate(${mowerRotation})"><svg class="map-mower-icon" x="${-mowerInitSize / 2}" y="${-mowerInitSize / 2}" width="${mowerInitSize}" height="${mowerInitSize}" viewBox="0 0 88 88" overflow="hidden"><image href="${mowerIconUrl}" width="88" height="88" preserveAspectRatio="xMidYMid meet"></image></svg></g><title>${this._esc(this._reportText("mower"))}</title></g>` : "";
+    const mowerMarker = mapMowerMarkerMarkup(group);
+    const mower = hasLocalPosition ? `<g class="map-mower" transform="translate(${localX} ${-localY})"><circle class="map-mower-pulse" r="${mowerInitSize * 0.72}"></circle><g transform="rotate(${mowerRotation})"><svg class="map-mower-icon" x="${-mowerInitSize / 2}" y="${-mowerInitSize / 2}" width="${mowerInitSize}" height="${mowerInitSize}" viewBox="0 0 88 88" overflow="hidden" aria-hidden="true">${mowerMarker}</svg></g><title>${this._esc(this._reportText("mower"))}</title></g>` : "";
     const excludeClipZones = clipZones.length
       ? [...(data.no_go_zones || []), ...(data.safe_zones || [])].filter(
           (item) => Array.isArray(item.points) && item.points.length >= 3
@@ -8825,7 +9439,7 @@ class MammotionPanel extends HTMLElement {
     this._mapPointers?.clear();
     this._mapDragStart = null;
     this._mapPinchStart = null;
-    container.innerHTML = `<div class="lawn-map-stage ${texture ? "has-texture" : "is-standard"}"><svg viewBox="${view.x} ${view.y} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${this._esc(this._reportText("lawn_map"))}"><defs><pattern id="mammotion-nogo-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(${unitsPerPixel})"><path d="M-2 10L2 6 M2 14L10 6 M8 14L14 8 M-2 4L4 -2 M4 4L10 -2" fill="none" stroke="#FFB45B" stroke-width="1.5" stroke-linecap="round"></path></pattern><clipPath id="mammotion-zones-clip">${zoneClips}</clipPath></defs>${texture}${chargeArea}${roads}${polygons(data.zones, "map-zone")}${trailSwaths}${polygons(data.safe_zones, "map-safe")}${noGoZones}${walls}${patterns}${charger}${guide}${mower}${zoneLabels}</svg><div class="map-legend">${legend}</div></div>`;
+    container.innerHTML = `<div class="lawn-map-stage ${texture ? "has-texture" : "is-standard"}"><svg viewBox="${view.x} ${view.y} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${this._esc(this._reportText("lawn_map"))}"><defs><pattern id="mammotion-nogo-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(${unitsPerPixel})"><path d="M-2 10L2 6 M2 14L10 6 M8 14L14 8 M-2 4L4 -2 M4 4L10 -2" fill="none" stroke="#FFB45B" stroke-width="1.5" stroke-linecap="round"></path></pattern><clipPath id="mammotion-zones-clip">${zoneClips}</clipPath>${grid.defs}</defs>${grid.rect}${texture}${chargeArea}${roads}${polygons(data.zones, "map-zone")}${trailSwaths}${polygons(data.safe_zones, "map-safe")}${noGoZones}${walls}${patterns}${charger}${guide}${mower}${zoneLabels}</svg><div class="map-legend${this._mapLegendExpanded ? " is-expanded" : ""}">${legend}</div></div>`;
     this._applyMapView();
     this._bindMapInteraction(container);
   }
@@ -9777,21 +10391,7 @@ class MammotionPanel extends HTMLElement {
         flex: 0 0 auto;
       }
 
-      .header-connection > span {
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        color:
-          var(--secondary-text-color);
-        font-size: 11px;
-        white-space: nowrap;
-        padding: 4px 7px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--secondary-background-color) 72%, transparent);
-      }
-
-      .connection-chip { flex: 0 0 auto; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 4px 7px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--secondary-background-color) 72%, transparent); color: var(--secondary-text-color); font: inherit; cursor: default; }
+      .connection-chip { flex: 0 0 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; height: 26px; padding: 0 8px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--secondary-background-color) 72%, transparent); color: var(--secondary-text-color); font: inherit; cursor: default; }
       button.connection-chip { cursor: pointer; }
       button.connection-chip:hover { background: color-mix(in srgb, var(--primary-color) 10%, var(--secondary-background-color)); }
       .connection-chip.is-good ha-icon { color: var(--success-color, var(--primary-color)); }
@@ -9884,7 +10484,8 @@ class MammotionPanel extends HTMLElement {
       .network-details-popover dt { color: var(--secondary-text-color); font-size: 11px; }
       .network-details-popover dd { margin: 0; color: var(--primary-text-color); font-size: 11px; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
 
-      .header-connection ha-icon {
+      .header-connection ha-icon,
+      .connection-chip ha-icon {
         flex: 0 0 auto;
         --mdc-icon-size: 14px;
       }
@@ -9893,7 +10494,8 @@ class MammotionPanel extends HTMLElement {
       .header-connection .is-bad ha-icon { color: var(--error-color); }
       .header-connection .is-neutral ha-icon { color: var(--secondary-text-color); }
 
-      .header-connection b {
+      .header-connection b,
+      .connection-chip b {
         min-width: 0;
         overflow: hidden;
         color:
@@ -9904,9 +10506,9 @@ class MammotionPanel extends HTMLElement {
         white-space: nowrap;
       }
 
-      .error-history-trigger { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--divider-color); border-radius: 999px; background: color-mix(in srgb, var(--secondary-background-color) 72%, transparent); color: var(--secondary-text-color); cursor: pointer; }
+      .error-history-trigger { display: flex; align-items: center; justify-content: center; gap: 5px; height: 26px; padding: 0 8px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--secondary-background-color) 72%, transparent); color: var(--secondary-text-color); cursor: pointer; }
       .error-history-trigger ha-icon { --mdc-icon-size: 14px; color: var(--warning-color, #ff9800); }
-      .error-history-trigger b { font-size: 11px; color: var(--primary-text-color); }
+      .error-history-trigger b { font-size: 11px; font-weight: 600; line-height: 1; color: var(--primary-text-color); }
       .error-history-panel { position: absolute; z-index: 2000; top: 34px; right: 0; width: min(520px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 100px)); overflow: hidden; border: 1px solid var(--divider-color); border-radius: 14px; background: var(--card-background-color); box-shadow: 0 18px 54px rgba(0,0,0,.24); }
       .error-history-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--divider-color); }
       .error-history-head button { border: 0; background: transparent; color: var(--secondary-text-color); font-size: 24px; cursor: pointer; }
@@ -10558,6 +11160,48 @@ class MammotionPanel extends HTMLElement {
       .map-wrap {
         min-width: 0;
 
+        /* Map palette. The SVG map paints its own colours, so every one of them is a
+           token here instead of a literal: the dark override below can then retheme the
+           whole map without touching the render path or any of the rules that use them. */
+        --map-surface: #f4f6f8;
+        --map-surface-glow: rgba(255, 255, 255, .85);
+        --map-grid-line: rgba(100, 116, 139, .18);
+        --map-zone-fill: #E4EBE3;
+        --map-zone-fill-soft: rgba(228, 235, 227, .35);
+        --map-zone-fill-selected: #CBE6CD;
+        --map-zone-selected-fill-soft: rgba(203, 230, 205, .45);
+        --map-zone-stroke: #AAB8A9;
+        --map-zone-stroke-soft: rgba(170, 184, 169, .85);
+        --map-zone-selected-stroke: #2F8F4E;
+        --map-zone-halo: rgba(143, 191, 150, .28);
+        --map-safe-fill: rgba(74, 144, 217, .16);
+        --map-safe-stroke: #5B9BD5;
+        --map-nogo-fill: rgba(217, 139, 43, .18);
+        --map-nogo-stroke: #D98B2B;
+        --map-nogo-hatch: #FFB45B;
+        --map-wall-stroke: #C97A1E;
+        --map-wall-halo: rgba(201, 122, 30, .22);
+        --map-charge-fill: #d8d8d8;
+        --map-charge-stroke: #fff;
+        --map-road-casing: #fff;
+        --map-road-core: #bababa;
+        --map-road-dash: #fff;
+        --map-label: rgba(30, 41, 59, .82);
+        --map-label-halo: rgba(255, 255, 255, .85);
+        --map-mower-accent: #1b91dd;
+        --map-mower-ring: rgba(255, 255, 255, .95);
+        --map-texture-filter: saturate(.88) contrast(.96) brightness(1.03);
+        --map-chrome-bg: rgba(255, 255, 255, .85);
+        --map-control-bg: #fff;
+        --map-chrome-border: rgba(15, 23, 42, .06);
+        --map-chrome-text: #294132;
+        --map-chrome-icon: #2e3339;
+        --map-chrome-shadow: 0 4px 14px rgba(15, 23, 42, .1);
+        --map-updated-text: rgba(0, 0, 0, .55);
+        --map-updated-halo: rgba(255, 255, 255, .6);
+        --map-chrome-radius: 12px;
+        --map-control-radius: 10px;
+
         height: auto;
         min-height: 409px;
         box-sizing: border-box;
@@ -10589,6 +11233,50 @@ class MammotionPanel extends HTMLElement {
           );
 
         transition: border-color .18s ease, box-shadow .18s ease;
+      }
+
+      /* Dark palette for the same token set. Set from hass.themes.darkMode in
+         _syncMapTheme so the map follows the Home Assistant theme instead of staying a
+         light grey block inside a dark card. The panel renders into light DOM (the style
+         is a plain child of the element, no shadow root), so this is an attribute
+         descendant selector rather than :host(...). */
+      [data-map-dark] .map-wrap {
+        --map-surface: #171b21;
+        --map-surface-glow: rgba(255, 255, 255, .05);
+        --map-grid-line: rgba(148, 163, 184, .16);
+        --map-zone-fill: rgba(96, 140, 106, .34);
+        --map-zone-fill-soft: rgba(96, 140, 106, .22);
+        --map-zone-fill-selected: rgba(64, 160, 100, .42);
+        --map-zone-selected-fill-soft: rgba(64, 160, 100, .32);
+        --map-zone-stroke: rgba(138, 168, 144, .55);
+        --map-zone-stroke-soft: rgba(138, 168, 144, .5);
+        --map-zone-selected-stroke: #5FD18A;
+        --map-zone-halo: rgba(95, 209, 138, .28);
+        --map-safe-fill: rgba(74, 144, 217, .2);
+        --map-safe-stroke: #6AA9E0;
+        --map-nogo-fill: rgba(217, 139, 43, .2);
+        --map-nogo-stroke: #E0A050;
+        --map-nogo-hatch: #E9A24B;
+        --map-wall-stroke: #D99A45;
+        --map-wall-halo: rgba(217, 154, 69, .25);
+        --map-charge-fill: #3a4048;
+        --map-charge-stroke: rgba(255, 255, 255, .3);
+        --map-road-casing: rgba(255, 255, 255, .2);
+        --map-road-core: #8a94a3;
+        --map-road-dash: rgba(255, 255, 255, .3);
+        --map-label: rgba(226, 232, 240, .9);
+        --map-label-halo: rgba(15, 23, 42, .78);
+        --map-mower-accent: #4aa3ff;
+        --map-mower-ring: rgba(255, 255, 255, .5);
+        --map-texture-filter: saturate(.9) contrast(.98) brightness(.78);
+        --map-chrome-bg: rgba(30, 35, 42, .86);
+        --map-control-bg: #262c34;
+        --map-chrome-border: rgba(255, 255, 255, .1);
+        --map-chrome-text: #cbd5e1;
+        --map-chrome-icon: #cbd5e1;
+        --map-chrome-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+        --map-updated-text: rgba(226, 232, 240, .62);
+        --map-updated-halo: rgba(0, 0, 0, .55);
       }
 
       .map-heading {
@@ -10649,7 +11337,7 @@ class MammotionPanel extends HTMLElement {
         display: inline-flex;
         padding: 2px;
         border: 1px solid var(--divider-color);
-        border-radius: 8px;
+        border-radius: var(--map-control-radius);
         background: var(--secondary-background-color);
       }
 
@@ -10677,39 +11365,6 @@ class MammotionPanel extends HTMLElement {
       .map-mode button:disabled {
         opacity: .38;
         cursor: not-allowed;
-      }
-
-      .map-status {
-        flex: 0 0 auto;
-
-        padding:
-          4px 7px;
-
-        border:
-          1px solid
-          color-mix(
-            in srgb,
-            var(--success-color, #4caf50)
-            30%,
-            var(--divider-color)
-          );
-
-        border-radius:
-          999px;
-
-        color:
-          var(--success-color, #4caf50);
-
-        font-size: 10px;
-
-        font-weight: 800;
-
-        letter-spacing:
-          .1em;
-      }
-
-      .map-status.is-active {
-        animation: mammotion-breathe 2.8s ease-in-out infinite;
       }
 
       .map-wrap #leaflet-map {
@@ -10740,46 +11395,106 @@ class MammotionPanel extends HTMLElement {
       }
 
       .lawn-map-stage, .lawn-map-stage svg { width: 100%; height: 100%; display: block; }
-      .lawn-map-stage { position: absolute; inset: 0; background: #f4f6f8; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+      .lawn-map-stage {
+        position: absolute;
+        inset: 0;
+        /* A flat fill read as "the map failed to load". A shallow highlight plus the
+           user-space grid gives the stage a floor without loading any extra image. */
+        background:
+          radial-gradient(120% 90% at 50% 0%, var(--map-surface-glow), transparent 62%),
+          var(--map-surface);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: grab;
+      }
+      .map-grid { pointer-events: none; }
+      .lawn-map-stage .map-grid-line { stroke: var(--map-grid-line); }
+      /* Texture mode already has a real image underneath; a grid on top of it is noise. */
+      .has-texture .map-grid { display: none; }
       .lawn-map-stage.is-dragging { cursor: grabbing; }
       .lawn-map-stage path, .lawn-map-stage line { vector-effect: non-scaling-stroke; }
       .lawn-map-stage #mammotion-nogo-hatch path,
       .lawn-map-stage .map-road-outline,
       .lawn-map-stage .map-road-fill,
       .lawn-map-stage .map-road-dash { vector-effect: none; }
-      .map-texture { opacity: .94; filter: saturate(.88) contrast(.96) brightness(1.03); }
-      .map-zone { fill: rgba(186,230,196,0.92); stroke: #8FCB9C; stroke-width: 1.5; stroke-linejoin: round; }
-      .map-charge-area { fill: #d8d8d8; stroke: #fff; stroke-linejoin: round; }
-      .map-zone.map-zone-selected { fill: rgba(186,230,196,0.92); stroke: #298644; stroke-width: 2.5; }
-      .has-texture .map-zone { fill: rgba(186,230,196,0.45); stroke: rgba(143,203,156,.85); }
-      .has-texture .map-zone.map-zone-selected { fill: rgba(186,230,196,0.45); stroke: #298644; }
-      .map-safe { fill: rgba(0,122,255,.5); stroke: #007aff; stroke-width: 1.5; stroke-linejoin: round; }
-      .map-no-go { fill: rgba(255,149,20,.32); stroke: #ff9514; stroke-width: 1; stroke-linejoin: round; }
+      .map-texture { opacity: .94; filter: var(--map-texture-filter); }
+      .map-zone { fill: var(--map-zone-fill); stroke: var(--map-zone-stroke); stroke-width: 1.25; stroke-linejoin: round; }
+      /* Selected zones get a soft outer halo layer behind the path. It is a separate path
+         rather than an SVG filter, which rasterises badly on high-DPI screens. */
+      .map-zone-halo { display: none; fill: none; stroke: var(--map-zone-halo); stroke-width: 6; stroke-linejoin: round; pointer-events: none; }
+      .map-zone-halo.is-visible { display: inline; }
+      .map-charge-area { fill: var(--map-charge-fill); stroke: var(--map-charge-stroke); stroke-linejoin: round; }
+      .map-zone.map-zone-selected { fill: var(--map-zone-fill-selected); stroke: var(--map-zone-selected-stroke); stroke-width: 2; }
+      .has-texture .map-zone { fill: var(--map-zone-fill-soft); stroke: var(--map-zone-stroke-soft); }
+      .has-texture .map-zone.map-zone-selected { fill: var(--map-zone-selected-fill-soft); stroke: var(--map-zone-selected-stroke); }
+      .map-safe { fill: var(--map-safe-fill); stroke: var(--map-safe-stroke); stroke-width: 1.25; stroke-linejoin: round; }
+      .map-no-go { fill: var(--map-nogo-fill); stroke: var(--map-nogo-stroke); stroke-width: 1.25; stroke-linejoin: round; }
       .map-no-go-hatch { fill: url(#mammotion-nogo-hatch); stroke: none; pointer-events: none; }
-      .map-road-outline { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
-      .map-road-fill { fill: none; stroke: #bababa; stroke-opacity: .5; stroke-linecap: round; stroke-linejoin: round; }
-      .map-road-dash { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
-      .map-wall { fill: none; stroke: #ff9514; stroke-width: 3; stroke-linecap: round; }
+      /* The hatch is drawn by a <pattern> whose stroke is a presentation attribute; a CSS
+         rule wins over it, so the dark palette can recolour the stripes too. */
+      .lawn-map-stage #mammotion-nogo-hatch path { stroke: var(--map-nogo-hatch); }
+      .map-road-outline { fill: none; stroke: var(--map-road-casing); stroke-linecap: round; stroke-linejoin: round; }
+      .map-road-fill { fill: none; stroke: var(--map-road-core); stroke-opacity: .5; stroke-linecap: round; stroke-linejoin: round; }
+      .map-road-dash { fill: none; stroke: var(--map-road-dash); stroke-linecap: round; stroke-linejoin: round; }
+      .map-wall { fill: none; stroke: var(--map-wall-stroke); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .map-wall-halo { fill: none; stroke: var(--map-wall-halo); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
       .map-pattern { opacity: .96; }
       .map-pattern path { stroke: rgba(255,255,255,.94); stroke-width: 1.15; stroke-linejoin: round; }
       .map-charger-icon, .map-mower-icon { overflow: hidden; pointer-events: none; }
       .map-guide { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 3 4; stroke-linecap: round; pointer-events: none; }
-      .map-zone-label { fill: rgba(30,41,59,.82); font-weight: 600; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-linejoin: round; pointer-events: none; }
-      .map-mower-pulse { fill: #1b91dd; fill-opacity: .16; stroke: rgba(255,255,255,.95); stroke-width: .065; animation: mammotion-map-pulse 2s ease-in-out infinite; }
+      .map-zone-label { fill: var(--map-label); font-weight: 600; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--map-label-halo); stroke-linejoin: round; pointer-events: none; }
+      .map-mower-pulse { fill: var(--map-mower-accent); fill-opacity: .16; stroke: var(--map-mower-ring); stroke-width: .065; animation: mammotion-map-pulse 2s ease-in-out infinite; }
       .map-trail-swath { fill: none; stroke: rgba(59,191,97,0.85); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; opacity: .96; }
       .lawn-map-stage .map-trail-swath { vector-effect: none; }
-      .map-legend { position: absolute; left: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.85); color: #294132; font-size: 11px; backdrop-filter: blur(8px); max-width: calc(100% - 80px); }
+      .map-legend {
+        position: absolute;
+        left: 12px;
+        bottom: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 8px 12px;
+        border: 1px solid var(--map-chrome-border);
+        border-radius: var(--map-chrome-radius);
+        background: var(--map-chrome-bg);
+        color: var(--map-chrome-text);
+        font-size: 11px;
+        backdrop-filter: blur(8px);
+        box-shadow: var(--map-chrome-shadow);
+        max-width: calc(100% - 80px);
+      }
       .map-legend span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-      .map-legend i { width: 9px; height: 9px; border-radius: 3px; background: rgba(186,230,196,0.92); box-shadow: inset 0 0 0 1px #8FCB9C; flex-shrink: 0; }
-      .map-legend i.zone-selected { background: rgba(186,230,196,0.92); box-shadow: inset 0 0 0 2px #298644; }
-      .map-legend i.road { width: 18px; height: 8px; border-radius: 99px; background: rgba(186,186,186,.5); box-shadow: inset 0 0 0 1.2px #fff; }
-      .map-legend i.safe { background: rgba(0,122,255,.5); box-shadow: inset 0 0 0 1px #007aff; }
-      .map-legend i.no-go { background: rgba(255,149,20,.32); box-shadow: inset 0 0 0 1px #ff9514; }
-      .map-legend i.wall { width: 13px; height: 3px; border-radius: 1px; background: #ff9514; box-shadow: none; }
+      /* Eleven entries are possible and used to cover a third of the map. Show the first
+         four and keep the rest behind the toggle, whose label carries the hidden count. */
+      .map-legend:not(.is-expanded) .map-legend-item:nth-of-type(n + 5) { display: none; }
+      .map-legend-toggle {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 9px;
+        border: 1px solid var(--map-chrome-border);
+        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color .15s ease;
+      }
+      .map-legend-toggle:hover { color: var(--primary-color); }
+      .map-legend i { width: 9px; height: 9px; border-radius: 3px; background: var(--map-zone-fill); box-shadow: inset 0 0 0 1px var(--map-zone-stroke); flex-shrink: 0; }
+      .map-legend i.zone-selected { background: var(--map-zone-fill-selected); box-shadow: inset 0 0 0 2px var(--map-zone-selected-stroke); }
+      .map-legend i.road { width: 18px; height: 8px; border-radius: 99px; background: var(--map-road-core); opacity: .9; box-shadow: inset 0 0 0 1.2px var(--map-road-casing); }
+      .map-legend i.safe { background: var(--map-safe-fill); box-shadow: inset 0 0 0 1px var(--map-safe-stroke); }
+      .map-legend i.no-go { background: var(--map-nogo-fill); box-shadow: inset 0 0 0 1px var(--map-nogo-stroke); }
+      .map-legend i.wall { width: 13px; height: 3px; border-radius: 1px; background: var(--map-wall-stroke); box-shadow: none; }
       .map-legend i.pattern { background: #245f39; transform: rotate(45deg); border-radius: 2px; }
-      .map-legend i.charge-area { width: 13px; height: 11px; border-radius: 2px; background: #d8d8d8; box-shadow: inset 0 0 0 1px #fff; }
+      .map-legend i.charge-area { width: 13px; height: 11px; border-radius: 2px; background: var(--map-charge-fill); box-shadow: inset 0 0 0 1px var(--map-charge-stroke); }
       .map-legend i.charger { width: 14px; height: 14px; border-radius: 0; background: url("/mammotion-static/icons/charge_station.png") center/contain no-repeat; box-shadow: none; }
-      .map-legend i.trail { width: 13px; height: 7px; border-radius: 2px; background: rgba(59,191,97,0.85); box-shadow: inset 0 0 0 1px #298644; }
+      .map-legend i.trail { width: 13px; height: 7px; border-radius: 2px; background: rgba(59,191,97,0.85); box-shadow: inset 0 0 0 1px var(--map-zone-selected-stroke); }
       .map-legend i.mower { width: 13px; height: 13px; border-radius: 0; background-color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; box-shadow: none; }
       @media (max-width: 480px) {
         .map-legend { left: 8px; bottom: 8px; gap: 6px 10px; padding: 6px 10px; font-size: 10px; max-width: calc(100% - 60px); }
@@ -10807,11 +11522,11 @@ class MammotionPanel extends HTMLElement {
         display: grid;
         place-items: center;
         border: none;
-        border-radius: 6px;
-        background: #fff;
-        color: #2e3339;
+        border-radius: var(--map-control-radius);
+        background: var(--map-control-bg);
+        color: var(--map-chrome-icon);
         cursor: pointer;
-        box-shadow: 0 5px 10px rgba(46,51,57,.08);
+        box-shadow: var(--map-chrome-shadow);
         transition: color .15s, background .15s;
       }
 
@@ -10830,9 +11545,9 @@ class MammotionPanel extends HTMLElement {
       .map-zoom-group {
         display: flex;
         flex-direction: column;
-        border-radius: 6px;
+        border-radius: var(--map-control-radius);
         overflow: hidden;
-        box-shadow: 0 5px 10px rgba(46,51,57,.08);
+        box-shadow: var(--map-chrome-shadow);
       }
 
       .map-zoom-group .map-tool {
@@ -10841,9 +11556,10 @@ class MammotionPanel extends HTMLElement {
       }
 
       .map-zoom-group .map-tool + .map-tool {
-        border-top: 1px solid rgba(46,51,57,.08);
+        border-top: 1px solid var(--map-chrome-border);
       }
 
+      /* Lives inside the HUD capsule now, so it no longer positions itself against the map. */
       .map-updated-time {
         position: absolute;
         right: 12px;
@@ -10851,9 +11567,9 @@ class MammotionPanel extends HTMLElement {
         z-index: 1001;
         font-size: 10px;
         line-height: 1.4;
-        color: rgba(0,0,0,.55);
+        color: var(--map-updated-text);
         pointer-events: none;
-        text-shadow: 0 1px 2px rgba(255,255,255,.6);
+        text-shadow: 0 1px 2px var(--map-updated-halo);
       }
 
       .map-message {
@@ -11640,6 +12356,7 @@ class MammotionPanel extends HTMLElement {
       .schedule-state.disabled { color: var(--secondary-text-color); }
 
       .schedule-detail-grid {
+        /* Fixed two-column grid so every row holds two items and the columns line up. */
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 9px 12px;
@@ -11649,12 +12366,14 @@ class MammotionPanel extends HTMLElement {
         min-width: 0;
         display: grid;
         grid-template-columns: 18px minmax(0, 1fr);
-        align-items: center;
+        /* Top-align so wrapped values grow downward below their label instead of shifting the whole item. */
+        align-items: start;
         column-gap: 6px;
       }
 
       .schedule-detail-grid ha-icon {
         grid-row: 1 / 3;
+        align-self: start;
         --mdc-icon-size: 16px;
         color: var(--secondary-text-color);
       }
@@ -11665,22 +12384,15 @@ class MammotionPanel extends HTMLElement {
       }
 
       .schedule-detail-grid b {
-        overflow: hidden;
+        /* Wrap long values (dates, weekday lists, area names) instead of truncating them on narrow screens. */
+        min-width: 0;
         color: var(--primary-text-color);
         font-size: 13px;
         font-weight: 650;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .schedule-detail-wide {
-        grid-column: 1 / -1;
-      }
-
-      .schedule-detail-wide b {
-        overflow: visible;
-        text-overflow: unset;
+        line-height: 1.3;
+        text-align: left;
         white-space: normal;
+        overflow-wrap: anywhere;
       }
 
       .schedule-empty {
@@ -12207,6 +12919,7 @@ class MammotionPanel extends HTMLElement {
         .header-connection > .network-chip-anchor,
         .header-connection > .history-popover-anchor,
         .header-connection > .connection-chip,
+        .header-summary > .connection-chip,
         .header-summary > .online,
         .header-summary > .battery,
         .header-summary > .header-settings {
@@ -12401,6 +13114,8 @@ class MammotionPanel extends HTMLElement {
 
 // Keep in sync with PANEL_COMPONENT_NAME in panel.py (cache-bust version bumps).
 const PANEL_CUSTOM_TAGS = [
+  "mammotion-panel-v56",
+  "mammotion-panel-v55",
   "mammotion-panel-v53",
   "mammotion-panel-v52",
   "mammotion-panel-v51",

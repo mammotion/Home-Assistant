@@ -12,7 +12,12 @@ from robotmower_sdk.core.exceptions import AuthenticationError, SDKException
 
 from .const import AUTH_TYPE_OAUTH_PKCE
 from .cloud_env import active_cloud
-from .oauth import async_get_oauth_session, async_get_pkce_token_dict
+from .exceptions import OAuth2TokenRequestReauthError
+from .oauth import (
+    PKCE_TOKEN_REFRESH_SKEW_SECONDS,
+    async_get_oauth_session,
+    async_get_pkce_token_dict,
+)
 from .reauth import async_request_reauth
 from .utils import with_timeout
 
@@ -30,6 +35,7 @@ async def run_token_refresh_watcher(
     shutdown_event: asyncio.Event,
 ) -> None:
     """Refresh OAuth tokens before expiry; request reauth only for credential failures."""
+    is_pkce = entry.data.get("auth_type") == AUTH_TYPE_OAUTH_PKCE
     while not shutdown_event.is_set():
         auth = sdk.auth_manager
         if auth is None or auth.access_token is None:
@@ -37,7 +43,7 @@ async def run_token_refresh_watcher(
 
         if auth.should_refresh_token():
             try:
-                if entry.data.get("auth_type") == AUTH_TYPE_OAUTH_PKCE:
+                if is_pkce:
                     impl, oauth_session = await async_get_oauth_session(hass, entry)
                     token = await with_timeout(
                         async_get_pkce_token_dict(oauth_session),
@@ -62,7 +68,7 @@ async def run_token_refresh_watcher(
                         _LOGGER,
                     )
                 _LOGGER.debug("OAuth token refreshed for entry %s", entry.entry_id)
-            except AuthenticationError:
+            except (AuthenticationError, OAuth2TokenRequestReauthError):
                 _LOGGER.exception("OAuth token refresh failed")
                 await async_request_reauth(hass, entry, reason="token_refresh_failed")
                 return
@@ -82,4 +88,15 @@ async def run_token_refresh_watcher(
         if remaining <= 0:
             await async_request_reauth(hass, entry, reason="token_expired")
             return
+        if is_pkce and remaining > PKCE_TOKEN_REFRESH_SKEW_SECONDS:
+            # Wake right after the token enters the refresh window. Sleeping a full
+            # poll interval here could land at expiry and leave no retry margin for
+            # a failed refresh.
+            await asyncio.sleep(
+                min(
+                    remaining - PKCE_TOKEN_REFRESH_SKEW_SECONDS + 1.0,
+                    _REFRESH_POLL_MAX_SECONDS,
+                )
+            )
+            continue
         await asyncio.sleep(min(remaining, _REFRESH_POLL_MAX_SECONDS))

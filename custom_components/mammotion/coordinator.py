@@ -41,7 +41,11 @@ from robotmower_sdk.core.exceptions import (
     DeviceNotBoundError,
     DiscoveryError,
 )
-from robotmower_sdk.state import device_info_to_sdk_state, rest_detail_to_sdk_state
+from robotmower_sdk.state import (
+    device_info_to_sdk_state,
+    real_position_to_sdk_state,
+    rest_detail_to_sdk_state,
+)
 
 from .const import (
     CONNECTION_MODE_LOCAL,
@@ -75,7 +79,13 @@ from .task_selection import (
     persist_selected_task,
     reconcile_oauth_selected_task,
 )
-from .utils import discovery_error_is_device_offline, is_meaningful_nickname, safe_call
+from .utils import (
+    discovery_error_is_device_offline,
+    is_meaningful_nickname,
+    is_transient_network_error,
+    safe_call,
+    safe_int,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -107,6 +117,22 @@ _LOCAL_REST_STATIC_KEYS = frozenset(
         "deviceName",
     }
 )
+
+# Network identity from the detail response. The LAN push only reports
+# used_net / wifi_rssi / wifi_available (and the same for 4G), so the detail is
+# the only source for the popover's SSID and IP rows. Signal strength and the
+# in-use network stay on the live WS push, which is why rssi/signal grid are
+# still filtered out.
+_LOCAL_REST_NETWORK_KEYS = frozenset(
+    {
+        "wifiSsid",
+        "wifiIp",
+        "fourGIp",
+    }
+)
+
+# Fields local mode merges from a REST detail (static identity + network identity).
+_LOCAL_REST_MERGE_KEYS = _LOCAL_REST_STATIC_KEYS | _LOCAL_REST_NETWORK_KEYS
 
 NewDeviceListener = Callable[[str], None]
 RemoveDeviceListener = Callable[[str], None]
@@ -1096,8 +1122,8 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             self.sync_device_registry(device_id)
 
         # Cloud details, plans, and reports wait until the panel selects the mower. The current local mower is fetched now.
-        # Wi-Fi/4G 弹窗的数据由详情（rest_detail_to_sdk_state → merge_network_push）和本地推送共同提供，
-        # 不再单独调用 POST /v1/mower/network。
+        # The Wi-Fi/4G popup is filled from the detail response (rest_detail_to_sdk_state → merge_network_push)
+        # plus the LAN push, so no separate POST /v1/mower/network request is needed.
         fetches: list[Awaitable[Any]] = []
         if self.is_local:
             fetches.append(self._oauth_update_device_details(device_id))
@@ -1139,6 +1165,26 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         return True
 
     @callback
+    def set_local_access_disabled(self, device_id: str, disabled: bool) -> bool:
+        """Record the mower's Local Access switch state pushed over the local WebSocket.
+
+        The mower sends ``ticket_invalid`` with ``enable=0`` when this Home Assistant's
+        Local Access is turned off. The cloud query snapshot only changes on a dialog
+        refresh, so this flag lets the panel show "Local Access Disabled" right away.
+        """
+        if device_id not in self.devices:
+            return False
+        store = self.ensure_device_store(device_id)
+        if bool(store.get("local_access_disabled")) == disabled:
+            return False
+        if disabled:
+            store["local_access_disabled"] = True
+        else:
+            store.pop("local_access_disabled", None)
+        self.async_notify_entities(device_id)
+        return True
+
+    @callback
     def mark_local_session_connected(self, device_id: str) -> None:
         """Mark local WSS auth success: transport up and mower reachable for control."""
         if device_id not in self.devices:
@@ -1147,9 +1193,11 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         online_changed = store.get("online") is not True
         if online_changed:
             store["online"] = True
+        # A connected session proves Local Access is on again, so drop the enable=0 mark.
+        access_cleared = store.pop("local_access_disabled", None) is not None
         self.mark_live_connected()
         status_changed = self.update_local_connection_status(device_id, "connected")
-        if online_changed and not status_changed:
+        if (online_changed or access_cleared) and not status_changed:
             self.async_notify_entities(device_id)
 
     def _handle_gather_results(self, results: list[Any], operation: str) -> None:
@@ -1378,7 +1426,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             sdk_state = {
                 key: value
                 for key, value in sdk_state.items()
-                if key in _LOCAL_REST_STATIC_KEYS
+                if key in _LOCAL_REST_MERGE_KEYS
             }
         if not sdk_state:
             return False
@@ -1446,7 +1494,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
                 sdk_state = {
                     key: value
                     for key, value in sdk_state.items()
-                    if key in _LOCAL_REST_STATIC_KEYS
+                    if key in _LOCAL_REST_MERGE_KEYS
                 }
             if not sdk_state:
                 _LOGGER.warning(
@@ -1486,6 +1534,73 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             # Count it as checked only after the request finishes. Notify even with no image; only then does the panel load the local image.
             self._device_icon_checked.add(device_id)
             self.async_notify_entities(device_id)
+
+    async def _oauth_update_device_real_position(self, device_id: str) -> bool:
+        """Fetch the last reported map position for one cloud mower.
+
+        Cloud mode gets live positions from SSE attribute pushes, but a mower
+        that has not pushed yet has no marker on the map. This REST snapshot
+        fills it on selection, refresh, and reconnect. Local mode reads the
+        position from the WebSocket instead.
+        """
+        if self.is_local or device_id not in self.devices:
+            return False
+        try:
+            position = await safe_call(
+                self.sdk.get_real_position,
+                device_id,
+                operation_name=f"get real position for {device_id}",
+                # The cloud may wake a sleeping mower before it answers.
+                timeout=35.0,
+                logger=_LOGGER,
+                log_exception=False,
+            )
+            if not isinstance(position, dict):
+                return False
+            sdk_state = real_position_to_sdk_state(position)
+            if not sdk_state:
+                return False
+            store = self.ensure_device_store(device_id)
+            # A live SSE push may already be newer than this snapshot; do not
+            # move the marker back to an older report.
+            incoming_ts = safe_int(position.get("createTimestamp"))
+            existing_ts = safe_int(store.get("location_create_timestamp"))
+            if (
+                incoming_ts is not None
+                and existing_ts is not None
+                and incoming_ts < existing_ts
+            ):
+                return False
+            changed = self.update_merged_state(device_id, sdk_state)
+            if changed:
+                self.async_notify_entities(device_id)
+            _LOGGER.debug("REST real position merged for %s", device_id)
+            return changed
+        except AuthenticationError as err:
+            _LOGGER.error(
+                "OAuth session expired fetching real position for %s: %s",
+                device_id,
+                err,
+            )
+            await async_request_reauth(
+                self.hass,
+                self.config_entry,
+                reason="real_position_auth",
+            )
+        except Exception as err:
+            if is_transient_network_error(err):
+                _LOGGER.debug(
+                    "Transient failure fetching real position for %s: %s",
+                    device_id,
+                    err,
+                )
+            else:
+                _LOGGER.warning(
+                    "Failed to fetch real position for %s: %s",
+                    device_id,
+                    err,
+                )
+        return False
 
     async def _oauth_update_device_plans(self, device_id: str, *, force: bool = False) -> bool:
         """Deduplicate concurrent plan fetches for one mower.
@@ -1849,6 +1964,14 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             return_exceptions=True,
         )
         self._handle_gather_results(plan_results, "device plans refresh")
+        position_results = await asyncio.gather(
+            *[
+                self._oauth_update_device_real_position(did)
+                for did in refresh_ids
+            ],
+            return_exceptions=True,
+        )
+        self._handle_gather_results(position_results, "device position refresh")
         rows: list[dict[str, Any]] = []
         for device_id in refresh_ids:
             details = captured.get(device_id)
@@ -1880,11 +2003,12 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         return {"devices": rows, "added_device_ids": added_device_ids}
 
     async def async_ensure_cloud_device_view(self, device_id: str) -> None:
-        """Load details, network, plans, and job reports for the selected cloud mower.
+        """Load details, network, plans, job reports, and map position for the selected cloud mower.
 
         Other supported mowers keep their entities and stay unloaded until the
-        panel selects them. A later call does not repeat a fetch that already
-        succeeded.
+        panel selects them. Details and plans are not requested again after a
+        successful load; the map position is a snapshot and is fetched on every
+        selection.
         """
         device_id = str(device_id or "").strip()
         if self.is_local or not device_id or device_id not in self.devices:
@@ -1903,6 +2027,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
                 jobs.append(self._cloud_work_report_ensure(device_id))
             else:
                 self._pending_cloud_report_focus = device_id
+            jobs.append(self._oauth_update_device_real_position(device_id))
             if not jobs:
                 return
             results = await asyncio.gather(*jobs, return_exceptions=True)
@@ -1922,13 +2047,24 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             else [did for did in device_ids if did in self._details_refreshed_at]
         )
         # Local has one mower. Cloud details are loaded when that mower is selected.
-        # Wi-Fi/4G 弹窗快照不再单独请求 POST /v1/mower/network：
-        # 详情返回的 network 块经 rest_detail_to_sdk_state → merge_network_push 写进同一份快照。
+        # The Wi-Fi/4G popup snapshot needs no separate POST /v1/mower/network request:
+        # the detail's network block reaches it through rest_detail_to_sdk_state → merge_network_push.
         detail_results = await asyncio.gather(
             *[self._oauth_update_device_details(did) for did in detail_ids],
             return_exceptions=True,
         )
         self._handle_gather_results(detail_results, "device details refresh")
+        if not self.is_local:
+            # SSE reconnects and the 24-hour cycle both land here. Refresh the
+            # map position of each loaded cloud mower along with its details.
+            position_results = await asyncio.gather(
+                *[
+                    self._oauth_update_device_real_position(did)
+                    for did in detail_ids
+                ],
+                return_exceptions=True,
+            )
+            self._handle_gather_results(position_results, "device position refresh")
         await self._async_refresh_due_plans()
         return self.device_data
 
