@@ -70,7 +70,7 @@ def _target_device_schema(extra: dict | None = None) -> vol.All:
 
 # start_mowing also takes the areas for this one job (names as shown in the panel,
 # or an all-areas alias). Without it the saved area selection is used, as before.
-# ensure_list: YAML may give a single name (areas: 前庭) instead of a list.
+# ensure_list: YAML may give a single name (areas: Front yard) instead of a list.
 _TARGET_START_MOWING_SCHEMA = _target_device_schema(
     {vol.Optional("areas"): vol.All(cv.ensure_list, [vol.Coerce(str)], vol.Length(min=1))}
 )

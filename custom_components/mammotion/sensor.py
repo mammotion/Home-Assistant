@@ -16,8 +16,10 @@ from homeassistant.const import PERCENTAGE, UnitOfArea, UnitOfLength, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+from homeassistant.util import slugify
   
 from .deprecation import (
     async_purge_job_status_sensors,
@@ -215,6 +217,46 @@ def _compact_error_history_item(item: dict[str, Any]) -> dict[str, Any]:
 def _history_timestamp_seconds(item: dict[str, Any]) -> float:
     timestamp = safe_int(item.get("timestamp")) or 0
     return timestamp / 1000 if timestamp > 100_000_000_000 else float(timestamp)
+
+
+def _newest_unique_history(
+    items: list[dict[str, Any]],
+    *,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Sort newest first, drop duplicates, and keep at most ``limit`` rows."""
+    ordered = sorted(items, key=_history_timestamp_seconds, reverse=True)
+    unique: list[dict[str, Any]] = []
+    seen: set[tuple[Any, ...]] = set()
+    for item in ordered:
+        key = (
+            item.get("kind"),
+            item.get("code", item.get("description")),
+            item.get("timestamp"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+        if len(unique) == limit:
+            break
+    return unique
+
+
+def _merge_history(
+    errors: list[dict[str, Any]],
+    events: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Keep up to 20 faults and 20 events, newest first.
+
+    Faults and work events are shown in separate lists, so one must not take
+    the other's slots: a new event would otherwise push out the oldest fault.
+    """
+    merged = [
+        *_newest_unique_history(errors),
+        *_newest_unique_history(events),
+    ]
+    return sorted(merged, key=_history_timestamp_seconds, reverse=True)
 
 
 def _error_locales(code: Any) -> dict[str, dict[str, Any]]:
@@ -510,6 +552,7 @@ class ErrorCodeSensor(RuntimeMammotionSensor):
             self.get_device_data("recent_cloud_errors"),
             language,
         )
+        recent_events: list[dict[str, Any]] = []
         for item in (self.get_device_data("recent_device_events") or [])[:20]:
             if not isinstance(item, dict):
                 continue
@@ -524,19 +567,13 @@ class ErrorCodeSensor(RuntimeMammotionSensor):
             if name:
                 event_item["description"] = name
                 event_item["locales"] = event_names(item.get("code"))
-            recent_errors.append(event_item)
-        recent_errors.sort(key=_history_timestamp_seconds, reverse=True)
-        unique_errors = []
-        seen = set()
-        for item in recent_errors:
-            key = (item.get("kind"), item.get("code", item.get("description")), item.get("timestamp"))
-            if key in seen:
-                continue
-            seen.add(key)
-            unique_errors.append(item)
-            if len(unique_errors) == 20:
-                break
-        recent_errors = [_compact_error_history_item(item) for item in unique_errors]
+            recent_events.append(event_item)
+        # Faults and work events each keep 20 rows. Capping the combined list let an
+        # event code push out the oldest fault and made the error count drop.
+        recent_errors = [
+            _compact_error_history_item(item)
+            for item in _merge_history(recent_errors, recent_events)
+        ]
         # error_message / recommended_action used to repeat implication / solution.
         # The time only belongs to a current fault; with code 0 it was a stale value.
         current = self.native_value != 0
@@ -653,6 +690,10 @@ class LocalConnectionStatusSensor(MammotionSensor):
         since = self.get_device_data("local_connection_since")
         if isinstance(since, (int, float)) and since > 0:
             attrs["local_connection_since"] = float(since)
+        # The mower pushed ticket_invalid enable=0: Local Access is off. The switch dialog
+        # reads this to show "Local Access Disabled" without waiting for a refresh.
+        if self.get_device_data("local_access_disabled"):
+            attrs["local_access_disabled"] = True
         return attrs
 
 
@@ -981,6 +1022,60 @@ class NextScheduledJobSensor(MammotionSensor):
         return {key: value for key, value in attrs.items() if value is not None}
 
 
+# Kept out of const.py on purpose: this entity is additive and the shared constants module
+# stays untouched. The key is still the unique_id suffix, so it must not clash.
+ENTITY_KEY_NEXT_JOB_MINUTES = "next_job_minutes"
+_NEXT_JOB_MINUTES_OBJECT_ID = "next_job_minutes"
+
+
+class NextJobMinutesSensor(MammotionSensor):
+    """Minutes left until the next scheduled job, as a plain number.
+
+    The timestamp sensor above needs a template trigger, and the numeric state trigger
+    cannot read a datetime. A countdown in minutes lets the user pick this entity in the
+    automation editor and just type the number, e.g. "below 30" for half an hour ahead.
+    """
+
+    def __init__(self, coordinator: MammotionDataUpdateCoordinator, device_id: str) -> None:
+        super().__init__(coordinator, device_id, ENTITY_KEY_NEXT_JOB_MINUTES)
+        self._attr_translation_key = ENTITY_KEY_NEXT_JOB_MINUTES
+        self._attr_icon = "mdi:timer-sand"
+        # duration + minutes so the UI shows the unit next to the value and next to the
+        # threshold the user types.
+        self._attr_device_class = SensorDeviceClass.DURATION
+        self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
+        self._attr_state_class = SensorStateClass.MEASUREMENT
+        # The base class only derives entity_id for keys listed in the shared constants
+        # module, and the id must not follow the translated entity name.
+        prefix = slugify(self._display_name or "")
+        if prefix:
+            self.entity_id = f"sensor.{prefix}_{_NEXT_JOB_MINUTES_OBJECT_ID}"
+
+    @property
+    def native_value(self) -> int | None:
+        run_at = next_scheduled_job(self.get_device_data())[0]
+        if run_at is None:
+            return None
+        # Floored, not rounded: "below 30" then fires exactly while less than 30 minutes
+        # are left. Clamped because the plan keeps today's time until the store refreshes.
+        remaining = (run_at - dt_util.now()).total_seconds()
+        return max(0, int(remaining // 60))
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # The countdown does not come from telemetry: offline mowers get no updates, and a
+        # plan that is hours away would keep the same value until the next poll. A one
+        # minute tick keeps it fresh, and HA drops the write when the minute did not change.
+        self.async_on_remove(
+            async_track_time_interval(
+                self.hass, self._async_refresh_countdown, timedelta(minutes=1)
+            )
+        )
+
+    async def _async_refresh_countdown(self, _now: datetime) -> None:
+        self.async_write_ha_state()
+
+
 _STORE_KEY_SENSORS: tuple[MammotionSensorEntityDescription, ...] = (
     MammotionSensorEntityDescription(
         key=ENTITY_KEY_DEVICE_NICKNAME,
@@ -1118,6 +1213,7 @@ _CUSTOM_SENSOR_SPECS: tuple[tuple[type[SensorEntity], str], ...] = (
     (WifiEnableSensor, _SENSOR_MODE_BOTH),
     (TaskReportSensor, _SENSOR_MODE_LOCAL),
     (NextScheduledJobSensor, _SENSOR_MODE_BOTH),
+    (NextJobMinutesSensor, _SENSOR_MODE_BOTH),
     (LocalConnectionStatusSensor, _SENSOR_MODE_LOCAL),
 )
 

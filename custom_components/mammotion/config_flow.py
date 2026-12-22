@@ -84,8 +84,12 @@ from .options_menu import (
 _LOGGER = logging.getLogger(__name__)
 _LOCAL_MDNS_TYPE = "_mammotion-ha._tcp.local."
 _UNNAMED_LOCAL_DEVICE = "Mammotion device"
-# mDNS 只做地址补充：有应答通常 1s 内就回，超时直接放弃，不拖慢登录和面板刷新。
+# mDNS only supplements the address: a reply usually arrives within 1s, and a timeout is
+# dropped at once so sign-in and panel refresh are not held up.
 MDNS_HOST_TIMEOUT = 2.0
+# Local validation probes check TCP 7681 first with this short budget. A mower that
+# is powered off would otherwise hold the full 15s WSS wait before reporting failure.
+LOCAL_PROBE_TCP_TIMEOUT_SECONDS = 2.0
 
 
 def ha_lan_scan_prefixes(client_ip: str | None = None) -> list[str]:
@@ -153,7 +157,7 @@ def _seed_account_hosts_from_devices(
         if not device_id:
             continue
         host = str(getattr(device, "local_host", "") or "").strip()
-        # mDNS 已经问到的地址优先级更高，列表行里的 localHost 不覆盖它
+        # An address already resolved by mDNS wins; the row's localHost does not overwrite it.
         if host and device_id not in account_hosts:
             account_hosts[device_id] = host
         elif not host:
@@ -563,10 +567,11 @@ def _device_ha_local_blocked(
 
 
 def _device_list_online(device: Any) -> bool:
-    """Open API 列表行自带的 online 标记。
+    """Online flag carried by the Open API list row.
 
-    只把明确的 0/false/offline 当作离线；字段缺失或取值不认识时按在线处理，
-    免得因为一个没见过的值就跳过详情、把状态显示成未知。
+    Only an explicit 0/false/offline counts as offline; a missing or unrecognized value
+    is treated as online so an unseen value does not skip the details request and leave
+    the status as unknown.
     """
     raw = getattr(device, "online", None)
     if raw is None:
@@ -688,11 +693,93 @@ async def async_local_api_reachable(
 # fails as unreachable instead of falling back to the TCP result.
 _STALE_CERT_PROBE_REASONS = frozenset({"tls_failed", "closed"})
 
-# TCP 7681 answered but the certificate checks did not run (no cached client
-# certificate yet, no mTLS context, or the SDK probe errored). Router-level reachability
-# is all this proves, so callers must not show it as a passing check: the panel keeps a
-# warning mark and the settings table leaves LAN Status unknown.
+# TCP 7681 answered but the certificate checks did not run (no certificate could be
+# fetched, no mTLS context, or the SDK probe errored). Router-level reachability is all
+# this proves, so callers must not show it as a passing check: the settings table keeps
+# "not verified". The switch dialog does not show a certificate verdict at all, because
+# the probe now fetches a new certificate and asks the mower again.
 PROBE_REASON_UNVERIFIED = "unverified"
+
+
+def _local_cert_sdk(hass: HomeAssistant) -> Any | None:
+    """Any signed-in runtime SDK of this domain.
+
+    The client certificate store is shared per config directory and reaches the same
+    cloud endpoint, so the entry that runs the probe does not have to own the mower.
+    """
+    for entry_data in (hass.data.get(DOMAIN) or {}).values():
+        sdk = entry_data.get("sdk") if isinstance(entry_data, dict) else None
+        if sdk is not None:
+            return sdk
+    return None
+
+
+async def _probe_with_new_cert(
+    hass: HomeAssistant,
+    host: str,
+    device_name: str | None,
+    timeout: float,
+) -> tuple[bool | None, str | None]:
+    """Fetch a new client certificate for this mower and probe again with it.
+
+    Returns ``(None, None)`` when no certificate could be obtained, so the caller can keep
+    its TCP-only verdict instead of blaming the mower for a cloud problem.
+    """
+    from robotmower_sdk.transport.local import websocket_client as local_ws
+
+    probe = getattr(local_ws, "probe_local_api", None)
+    name = str(device_name or "").strip()
+    sdk = _local_cert_sdk(hass)
+    if probe is None or sdk is None or not name:
+        return None, None
+    try:
+        tls = await async_local_tls_config(hass, sdk, name)
+        ssl_context = await hass.async_add_executor_job(tls.ssl_context)
+    except Exception as err:
+        _LOGGER.info("Local probe: no new client certificate for %s (%s)", name, err)
+        return None, None
+    try:
+        return await probe(
+            async_get_clientsession(hass),
+            host,
+            ssl_context=ssl_context,
+            connect_timeout=timeout,
+        )
+    except Exception:
+        _LOGGER.debug(
+            "Local admission probe for %s with a new certificate failed",
+            host,
+            exc_info=True,
+        )
+        return False, "unreachable"
+
+
+def _probe_real_refusal(reason: str | None) -> bool:
+    """True for the mower's own refusal (e.g. subnet_mismatch), not a handshake problem."""
+    return (
+        isinstance(reason, str)
+        and reason != "unreachable"
+        and reason not in _STALE_CERT_PROBE_REASONS
+    )
+
+
+def _probe_verdict(
+    admitted: bool | None, reason: str | None, host: str
+) -> tuple[bool, str | None]:
+    """Dialog verdict for a probe made with a freshly fetched certificate.
+
+    ``admitted is None`` means no certificate could be fetched, so the TCP result stands.
+    A handshake that still fails with a fresh certificate is reported as unreachable:
+    telling the user it was a certificate problem is not something they can act on.
+    """
+    if admitted is True:
+        return True, None
+    if admitted is None:
+        return True, PROBE_REASON_UNVERIFIED
+    if _probe_real_refusal(reason):
+        _LOGGER.info("Local probe: mower at %s refused this Home Assistant (%s)", host, reason)
+        return False, reason
+    return False, "unreachable"
 
 
 async def async_local_api_admits(
@@ -733,19 +820,25 @@ async def async_local_api_admits(
     probe = getattr(local_ws, "probe_local_api", None)
     if probe is None:
         return True, PROBE_REASON_UNVERIFIED
+    ssl_context = None
     try:
         tls = await async_cached_local_tls(hass, device_name)
-        if tls is None:
-            _LOGGER.debug(
-                "Local probe for %s: no cached client certificate for %s, TCP result only",
-                host,
-                device_name or "(unknown mower)",
-            )
-            return True, PROBE_REASON_UNVERIFIED
-        ssl_context = await hass.async_add_executor_job(tls.ssl_context)
+        if tls is not None:
+            ssl_context = await hass.async_add_executor_job(tls.ssl_context)
     except Exception:
-        _LOGGER.debug("Local probe for %s: no mTLS context, TCP result only", host, exc_info=True)
-        return True, PROBE_REASON_UNVERIFIED
+        _LOGGER.debug("Local probe for %s: unusable mTLS context", host, exc_info=True)
+        ssl_context = None
+    if ssl_context is None:
+        # Without a certificate the mower refuses the handshake, so the probe could only
+        # report "not verified". Fetch one and ask the mower for a real verdict.
+        _LOGGER.debug(
+            "Local probe for %s: no client certificate for %s; fetching one",
+            host,
+            device_name or "(unknown mower)",
+        )
+        return _probe_verdict(
+            *await _probe_with_new_cert(hass, host, device_name, timeout), host
+        )
     try:
         admitted, reason = await probe(
             async_get_clientsession(hass),
@@ -759,20 +852,21 @@ async def async_local_api_admits(
     if not admitted and reason in _STALE_CERT_PROBE_REASONS:
         # TCP 7681 answered above, yet the TLS/WebSocket probe with the cached certificate
         # failed without a verdict from the mower. Typical cause: Local Access was switched
-        # off and on, the cloud re-issued the certificate, and the mower now refuses (or
-        # stalls) the handshake with the old one. The probe runs before any connect, so
-        # the connect-time cleanup never fires and the old certificate would block every
-        # retry. Drop it and fall back to the TCP result: the following connect fetches a
-        # fresh certificate and reports its own error if the mower still refuses.
+        # off and on, the cloud re-issued the certificate, and the mower refuses the old
+        # one. The probe runs before any connect, so the connect-time cleanup never fires.
+        # Drop the certificate, fetch a new one and probe once more, so the dialog reports
+        # the mower's real verdict instead of a certificate status nobody can act on.
         _LOGGER.info(
-            "Local probe: mower at %s failed the handshake with the cached certificate "
-            "for %s (%s); dropping it and using the TCP result",
+            "Local probe: mower at %s refused the cached certificate of %s (%s); "
+            "fetching a new certificate and probing again",
             host,
             device_name,
             reason,
         )
         await async_drop_local_cert(hass, device_name)
-        return True, PROBE_REASON_UNVERIFIED
+        return _probe_verdict(
+            *await _probe_with_new_cert(hass, host, device_name, timeout), host
+        )
     if not admitted:
         _LOGGER.info("Local probe: mower at %s refused this Home Assistant (%s)", host, reason)
     return bool(admitted), reason
@@ -1119,7 +1213,8 @@ async def async_build_local_device_picker_map(
         details = details_map.get(device_id)
         status = _device_status_from_details(details)
         if not details and not _device_list_online(device):
-            # 列表已判离线的车不再查详情，状态直接沿用列表行的 online，别显示成未知
+            # A mower already listed as offline gets no detail request; reuse the list
+            # row's online flag instead of showing it as unknown.
             status = "offline"
         token = f"{device_id}|{device_name}"
         picker[token] = {
@@ -1738,7 +1833,8 @@ async def async_load_account_devices_for_entry(
             token, client_id=active_cloud().pkce_client_id
         )
         try:
-            # mDNS 与云端列表并行：mDNS 优先给出局域网里的真实地址，云端列表只做设备枚举。
+            # mDNS runs in parallel with the cloud list: mDNS gives the real LAN address
+            # first, and the cloud list only enumerates devices.
             discovered, mdns_hosts = await asyncio.gather(
                 sdk.discover_devices(),
                 async_mdns_device_hosts(hass),
@@ -1801,10 +1897,11 @@ async def async_load_account_devices_for_entry(
         connection_mode = connection_mode_from_data(data)
 
         def _skips_detail(device: Any) -> bool:
-            """列表里的车照常返回，只是不再为它们查详情。
+            """The listed mowers are returned as usual, only without details.
 
-            local 模式下本地开关没开的车连不上本地会话，详情只换来一行状态文字；
-            cloud 模式下列表行已经给出离线状态，离线车不必再打一次云端。
+            In local mode a mower whose local switch is off cannot open a local session, so
+            details only add a status line; in cloud mode the list row already carries the
+            offline state and an offline mower does not need another cloud detail request.
             """
             device_name = str(getattr(device, "device_name", "") or "")
             if connection_mode == CONNECTION_MODE_LOCAL:
@@ -1830,7 +1927,8 @@ async def async_load_account_devices_for_entry(
                 details_map[str(device.device_id)] = details
             summary = _detail_network_summary(details)
             host = summary.get("resolved_lan_host")
-            # mDNS 已给出的地址优先，详情只补 mDNS 没应答的设备。
+            # An address already resolved by mDNS wins; details only fill in mowers that
+            # mDNS did not answer for.
             if host and str(device.device_id) not in hosts:
                 hosts[str(device.device_id)] = str(host)
         return devices, hosts, details_map, enabled
@@ -1902,6 +2000,18 @@ async def async_validate_local_mower_with_account(
     Initial setup may do that: login just cleared the cache, and the mower does not hold this ticket yet.
     A mode switch must pass false: the ticket the mower already accepted often keeps the same exp, and a new ticket is rejected as ticket_stale.
     """
+    # Fast-fail before fetching a ticket/certificate and opening WSS: a powered-off
+    # mower would otherwise wait out the full ``timeout`` (15s) for nothing.
+    if not await async_local_api_reachable(
+        host, timeout=min(timeout, LOCAL_PROBE_TCP_TIMEOUT_SECONDS)
+    ):
+        _LOGGER.info(
+            "Local probe for %s at %s: LAN TCP port %s unreachable; skipping WSS probe",
+            device_name,
+            host,
+            DEFAULT_LOCAL_PORT,
+        )
+        return False
     sdk = MammotionSDK(
         log_to_file=False,
         connection_mode=CONNECTION_MODE_LOCAL,
@@ -2003,6 +2113,17 @@ async def async_validate_local_mower_connection(
     timeout: float = 15.0,
 ) -> bool:
     """Verify that a discovered device can establish and authenticate a local WSS connection."""
+    # Fast-fail on an unreachable LAN endpoint instead of waiting the full timeout.
+    if not await async_local_api_reachable(
+        host, timeout=min(timeout, LOCAL_PROBE_TCP_TIMEOUT_SECONDS)
+    ):
+        _LOGGER.info(
+            "Local probe for %s at %s: LAN TCP port %s unreachable; skipping WSS probe",
+            device_id,
+            host,
+            DEFAULT_LOCAL_PORT,
+        )
+        return False
     sdk = MammotionSDK(
         log_to_file=False,
         connection_mode=CONNECTION_MODE_LOCAL,
@@ -2118,6 +2239,9 @@ class ConfigFlow(
         self._pending_connection_mode: str = CONNECTION_MODE_LOCAL
         self._pending_pkce_oauth: dict[str, Any] | None = None
         self._local_manual_setup: bool = False
+        # Shared task of the OAuth creation step, so a second GET on the flow does
+        # not exchange the single-use authorization code again.
+        self._creation_task: asyncio.Task[FlowResult] | None = None
 
     async def _validation_config_data(self) -> dict[str, Any] | None:
         """Credentials blob for an authenticated local connection probe."""
@@ -2233,6 +2357,7 @@ class ConfigFlow(
             if connection_mode == CONNECTION_MODE_LOCAL
             else "Mammotion Cloud"
         )
+        _LOGGER.debug("Creating config entry mode=%s", connection_mode)
         return self.async_create_entry(title=title, data=entry_data)
 
     async def async_step_user(
@@ -2314,6 +2439,41 @@ class ConfigFlow(
             )
         return unchanged
 
+    async def async_step_creation(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Exchange the authorization code once per flow, even if continued twice.
+
+        Home Assistant's flow manager does not lock a flow while a step is awaited,
+        and ``flow.cur_step`` stays on "creation" until this step returns. The token
+        exchange and the account load after it take several seconds, so a second GET
+        on the same flow during that window (another panel page or a missed progress
+        event) runs this step again with the same ``external_data``. The token
+        endpoint accepts the authorization code only once: the repeated exchange is
+        rejected (40110), aborts the flow and makes the first call fail with
+        UnknownFlow. Run the step once and share its result instead.
+        """
+        if self._creation_task is None:
+            self._creation_task = asyncio.ensure_future(
+                super().async_step_creation(user_input)
+            )
+        task = self._creation_task
+        try:
+            # shield: a cancelled request must not cancel the shared exchange.
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            # Only the exchange itself being cancelled drops the cache; a cancelled
+            # caller keeps waiting on the still-running exchange.
+            if task.cancelled() and self._creation_task is task:
+                self._creation_task = None
+            raise
+        except Exception:
+            # A failed exchange must not stay cached, or every retry of this step
+            # on the same flow re-raises the old error until the flow is abandoned.
+            if task.done() and self._creation_task is task:
+                self._creation_task = None
+            raise
+
     async def async_oauth_create_entry(self, data: dict[str, Any]) -> FlowResult:
         """Create config entry after PKCE browser login."""
         token = data.get("token") or {}
@@ -2332,43 +2492,117 @@ class ConfigFlow(
             "token": token,
         }
         if self._reauth_entry is not None:
+            # Re-login asks which mower to show, the same picker as adding the
+            # integration. The entry keeps its old data until a mower is picked in
+            # _finish_pkce_reauth, so the switch check still compares the old login.
             mode = connection_mode_from_data(self._reauth_entry.data)
-            # Another account: the previous account's maps and reports go too. The ids
-            # are taken now, because signed_in_entry_data removes the old devices.
-            switched = account_switched(self._reauth_entry, token)
-            data_targets = (
-                local_data_targets(self.hass, self._reauth_entry) if switched else set()
-            )
-            entry_data: dict[str, Any] = {
-                # Clears the signed-out marker; a different account also drops the
-                # previous account's mowers and per-account data.
-                **signed_in_entry_data(self.hass, self._reauth_entry, token),
-                **self._pending_pkce_oauth,
-                "auth_type": AUTH_TYPE_OAUTH_PKCE,
-                CONF_CONNECTION_MODE: mode,
-            }
-            self.hass.config_entries.async_update_entry(
-                self._reauth_entry,
-                data=entry_data,
-            )
-            async_clear_reauth_pending(self.hass, self._reauth_entry)
-            if switched:
-                await async_clear_local_data(
-                    self.hass, data_targets, reason="account switch"
-                )
-            # End this flow before setup returns. The login window and the panel
-            # dialog both wait on the flow. Local setup loads the device list once
-            # and rebuilds entities and the panel from that response.
-            entry_id = self._reauth_entry.entry_id
-            self.hass.async_create_task(
-                self.hass.config_entries.async_reload(entry_id),
-                f"mammotion_reauth_reload_{entry_id}",
-            )
-            return self.async_abort(reason="reauth_successful")
+            self._pending_connection_mode = mode
+            if mode == CONNECTION_MODE_LOCAL:
+                return await self.async_step_local_device()
+            return await self.async_step_cloud_device()
         mode = self._pending_connection_mode
         if mode == CONNECTION_MODE_LOCAL:
             return await self.async_step_local_device()
         return await self.async_step_cloud_device()
+
+    async def _finish_pkce_reauth(
+        self,
+        connection_mode: str,
+        local_device: dict[str, str | None] | None = None,
+        cloud_device: dict[str, str | bool] | None = None,
+        cloud_picker: dict[str, dict[str, str | bool]] | None = None,
+    ) -> FlowResult:
+        """Apply the login and the picked mower to the entry, then reload it."""
+        entry = self._reauth_entry
+        if entry is None:
+            return self.async_abort(reason="unknown")
+        if not self._pending_pkce_oauth:
+            return self.async_abort(reason="missing_configuration")
+        token = self._pending_pkce_oauth.get("token") or {}
+        # Another account: the previous account's maps and reports go too. The ids
+        # are taken now, because signed_in_entry_data removes the old devices.
+        switched = account_switched(entry, token)
+        data_targets = local_data_targets(self.hass, entry) if switched else set()
+        entry_data: dict[str, Any] = {
+            # Clears the signed-out marker; a different account also drops the
+            # previous account's mowers and per-account data.
+            **signed_in_entry_data(self.hass, entry, token),
+            **self._pending_pkce_oauth,
+            "auth_type": AUTH_TYPE_OAUTH_PKCE,
+            CONF_CONNECTION_MODE: connection_mode,
+        }
+        # The selection replaces the stored one: keep no field of the previous
+        # mower or the other mode.
+        for key in (
+            CONF_LOCAL_DEVICE_ID,
+            CONF_LOCAL_DEVICE_NAME,
+            CONF_LOCAL_DEVICE_HOST,
+            CONF_LOCAL_CLIENT_IP,
+            CONF_LOCAL_DEVICE_REGISTRY,
+            CONF_LOCAL_MANUAL_SETUP,
+            "cloud_device_id",
+            "cloud_device_name",
+            "cloud_device_status",
+            "ha_local_query",
+        ):
+            entry_data.pop(key, None)
+        if isinstance(self._ha_local_model_support, dict):
+            entry_data["ha_local_query"] = ha_local_query_payload(
+                self._ha_local_enabled,
+                self._ha_local_reasons,
+                self._ha_local_model_support,
+            )
+        if cloud_device is not None:
+            entry_data["cloud_device_id"] = cloud_device["device_id"]
+            entry_data["cloud_device_name"] = cloud_device["device_name"]
+        if connection_mode == CONNECTION_MODE_CLOUD and cloud_picker:
+            status_rows = cloud_device_status_payload(cloud_picker)
+            if status_rows:
+                entry_data["cloud_device_status"] = status_rows
+        if local_device is not None:
+            entry_data.update(
+                {
+                    CONF_LOCAL_DEVICE_ID: local_device["device_id"],
+                    CONF_LOCAL_DEVICE_NAME: local_device["device_name"],
+                    CONF_LOCAL_DEVICE_HOST: local_device["host"],
+                    CONF_LOCAL_CLIENT_IP: local_device.get(CONF_LOCAL_CLIENT_IP) or "",
+                }
+            )
+            registry = local_device.get(CONF_LOCAL_DEVICE_REGISTRY)
+            if isinstance(registry, dict) and registry:
+                entry_data[CONF_LOCAL_DEVICE_REGISTRY] = registry
+            if self._local_manual_setup:
+                entry_data[CONF_LOCAL_MANUAL_SETUP] = True
+        title = (
+            "Mammotion Local"
+            if connection_mode == CONNECTION_MODE_LOCAL
+            else "Mammotion Cloud"
+        )
+        _LOGGER.debug(
+            "Applying re-login to entry=%s mode=%s account_switched=%s",
+            entry.entry_id,
+            connection_mode,
+            switched,
+        )
+        self.hass.config_entries.async_update_entry(
+            entry,
+            title=title,
+            data=entry_data,
+        )
+        async_clear_reauth_pending(self.hass, entry)
+        if switched:
+            await async_clear_local_data(
+                self.hass, data_targets, reason="account switch"
+            )
+        # End this flow before setup returns. The login window and the panel
+        # dialog both wait on the flow. Local setup loads the device list once
+        # and rebuilds entities and the panel from that response.
+        entry_id = entry.entry_id
+        self.hass.async_create_task(
+            self.hass.config_entries.async_reload(entry_id),
+            f"mammotion_reauth_reload_{entry_id}",
+        )
+        return self.async_abort(reason="reauth_successful")
 
     async def _async_reload_account_devices(self) -> None:
         """Re-query GET /v1/mowers with the login token already held by this flow."""
@@ -2413,6 +2647,12 @@ class ConfigFlow(
                 errors["base"] = "cloud_device_not_found"
             elif not self._pending_pkce_oauth:
                 errors["base"] = "invalid_auth"
+            elif self._reauth_entry is not None:
+                return await self._finish_pkce_reauth(
+                    CONNECTION_MODE_CLOUD,
+                    cloud_device=selected,
+                    cloud_picker=picker,
+                )
             else:
                 return await self._create_pkce_config_entry(
                     CONNECTION_MODE_CLOUD,
@@ -2458,7 +2698,12 @@ class ConfigFlow(
     ) -> FlowResult:
         """Pick one bound mower from a radio list; optional IP override below the list."""
         errors: dict[str, str] = {}
-        client_ip = ""
+        # Re-login keeps the previously typed HA LAN IP as the starting value.
+        client_ip = (
+            str(self._reauth_entry.data.get(CONF_LOCAL_CLIENT_IP, "")).strip()
+            if self._reauth_entry is not None
+            else ""
+        )
         if user_input is not None and user_input.get(_REFRESH_BOUND_DEVICES):
             client_ip = str(user_input.get(CONF_LOCAL_CLIENT_IP, "")).strip()
             await self._async_reload_account_devices()
@@ -2518,6 +2763,10 @@ class ConfigFlow(
                         selected[CONF_LOCAL_CLIENT_IP] = client_ip
                         if not self._pending_pkce_oauth:
                             errors["base"] = "invalid_auth"
+                        elif self._reauth_entry is not None:
+                            return await self._finish_pkce_reauth(
+                                CONNECTION_MODE_LOCAL, selected
+                            )
                         else:
                             return await self._create_pkce_config_entry(
                                 CONNECTION_MODE_LOCAL, selected
@@ -2621,6 +2870,10 @@ class ConfigFlow(
                     self._local_manual_setup = True
                     if not self._pending_pkce_oauth:
                         errors["base"] = "invalid_auth"
+                    elif self._reauth_entry is not None:
+                        return await self._finish_pkce_reauth(
+                            CONNECTION_MODE_LOCAL, selected
+                        )
                     else:
                         return await self._create_pkce_config_entry(
                             CONNECTION_MODE_LOCAL, selected
@@ -2648,6 +2901,9 @@ class ConfigFlow(
 
     async def _test_pkce_token(self, token: dict[str, Any]) -> None:
         """Validate PKCE tokens and load account devices for local discovery."""
+        _LOGGER.debug(
+            "Testing PKCE OAuth token mode=%s", self._pending_connection_mode
+        )
         sdk = MammotionSDK(log_to_file=False, cloud=resolve_cloud_environment(None))
         session = async_get_clientsession(self.hass)
         # These steps run after the browser token is saved and before the
@@ -2662,6 +2918,7 @@ class ConfigFlow(
             )
             if not success:
                 raise InvalidAuth("Authentication failed - invalid credentials")
+            _LOGGER.debug("PKCE OAuth token validated")
             # A new login is the only time the mower will accept a different short ticket.
             from robotmower_sdk.transport.local.lan_ticket import LanTicketStore
 
@@ -2669,8 +2926,9 @@ class ConfigFlow(
             # Same for client certificates: they were issued to the previous login and the
             # new account fetches its own on the next connect.
             await async_clear_local_certs(self.hass)
-            # Both the local and cloud picker pages need this list. Re-login does not load it here; the entry reload queries it later.
-            if self._reauth_entry is None and self._pending_connection_mode in (
+            # Both the local and cloud picker pages need this list, on first setup
+            # and on re-login alike.
+            if self._pending_connection_mode in (
                 CONNECTION_MODE_LOCAL,
                 CONNECTION_MODE_CLOUD,
             ):
@@ -2706,18 +2964,23 @@ class ConfigFlow(
                 await asyncio.wait_for(sdk.discover_devices(), timeout=40.0) or []
             )
             self._account_devices_loaded = True
+            _LOGGER.debug(
+                "Account devices loaded count=%d", len(self._account_devices)
+            )
             # Replace IPs and details only after the list is in hand. If the refresh request fails, keep the previous result.
             self._account_hosts = {}
             self._account_device_details = {}
             # Model support first: the picker lists supported models only, so the
             # others need no details request. None (query failed) skips nobody.
-            # mDNS 与开关查询互不依赖，同时发出，登录框不必多等一次往返。
+            # mDNS and the switch query do not depend on each other, so they run together
+            # and the sign-in dialog does not wait an extra round trip.
             mdns_hosts, switch_result = await asyncio.gather(
                 async_mdns_device_hosts(self.hass),
                 _query_ha_local_switch(sdk),
             )
             enabled, reasons, model_support = switch_result
-            # mDNS 优先：先按设备名把 mDNS 应答写进 hosts，后面的详情只补空缺
+            # mDNS first: write the mDNS answers into hosts by device name; later details
+            # only fill the gaps.
             mdns_matched: set[str] = set()
             for device in self._account_devices:
                 device_id = str(getattr(device, "device_id", "") or "")
@@ -2727,7 +2990,7 @@ class ConfigFlow(
                     self._account_hosts[device_id] = mdns_host
                     mdns_matched.add(device_id)
             if mdns_matched:
-                _LOGGER.debug("mDNS 优先使用局域网地址, devices=%s", sorted(mdns_matched))
+                _LOGGER.debug("mDNS LAN addresses preferred, devices=%s", sorted(mdns_matched))
             # Keep None on failure: it must not read as "the query said every mower is off".
             self._ha_local_enabled = enabled
             self._ha_local_reasons = reasons or {}
@@ -2748,13 +3011,15 @@ class ConfigFlow(
                     and fail_reason_means_firmware_unsupported(reason)
                 ):
                     return False
-                # local 模式：HA 本地开关没开，这台车连不上本地会话，详情只换来一行状态文字
+                # Local mode: the HA local switch is off, so this mower cannot open a local
+                # session and details only add a status line.
                 if (
                     self._pending_connection_mode == CONNECTION_MODE_LOCAL
                     and _device_ha_local_blocked(enabled, device_name)
                 ):
                     return False
-                # cloud 模式：列表行已经给出在线/离线，离线车不必再为状态多打一次云端详情
+                # Cloud mode: the list row already gives online/offline, so an offline mower
+                # does not need another cloud detail request just for its status.
                 if (
                     self._pending_connection_mode == CONNECTION_MODE_CLOUD
                     and not _device_list_online(device)
@@ -2795,9 +3060,15 @@ class ConfigFlow(
                     self._account_device_details[str(device.device_id)] = details
                 summary = _detail_network_summary(details)
                 host = summary.get("resolved_lan_host")
-                # mDNS 已给出地址时不覆盖：上报的 wifiIp 可能是换网前的旧值。
+                # Do not overwrite an address already resolved by mDNS: the reported wifiIp
+                # may be a stale value from before a network change.
                 if host and str(device.device_id) not in self._account_hosts:
                     self._account_hosts[str(device.device_id)] = str(host)
+            _LOGGER.debug(
+                "Account device details loaded requested=%d received=%d",
+                len(supported),
+                len(self._account_device_details),
+            )
         except Exception:
             _LOGGER.info(
                 "Could not load Open API device list/details after PKCE login; "

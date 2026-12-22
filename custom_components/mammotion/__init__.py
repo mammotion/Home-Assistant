@@ -66,6 +66,10 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     from homeassistant.setup import async_when_setup_or_start
 
     from .cloud_env import active_cloud
+    from .device_trigger_filter import (
+        async_hide_device_tracker_zone_triggers,
+        async_hide_zone_target_triggers,
+    )
     from .oauth import create_oauth_implementation
     from .map_http import register_map_view
     from .panel import register_panel
@@ -90,6 +94,9 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 
     async_when_setup_or_start(hass, "frontend", _register_frontend)
     async_setup_services(hass)
+    # Keep the unusable zone triggers out of the device automation and trigger suggestion lists.
+    await async_hide_device_tracker_zone_triggers(hass)
+    await async_hide_zone_target_triggers(hass)
     return True
 
 
@@ -133,6 +140,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.debug("Setting up Mammotion SDK integration")
     # Before maps and fault codes are read, move old data directories from the /config root into mammotion_data.
     await hass.async_add_executor_job(migrate_runtime_data, hass.config.path(""))
+    # Knife-height entities resolve their range from the SDK's bundled product table, and
+    # that lookup is synchronous. Warm its cache here so entity setup never reads a file
+    # on the event loop.
+    from .cutting_height import preload_knife_height_table
+
+    await hass.async_add_executor_job(preload_knife_height_table)
     # Reloading the final entry unloads shared services; register them again.
     async_setup_services(hass)
 
@@ -198,6 +211,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "SDK PKCE OAuth authentication",
             _LOGGER,
         )
+        _LOGGER.debug(
+            "Applied stored PKCE OAuth token during setup mode=%s",
+            "local" if is_local else "cloud",
+        )
         account_devices = []
         if is_local:
             # Local mode connects every mower on the account that can be reached locally
@@ -224,7 +241,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 # Same source as the model verdict: a firmware without Local Access is
                 # hidden locally, so startup does not fetch its details either.
                 reasons_map = None if saved_query is None else saved_query[1]
-                # local 模式跳过本地开关没开的车，cloud 模式跳过列表已离线的车，都不再查详情。
+                # Local mode skips mowers whose local switch is off; cloud mode skips mowers
+                # already listed as offline. Neither fetches their details.
                 saved_enabled = None if saved_query is None else saved_query[0]
             except Exception:
                 _LOGGER.warning(
@@ -248,7 +266,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         connection_mode=(
                             CONNECTION_MODE_LOCAL if is_local else CONNECTION_MODE_CLOUD
                         ),
-                        # mDNS 优先：局域网里问到的地址比云端上报的旧 IP 可靠。
+                        # mDNS first: the LAN address it returns is more reliable than the
+                        # stale IP reported by the cloud.
                         hass=hass,
                     ),
                     async_refresh_stored_ha_local_query(hass, entry, sdk),
@@ -300,15 +319,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 if (focus_data := focus_update(entry, targets)) is not None:
                     hass.config_entries.async_update_entry(entry, data=focus_data)
                 if local_query_fresh:
-                    # Devices left over from Cloud mode (or a mower whose Local Access went off while
-                    # HA was down) would otherwise stay in the registry, and the panel would keep
-                    # showing them with Cloud data. Same rule as the panel refresh (local_fleet).
-                    from .local_fleet import remove_unconnected_devices
+                    # Devices left over from Cloud mode, or mowers no longer listed in the
+                    # panel's switch dialog (unsupported model/firmware, unbound), would
+                    # otherwise stay in the registry with stale data. A mower still shown
+                    # in the switch dialog keeps its device even when Local Access is off.
+                    from .local_fleet import remove_unconnected_devices, switcher_visible_rows
 
                     remove_unconnected_devices(
                         hass,
                         entry,
-                        {item["device_id"] for item in targets},
+                        {
+                            str(row.get("device_id") or "")
+                            for row in switcher_visible_rows(rows)
+                            if row.get("device_id")
+                        },
                         account_ids={
                             str(row.get("device_id") or "") for row in rows
                         },

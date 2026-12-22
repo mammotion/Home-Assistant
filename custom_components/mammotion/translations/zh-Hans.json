@@ -400,7 +400,8 @@
             "no_compatible_devices": "未找到兼容的设备，该账号不能使用本地模式。",
             "no_local_access_enabled": "没有设备开启 Local Access。请先在至少一台设备上开启 Local Access，再切换到本地模式（见上方账号认证链接）。",
             "no_local_mower_reachable": "已开启本地访问的割草机离线或尚未获取到局域网 IP，切到本地模式后没有可连接的割草机。请让割草机开机并连上 Wi-Fi 后再试。",
-            "local_device_host_required": "请填写割草机 IPv4 地址（云端无 IP 或局域网不可达时尤其需要）。"
+            "local_device_host_required": "请填写割草机 IPv4 地址（云端无 IP 或局域网不可达时尤其需要）。",
+            "local_manual_connect_failed": "无法使用该账号连接。请检查绑定、设备名称、局域网访问和 7681 端口。"
         },
         "abort": {
             "already_configured": "云端配置已存在。",
@@ -701,6 +702,9 @@
                         "name": "速度"
                     }
                 }
+            },
+            "next_job_minutes": {
+                "name": "距离下次作业分钟数"
             }
         },
         "select": {

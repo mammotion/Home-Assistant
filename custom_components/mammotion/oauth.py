@@ -5,6 +5,7 @@ HA: ``login_url`` authorization_code + code_verifier, then refresh_token.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
@@ -34,6 +35,25 @@ _LOGGER = logging.getLogger(__name__)
 
 # Mammotion account-server JSON envelope (HTTP 200 + code != 0)
 _MAMMOTION_REAUTH_BUSINESS_CODES = frozenset({40102, 40103})
+
+# Renew the PKCE token this long before expiry, matching the SDK's refresh window
+# (_TOKEN_REFRESH_SKEW_SECONDS). Home Assistant's own OAuth2Session only renews 20 s
+# before expiry, which leaves no time to retry a failed refresh before the access
+# token stops working.
+PKCE_TOKEN_REFRESH_SKEW_SECONDS = 300
+
+# One lock per config entry. async_get_oauth_session builds a new OAuth2Session for
+# every caller and its lock is per instance, so two callers near expiry would send
+# the same refresh_token at the same time; one loses if the server rotates it.
+_PKCE_TOKEN_LOCKS: dict[str, asyncio.Lock] = {}
+
+
+def _pkce_token_lock(entry_id: str) -> asyncio.Lock:
+    lock = _PKCE_TOKEN_LOCKS.get(entry_id)
+    if lock is None:
+        lock = asyncio.Lock()
+        _PKCE_TOKEN_LOCKS[entry_id] = lock
+    return lock
 
 
 def _nabu_casa_oauth_redirect_enabled(hass: HomeAssistant) -> bool:
@@ -159,6 +179,9 @@ class MammotionOAuth2Implementation(
             payload["client_secret"] = self.client_secret
 
         grant = payload.get("grant_type", "?")
+        _LOGGER.debug(
+            "PKCE token request grant_type=%s token_url=%s", grant, self.token_url
+        )
         resp = await session.post(self.token_url, data=payload)
         try:
             body = await resp.json(content_type=None)
@@ -210,13 +233,36 @@ class MammotionOAuth2Implementation(
         except (TypeError, ValueError):
             expires_in = 3600
 
-        return {
+        _LOGGER.debug(
+            "PKCE token request succeeded grant_type=%s expires_in=%s",
+            grant,
+            expires_in,
+        )
+        result: dict[str, Any] = {
             "access_token": access_token,
-            "refresh_token": token_info.get("refresh_token"),
             "expires_in": expires_in,
             "expires_at": time.time() + expires_in,
             "token_type": token_info.get("token_type", "Bearer"),
         }
+        # HA merges a refreshed token over the stored one ({**token, **new_token}).
+        # Omitting the key keeps the stored refresh_token when the response carries
+        # no new one; storing None would wipe it and break the next refresh.
+        refresh_token = token_info.get("refresh_token")
+        if refresh_token:
+            result["refresh_token"] = refresh_token
+        return result
+
+
+class MammotionOAuth2Session(OAuth2Session):
+    """OAuth2Session that renews the token inside the SDK's 5-minute window."""
+
+    @property
+    def valid_token(self) -> bool:
+        """Return True only while the token has more than the refresh skew left."""
+        return (
+            float(self.token["expires_at"])
+            > time.time() + PKCE_TOKEN_REFRESH_SKEW_SECONDS
+        )
 
 
 def create_oauth_implementation(hass: HomeAssistant) -> MammotionOAuth2Implementation:
@@ -247,7 +293,7 @@ async def async_get_oauth_session(
 ) -> tuple[MammotionOAuth2Implementation, OAuth2Session]:
     """Return OAuth implementation + session for a config entry."""
     impl = await async_get_config_entry_implementation(hass, entry)
-    return impl, OAuth2Session(hass, entry, impl)
+    return impl, MammotionOAuth2Session(hass, entry, impl)
 
 
 async def async_get_pkce_token_dict(session: OAuth2Session) -> dict[str, Any]:
@@ -256,5 +302,8 @@ async def async_get_pkce_token_dict(session: OAuth2Session) -> dict[str, Any]:
     ``OAuth2Session.async_ensure_token_valid()`` returns ``None``; token lives on
     ``session.token`` / ``config_entry.data['token']``.
     """
-    await session.async_ensure_token_valid()
-    return session.token
+    # Serialize per entry: the session's own lock only covers concurrent calls on
+    # the same session instance, and each caller creates its own.
+    async with _pkce_token_lock(session.config_entry.entry_id):
+        await session.async_ensure_token_valid()
+        return session.token

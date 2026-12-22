@@ -122,9 +122,11 @@ def _device_status_from_details(details: dict[str, Any] | None) -> str:
     """Best-effort mower state label from Open API device details (config flow only)."""
     if not isinstance(details, dict):
         return "unknown"
-    # 详情里的 status 是最后一次上报的 DEVICE_STATE，设备离线后不再上报，会一直冻结在
-    # 掉线前的状态（通常是待机）。online 是设备表的实时在线标记，明确为 0 时必须以离线为准，
-    # 否则本地页和切换框对同一台离线车会一个显示"待机"、一个显示"离线"。
+    # The status in the details is the last reported DEVICE_STATE. Once the mower goes
+    # offline it stops reporting and the status stays frozen at the pre-disconnect state
+    # (usually standby). online is the live flag from the device list, so an explicit 0
+    # must win as offline; otherwise the local page and the switch dialog would show
+    # "standby" and "offline" for the same offline mower.
     online = details.get("online")
     if online is not None:
         if str(online).lower() in {"0", "false", "offline", "off"}:
@@ -215,6 +217,21 @@ async def async_refresh_panel_bound_devices(
             ha_local_enabled, ha_local_reasons, model_support = None, {}, {}
         else:
             ha_local_enabled, ha_local_reasons, model_support = saved_query
+    cached_rows = (
+        entry_data.get(PANEL_BOUND_DEVICES_KEY) if isinstance(entry_data, dict) else None
+    )
+    # Mowers already shown in the panel list keep the account name and the list's
+    # online flag, and take LAN addresses from mDNS, so only a mower new to the list
+    # needs a details request. The explicit refresh button reads details for every
+    # row that passes the panel filters, but still skips mowers hidden from the list
+    # (disabled in Home Assistant) so an account with many mowers does not query all.
+    known_device_ids = {
+        str(row.get("device_id") or "")
+        for row in (cached_rows or [])
+        if isinstance(row, dict) and row.get("device_id")
+    }
+    # HA-disabled mowers are hidden in the switch list, so they never need details.
+    skip_device_ids = ha_disabled_mower_ids(hass, entry) if required else None
     account_devices, account_hosts, device_details = (
         await async_list_account_devices_and_hosts(
             sdk,
@@ -228,14 +245,17 @@ async def async_refresh_panel_bound_devices(
                 if connection_mode_from_data(entry.data) == CONNECTION_MODE_LOCAL
                 else None
             ),
-            # local 模式跳过本地开关没开的车，cloud 模式跳过列表已离线的车，都不再查详情。
+            # Local mode skips mowers whose local switch is off; cloud mode skips mowers
+            # already listed as offline. Neither fetches their details.
             ha_local_enabled=ha_local_enabled,
             connection_mode=connection_mode_from_data(entry.data),
-            # mDNS 与云端列表并行，mDNS 命中的地址优先。
+            # mDNS runs in parallel with the cloud list; a host it resolves wins.
             hass=hass,
+            known_device_ids=None if required else known_device_ids,
+            skip_device_ids=skip_device_ids,
         )
     )
-    if device_details and connection_mode_from_data(entry.data) != CONNECTION_MODE_LOCAL:
+    if connection_mode_from_data(entry.data) != CONNECTION_MODE_LOCAL:
         # Cloud mode creates entities only for online mowers. This refresh is the path
         # that registers a mower that came online later, so the fresh online flag has to
         # reach the coordinator store before that runs -- the store is what decides.
@@ -248,6 +268,23 @@ async def async_refresh_panel_bound_devices(
                     continue
                 coordinator.update_merged_state(
                     str(details_device_id), {"online": details.get("online")}
+                )
+            # A mower whose details were skipped still publishes its fresh online flag:
+            # the account list carries it, and entity creation reads the store. A mower
+            # whose details were fetched already published the answer above.
+            for account_device in account_devices:
+                account_device_id = str(
+                    getattr(account_device, "device_id", "") or ""
+                )
+                if (
+                    not account_device_id
+                    or account_device_id not in known_device_ids
+                    or account_device_id in device_details
+                ):
+                    continue
+                coordinator.update_merged_state(
+                    account_device_id,
+                    {"online": 1 if _device_list_online(account_device) else 0},
                 )
     return await async_refresh_panel_bound_devices_from_account(
         hass,
@@ -312,10 +349,13 @@ async def async_refresh_panel_bound_devices_from_account(
         details = details_map.get(device_id)
         # A 50501 details response is only an unbound marker. Do not treat it as an online status.
         device_unbound = isinstance(details, dict) and bool(details.get("device_unbound"))
-        # 列表已判离线的车不再查详情，状态直接沿用列表行的 online，别显示成未知
+        # A mower already listed as offline gets no detail request; reuse the list row's
+        # online flag instead of showing it as unknown.
         row_status = _device_status_from_details(None if device_unbound else details)
-        if not details and not device_unbound and not _device_list_online(device):
-            row_status = "offline"
+        if not details and not device_unbound:
+            # No details for a mower that was already listed: the account list is the
+            # only status source left, and it carries just the online flag.
+            row_status = "online" if _device_list_online(device) else "offline"
         rows.append(
             {
                 "key": _row_key(device_id, device_name),
@@ -349,6 +389,20 @@ async def async_refresh_panel_bound_devices_from_account(
     entry_data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     if entry_data is not None:
         entry_data[PANEL_BOUND_DEVICES_KEY] = rows
+        # A fresh account answer is the source of truth for Local Access: clear the
+        # enable=0 mark pushed over the WebSocket once the mower is back on, so the
+        # refresh can reconnect it. A failed query leaves the mark alone.
+        coordinator = entry_data.get("coordinator")
+        if (
+            coordinator is not None
+            and entry_data.get(LOCAL_QUERY_FRESH_KEY)
+            and connection_mode_from_data(entry.data) == CONNECTION_MODE_LOCAL
+        ):
+            for row in rows:
+                coordinator.set_local_access_disabled(
+                    str(row.get("device_id") or ""),
+                    bool(row.get("ha_local_blocked")),
+                )
     if registry_patch:
         merged = {
             **normalize_local_device_registry(
@@ -438,6 +492,12 @@ def panel_bound_device_rows_for_entry(
             if connected_here
             else ""
         )
+        if store.get("local_access_disabled"):
+            # The mower pushed ticket_invalid enable=0 over the local session: Local Access
+            # is off even though the cached cloud query still says it is on. Show the same
+            # blocked reason the cloud query gives, without waiting for a refresh.
+            row["ha_local_blocked"] = True
+            row["block_reason"] = ""
         row["unavailable_reason"] = local_unavailable_reason(row) or ""
         rows.append(row)
     return rows

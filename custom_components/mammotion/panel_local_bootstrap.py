@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -53,21 +53,39 @@ async def async_list_account_devices_and_hosts(
     ha_local_enabled: Mapping[str, int] | None = None,
     connection_mode: str | None = None,
     hass: HomeAssistant | None = None,
+    known_device_ids: Collection[str] | None = None,
+    skip_device_ids: Collection[str] | None = None,
 ) -> tuple[list[Any], dict[str, str], dict[str, dict[str, Any]]]:
     """Open API device list + wifiIp map using an already-authenticated SDK session.
 
-    第三项是已经拉到的设备详情，面板用来显示离线等原因，避免再打一遍详情接口。
-    机型不支持、固件不支持本地访问的车都不拉详情：它们不会出现在本地选机列表里。
-    local 模式下本地开关没开的车、cloud 模式下列表已判离线的车同样不拉详情：
-    前者连不上本地会话，后者列表行已经带有离线状态。
+    The third value is the details already fetched here, so the panel can show an
+    offline reason without calling the detail endpoint again. A mower whose model or
+    firmware does not support Local Access gets no detail request: it never shows up
+    in the local picker. In local mode the same goes for a mower whose Local Access
+    switch is off (no local session can be opened), and in cloud mode for a mower the
+    list already marks offline (the row carries the offline state). ``known_device_ids``
+    holds the mowers already listed in the panel: their name comes from the account
+    list, their online state from its ``online`` flag and their address from mDNS, so
+    only a mower that is new to the list is worth a details request.
+    ``skip_device_ids`` holds mowers hidden from the panel list (disabled in Home
+    Assistant), which need no details request even on a manual refresh.
 
-    地址优先级：mDNS > 详情里的 wifiIp。mDNS 是局域网里当场问到的，详情里的
-    wifiIp 是设备上次上报落库的值，设备换网或离线时会滞后。
+    Host priority is mDNS over the wifiIp in the details. mDNS is answered on the LAN
+    right now; the wifiIp in the details is the last address the mower reported to the
+    cloud, which lags behind once it changes networks or goes offline.
     """
     hosts: dict[str, str] = {}
     details_by_id: dict[str, dict[str, Any]] = {}
-    # mDNS 与云端列表/详情互不依赖，一边探测一边拉列表，不额外增加等待；
-    # 结果在详情之后落地并覆盖详情里的 wifiIp（局域网当场问到的地址更可靠）。
+
+    def _cancel_mdns_probe(task: asyncio.Future[dict[str, str]] | None) -> None:
+        """Stop the probe when nobody is left to await it."""
+        if task is not None and not task.done():
+            task.cancel()
+
+    # mDNS and the cloud list/details do not depend on each other, so the probe runs
+    # while the list is fetched and adds no extra wait. Its result lands after the
+    # details and overrides their wifiIp: an address answered on the LAN right now
+    # beats one the mower reported to the cloud some time ago.
     mdns_task = asyncio.ensure_future(async_mdns_device_hosts(hass)) if hass else None
     try:
         if devices is None:
@@ -79,15 +97,29 @@ async def async_list_account_devices_and_hosts(
                 if required:
                     raise
                 return [], hosts, details_by_id
-    finally:
-        if mdns_task is not None and not mdns_task.done():
-            mdns_task.cancel()
+    except BaseException:
+        # The list call raised, or setup was cancelled before anything awaited the probe.
+        # Cancel on this path only: a ``finally`` here also runs on the normal path and
+        # would kill the probe right after the list call, and awaiting a cancelled task
+        # raises CancelledError, which is not an Exception and fails the whole entry setup.
+        _cancel_mdns_probe(mdns_task)
+        raise
     # Details were fetched one mower after another, which cost a serial cloud round trip
     # per mower on every setup/reload. They are independent requests, so run them
     # together; the semaphore bounds the burst.
     semaphore = asyncio.Semaphore(_DETAILS_CONCURRENCY)
 
     async def _fetch_details(device: Any) -> None:
+        device_id = str(getattr(device, "device_id", "") or "")
+        # A mower already in the panel list keeps its name and online state from the
+        # account list, and takes LAN addresses from mDNS, so its details would only
+        # cost a cloud round trip. Only a mower new to the list needs the lookup.
+        if known_device_ids and device_id in known_device_ids:
+            return
+        # A mower hidden by the panel filters (disabled in Home Assistant) gets no
+        # details request either, so a manual refresh only queries the rows it shows.
+        if skip_device_ids and device_id in skip_device_ids:
+            return
         device_name = str(getattr(device, "device_name", "") or "")
         # Unsupported models skip the details request. With no model result, keep the previous lookup.
         if (
@@ -102,14 +134,16 @@ async def async_list_account_devices_and_hosts(
         )
         if fail_reason_means_firmware_unsupported(reason):
             return
-        # local 模式：HA 本地开关没开的车连不上本地会话，详情只换来一行状态文字
+        # local mode: a mower whose HA Local switch is off cannot open a local session,
+        # so its details would only buy one line of status text.
         if (
             connection_mode == CONNECTION_MODE_LOCAL
             and ha_local_enabled is not None
             and ha_local_enabled.get(device_name.strip().casefold()) != 1
         ):
             return
-        # cloud 模式：列表行已经给出在线/离线，离线车不必再为状态多打一次云端详情
+        # cloud mode: the list row already carries online/offline, so an offline mower
+        # does not need another cloud round trip just for its status.
         if connection_mode == CONNECTION_MODE_CLOUD and not _device_list_online(device):
             return
         async with semaphore:
@@ -144,9 +178,11 @@ async def async_list_account_devices_and_hosts(
             *(_fetch_details(device) for device in detail_devices),
             return_exceptions=True,
         )
-    # mDNS 最后落地并覆盖详情里的 wifiIp
+    # mDNS lands last and overrides the wifiIp taken from the details.
     if mdns_task is not None:
-        mdns_hosts = await mdns_task
+        # The probe only refines the host. If it was cancelled elsewhere, fall back to
+        # the cloud/detail address instead of letting CancelledError abort the bootstrap.
+        mdns_hosts = {} if mdns_task.cancelled() else await mdns_task
         for device in devices:
             device_id = str(getattr(device, "device_id", "") or "")
             device_name = str(getattr(device, "device_name", "") or "").strip()
