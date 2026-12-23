@@ -790,7 +790,7 @@
         },
         "start_planned_mowing": {
             "name": "Start Planned Mowing",
-            "description": "Vendor extension: start a saved plan from the Select entity. Not available on the official lawn_mower entity.",
+            "description": "Starts the saved task chosen in “Scheduled task”.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
@@ -834,7 +834,7 @@
         },
         "cancel_return_to_dock": {
             "name": "Cancel Return to Dock",
-            "description": "Vendor extension: cancel return to dock. Not available on the official lawn_mower entity.",
+            "description": "Stops the mower's return to the dock. It stays where it is.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",

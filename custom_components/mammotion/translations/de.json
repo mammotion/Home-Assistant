@@ -780,7 +780,7 @@
         },
         "start_planned_mowing": {
             "name": "Geplantes Mähen starten",
-            "description": "Herstellererweiterung: gespeicherten Plan von der Select-Entitaet starten. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
+            "description": "Startet die unter „Geplanten Auftrag auswählen“ gewählte gespeicherte Aufgabe.",
             "fields": {
                 "device_id": {
                     "name": "Geräte-ID",
@@ -824,7 +824,7 @@
         },
         "cancel_return_to_dock": {
             "name": "Rückkehr zur Ladestation abbrechen",
-            "description": "Herstellererweiterung: Rueckkehr zur Ladestation abbrechen. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
+            "description": "Bricht die Rückkehr zur Ladestation ab. Der Mäher bleibt stehen.",
             "fields": {
                 "device_id": {
                     "name": "Geräte-ID",
