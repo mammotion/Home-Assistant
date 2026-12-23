@@ -66,6 +66,34 @@ async def test_a_mower_that_stands_still(
     assert _actions(two_mowers) == sent
 
 
+@pytest.mark.parametrize(
+    ("status", "charge_status", "state"),
+    [
+        ("Standby", 0, "idle"),
+        ("Standby", 1, "docked"),
+        ("Standby", None, "docked"),
+        ("Working", 0, "mowing"),
+        ("TaskPaused", 0, "paused"),
+    ],
+)
+async def test_standby_on_the_lawn_is_not_docked(
+    hass: HomeAssistant,
+    coordinator: MammotionDataUpdateCoordinator,
+    two_mowers: FakeClient,
+    status: str,
+    charge_status: int | None,
+    state: str,
+) -> None:
+    coordinator.device_data[MOWER]["charge_status"] = charge_status
+    _report(coordinator, status)
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id(hass, "lawn_mower", "lawn_mower")).state == state
+
+    if state == "idle":
+        await _cancel(hass)  # no job left to end
+        assert not two_mowers.sent
+
+
 async def test_the_job_is_kept_when_the_mower_does_not_stop(
     hass: HomeAssistant, coordinator: MammotionDataUpdateCoordinator, two_mowers: FakeClient
 ) -> None:

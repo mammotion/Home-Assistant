@@ -25,7 +25,7 @@ from .coordinator import MammotionDataUpdateCoordinator
 from .entity import MammotionEntity
 from .error_messages import localized_exception
 from .firmware_upgrade import is_firmware_upgrading
-from .lawn_mower_activity import lawn_mower_activity_from_store
+from .lawn_mower_activity import NO_JOB_ACTIVITIES, lawn_mower_activity_from_store
 from .platform_registry import setup_device_platform
 from .device_capabilities import mower_family
 
@@ -198,7 +198,7 @@ class MammotionLawnMowerEntity(MammotionEntity, LawnMowerEntity):
                 reauth_reason="lawn_mower_auth",
             )
             await self._async_wait_until_stopped()
-        if self.activity == LawnMowerActivity.DOCKED:
+        if self.activity in NO_JOB_ACTIVITIES:
             # Docked or in standby: there is no job left to end.
             return
         await async_execute_device_command(
@@ -216,7 +216,7 @@ class MammotionLawnMowerEntity(MammotionEntity, LawnMowerEntity):
 
         @callback
         def _check() -> None:
-            if self.activity in (LawnMowerActivity.PAUSED, LawnMowerActivity.DOCKED):
+            if self.activity == LawnMowerActivity.PAUSED or self.activity in NO_JOB_ACTIVITIES:
                 stopped.set()
 
         remove_listener = self.coordinator.async_add_listener(_check)
