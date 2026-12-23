@@ -176,6 +176,8 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         # One panel-triggered cloud status refresh at a time; each run fans out to the device list, details and plans.
         self._cloud_status_refresh_lock = asyncio.Lock()
         self.local_connect_in_progress = False
+        # Mowers whose local start failed and is being tried again in the background.
+        self.local_start_retries: set[str] = set()
         self._details_refreshed_at: dict[str, datetime] = {}
         # Cloud details have finished (success or failure). Only then may the panel use the local mower image.
         self._device_icon_checked: set[str] = set()
@@ -361,8 +363,10 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         async with self._local_bind_lock:
             if device_id not in self._unbound_device_ids:
                 return
+            from .local_fleet import _stop_local_device
+
             try:
-                await self.sdk.stop_local_api()
+                await _stop_local_device(self.sdk, device_id)
             except Exception:
                 _LOGGER.warning(
                     "Failed to stop local API after unbind for %s",
@@ -406,7 +410,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             ):
                 return
             await async_start_local_websockets_safe(
-                self.hass, self.sdk, self, context="rebind"
+                self.hass, self.sdk, self, context="rebind", device_ids=[device_id]
             )
 
     @callback
@@ -566,16 +570,23 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         reports.insert(0, payload)
         store["task_reports"] = reports[:3]
 
-    def load_task_reports_from_dir(self, device_id: str, report_dir: Path) -> None:
-        """Extract saved archives and fill ``task_reports`` from disk."""
+    async def async_load_task_reports(self, device_id: str, report_dir: Path) -> None:
+        """Fill ``task_reports`` from the saved archives."""
+        reports = await self.hass.async_add_executor_job(
+            self._read_task_reports, device_id, report_dir
+        )
+        if reports and device_id in self.devices:
+            self.ensure_device_store(device_id)["task_reports"] = reports
+
+    def _read_task_reports(self, device_id: str, report_dir: Path) -> list[dict[str, Any]]:
+        """Extract the newest saved archive. Runs in the executor; touches only the disk."""
         # Security: this extracts into and prunes report_dir. Only act on
         # mammotion_data/task_reports/<device>, never on a path built from a bad id.
         if not is_managed_device_dir(report_dir, task_reports_dir(self.hass)):
             _LOGGER.warning("Skipping job reports outside mammotion_data: %s", report_dir)
-            return
+            return []
         if not report_dir.is_dir():
-            return
-        store = self.ensure_device_store(device_id)
+            return []
         archives = [
             path
             for path in report_dir.iterdir()
@@ -584,7 +595,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         ]
         archives.sort(key=lambda path: path.stat().st_mtime, reverse=True)
         if not archives:
-            return
+            return []
         reports: list[dict[str, Any]] = []
         latest = archives[0]
         resource_id = report_stem(latest)
@@ -610,7 +621,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             report_dir,
             {latest.name, resource_id, *work_report_history_keep_names(report_dir)},
         )
-        store["task_reports"] = reports
+        return reports
 
     def record_work_tasks(self, device_id: str, record: dict[str, Any]) -> None:
         """Replace local scheduled jobs from a ``workTask`` download."""
@@ -679,11 +690,25 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         store["local_map_revision"] = time.time_ns()
         self.async_notify_entities(device_id)
 
-    def load_maps_from_dir(self, device_id: str, map_dir: Path) -> None:
+    async def async_load_maps(self, device_id: str, map_dir: Path) -> None:
         """Rebuild ``map_files`` from disk after HA restart."""
-        if not map_dir.is_dir():
+        files, removed_absent = await self.hass.async_add_executor_job(
+            self._read_map_files, map_dir
+        )
+        if device_id not in self.devices:
             return
         store = self.ensure_device_store(device_id)
+        if files:
+            store["map_files"] = files
+        # After dropping a stale map, bump the revision so an open panel requests /api/mammotion/map again.
+        if removed_absent:
+            store["local_map_revision"] = time.time_ns()
+
+    @staticmethod
+    def _read_map_files(map_dir: Path) -> tuple[dict[str, Any], bool]:
+        """Map files on disk, and whether a stale map was deleted. Runs in the executor."""
+        if not map_dir.is_dir():
+            return {}, False
         from robotmower_sdk.transport.local.downloads import safe_rmtree
         from robotmower_sdk.transport.local.map_data import map_source_absent
 
@@ -713,24 +738,33 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
                 entry["extracted_dir"] = str(data_dir)
             if entry.get("path") or entry.get("extracted_dir"):
                 files[kind] = entry
-        if files:
-            store["map_files"] = files
-        # After dropping a stale map, bump the revision so an open panel requests /api/mammotion/map again.
-        if removed_absent:
-            store["local_map_revision"] = time.time_ns()
+        return files, removed_absent
 
-    def load_work_tasks_from_dir(self, device_id: str, task_dir: Path) -> None:
+    async def async_load_work_tasks(self, device_id: str, task_dir: Path) -> None:
         """Load saved ``workTask`` snapshot JSON so plans survive HA restarts."""
         # This process already has a plan cache. An older package on disk must not overwrite it, or switching mowers would show the old list again.
         if device_id in self._plans_loaded:
             return
+        plans = await self.hass.async_add_executor_job(self._read_work_tasks, task_dir)
+        # A push or the cloud can deliver the current plans while the disk is read.
+        if plans is None or device_id in self._plans_loaded or device_id not in self.devices:
+            return
+        store = self.ensure_device_store(device_id)
+        merge_oauth_plans(store, plans)
+        # Do not mark plans loaded when the disk has none, or the startup GET /plan would be skipped.
+        if store.get("oauth_scheduled_jobs"):
+            reconcile_oauth_selected_task(store)
+            self._remember_plan_jobs(device_id, store)
+
+    def _read_work_tasks(self, task_dir: Path) -> list[Any] | None:
+        """Saved plans, or None. Runs in the executor; touches only the disk."""
         # Security: this extracts into and prunes task_dir. Only act on
         # mammotion_data/work_tasks/<device>, never on a path built from a bad id.
         if not is_managed_device_dir(task_dir, work_tasks_dir(self.hass)):
             _LOGGER.warning("Skipping work plans outside mammotion_data: %s", task_dir)
-            return
+            return None
         if not task_dir.is_dir():
-            return
+            return None
         plans = work_tasks_from_extracted_dir(task_dir)
         if not plans:
             archives = [
@@ -750,23 +784,18 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
                         "Failed to extract saved work task %s", archives[0]
                     )
         if not isinstance(plans, list):
-            return
-        store = self.ensure_device_store(device_id)
-        merge_oauth_plans(store, plans)
-        reconcile_oauth_selected_task(store)
-        # Do not mark plans loaded when the disk has none, or the startup GET /plan would be skipped.
-        if store.get("oauth_scheduled_jobs"):
-            self._remember_plan_jobs(device_id, store)
+            return None
         keep = {WORK_TASK_SNAPSHOT_JSON, WORK_TASK_SNAPSHOT_DIR}
         for path in task_dir.iterdir():
             if path.name.startswith(WORK_TASK_SNAPSHOT_DIR):
                 keep.add(path.name)
         prune_download_dir(task_dir, keep)
+        return plans
 
-    def load_event_codes(self, device_id: str, path: Path) -> bool:
+    async def async_load_event_codes(self, device_id: str, path: Path) -> bool:
         """Restore recent event codes from ``mammotion_data/events/<device_id>.json``."""
-        records = load_event_records(path)
-        if not records:
+        records = await self.hass.async_add_executor_job(load_event_records, path)
+        if not records or device_id not in self.devices:
             return False
         store = self.ensure_device_store(device_id)
         # Memory is empty at startup. If newer events already arrived after connect, only fill codes the cache does not have yet.
@@ -787,9 +816,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
                 path = event_code_path(events_dir(self.hass), device_id)
             except ValueError:
                 continue
-            if await self.hass.async_add_executor_job(
-                self.load_event_codes, device_id, path
-            ):
+            if await self.async_load_event_codes(device_id, path):
                 restored = True
         if restored:
             self.async_notify_entities()
@@ -1375,7 +1402,14 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         if not isinstance(jobs, list):
             return
         self._plan_snapshots[device_id] = self._copy_plan_jobs(jobs)
-        self._plans_loaded.add(device_id)
+        if device_id not in self._plans_loaded:
+            self._plans_loaded.add(device_id)
+            # An empty first list changes no store value, but the task select now knows there are none.
+            self.async_notify_entities(device_id)
+
+    def plans_loaded(self, device_id: str) -> bool:
+        """Whether this mower's plan list has arrived; until then an empty list means "not known yet"."""
+        return device_id in self._plans_loaded
 
     def _apply_saved_plans(self, device_id: str) -> bool:
         if device_id not in self._plans_loaded:
@@ -2093,6 +2127,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
     async def async_shutdown(self) -> None:
         """Shutdown the coordinator and clean up resources."""
         _LOGGER.debug("Shutting down coordinator")
+        await super().async_shutdown()
         self._cancel_sse_notify_timers()
         self.device_data.clear()
         self.devices.clear()

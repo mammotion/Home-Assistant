@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "Scheduled task",
+                "state": {
+                    "no_tasks": "No tasks"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "Start time"
@@ -841,13 +844,17 @@
         },
         "end_current_job": {
             "name": "End Current Job",
-            "description": "Vendor extension: end the current mowing job. Not available on the official lawn_mower entity.",
+            "description": "Ends a paused mowing job. Use mammotion.cancel_job to also stop a mower that is still moving.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
                     "description": "The device identifier"
                 }
             }
+        },
+        "cancel_job": {
+            "name": "Cancel Job",
+            "description": "Stops the mower and cancels the current job, without sending it to the dock."
         }
     },
     "notification": {

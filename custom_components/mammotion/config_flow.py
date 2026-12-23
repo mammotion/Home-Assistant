@@ -2211,6 +2211,7 @@ class ConfigFlow(
 
     DOMAIN = DOMAIN
     VERSION = 1
+    MINOR_VERSION = 2
 
     @staticmethod
     def async_get_options_flow(config_entry: ConfigEntry) -> config_entries.OptionsFlow:
@@ -2238,7 +2239,6 @@ class ConfigFlow(
         self._ha_local_model_support: dict[str, bool] | None = None
         self._pending_connection_mode: str = CONNECTION_MODE_LOCAL
         self._pending_pkce_oauth: dict[str, Any] | None = None
-        self._local_manual_setup: bool = False
         # Shared task of the OAuth creation step, so a second GET on the flow does
         # not exchange the single-use authorization code again.
         self._creation_task: asyncio.Task[FlowResult] | None = None
@@ -2350,8 +2350,6 @@ class ConfigFlow(
             registry = local_device.get(CONF_LOCAL_DEVICE_REGISTRY)
             if isinstance(registry, dict) and registry:
                 entry_data[CONF_LOCAL_DEVICE_REGISTRY] = registry
-            if self._local_manual_setup:
-                entry_data[CONF_LOCAL_MANUAL_SETUP] = True
         title = (
             "Mammotion Local"
             if connection_mode == CONNECTION_MODE_LOCAL
@@ -2571,8 +2569,6 @@ class ConfigFlow(
             registry = local_device.get(CONF_LOCAL_DEVICE_REGISTRY)
             if isinstance(registry, dict) and registry:
                 entry_data[CONF_LOCAL_DEVICE_REGISTRY] = registry
-            if self._local_manual_setup:
-                entry_data[CONF_LOCAL_MANUAL_SETUP] = True
         title = (
             "Mammotion Local"
             if connection_mode == CONNECTION_MODE_LOCAL
@@ -2867,7 +2863,6 @@ class ConfigFlow(
                             selected["device_id"] = str(device.device_id)
                             break
                     selected[CONF_LOCAL_CLIENT_IP] = client_ip
-                    self._local_manual_setup = True
                     if not self._pending_pkce_oauth:
                         errors["base"] = "invalid_auth"
                     elif self._reauth_entry is not None:
@@ -3133,7 +3128,7 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
                 },
             )
             await self._async_reload_for_mode_switch()
-        return self.async_create_entry(title="", data={})
+        return self.async_create_entry(title="", data=dict(self._config_entry.options))
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -3253,7 +3248,7 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
                         },
                     )
                     await self._async_reload_for_mode_switch()
-                    return self.async_create_entry(title="", data={})
+                    return self.async_create_entry(title="", data=dict(self._config_entry.options))
 
         devices = await self._account_devices()
         if not devices:
@@ -3350,11 +3345,10 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
                             CONF_LOCAL_DEVICE_NAME: selected["device_name"],
                             CONF_LOCAL_DEVICE_HOST: selected["host"],
                             CONF_LOCAL_CLIENT_IP: client_ip,
-                            CONF_LOCAL_MANUAL_SETUP: True,
                         },
                     )
                     await self._async_reload_for_mode_switch()
-                    return self.async_create_entry(title="", data={})
+                    return self.async_create_entry(title="", data=dict(self._config_entry.options))
         return self.async_show_form(
             step_id="enter_manual_local",
             data_schema=_manual_local_schema(defaults),

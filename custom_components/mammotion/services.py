@@ -4,11 +4,13 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 
 import voluptuous as vol
+from homeassistant.const import ENTITY_MATCH_ALL
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 
 from .command_dispatch import async_execute_device_command, raise_if_firmware_upgrading
 from .deprecation import log_compat_standard_service
@@ -51,20 +53,23 @@ _DEVICE_ID_SCHEMA = vol.Schema(
 
 # Services listed on their own in the automation editor's "By target" view. services.yaml
 # gives them a target, and HA merges a picked target into the call data: device_id may then
-# be a list, or the call carries entity_id instead. The old `device_id: <id>` form is still
+# be a list, or the call carries entity_id, area_id, floor_id or label_id instead. The old `device_id: <id>` form is still
 # accepted as it was. _accept_target turns either form back into one device_id string before
 # the unchanged handler runs.
+_TARGET_KEYS = ("device_id", "entity_id", "area_id", "floor_id", "label_id")
+
+
 def _target_device_schema(extra: dict | None = None) -> vol.All:
     return vol.All(
         vol.Schema(
             {
+                **cv.ENTITY_SERVICE_FIELDS,
                 vol.Optional("device_id"): vol.Any(str, [str]),
-                vol.Optional("entity_id"): cv.comp_entity_ids,
                 vol.Optional("entry_id"): str,
                 **(extra or {}),
             }
         ),
-        cv.has_at_least_one_key("device_id", "entity_id"),
+        cv.has_at_least_one_key(*_TARGET_KEYS),
     )
 
 
@@ -88,16 +93,27 @@ _TARGET_SERVICE_SCHEMAS = {
 
 
 def _target_device_ids(hass: HomeAssistant, call: ServiceCall) -> list[str]:
-    """Distinct HA device ids named by device_id and/or entity_id, in call order."""
+    """Distinct HA device ids the call targets. Areas, floors and labels only add mowers."""
     raw = call.data.get("device_id")
     device_ids = [raw] if isinstance(raw, str) else list(raw or [])
-    entity_ids = call.data.get("entity_id") or []
-    registry = er.async_get(hass) if entity_ids else None
-    for entity_id in entity_ids:
+    registry = er.async_get(hass)
+    mowers = {
+        entry.entity_id: entry.device_id
+        for entry in registry.entities.values()
+        if entry.platform == DOMAIN and entry.domain == "lawn_mower" and entry.device_id
+    }
+    if call.data.get("entity_id") == ENTITY_MATCH_ALL:
+        return list(dict.fromkeys([*device_ids, *mowers.values()]))
+    selected = async_extract_referenced_entity_ids(
+        hass,
+        TargetSelection({key: value for key, value in call.data.items() if key != "device_id"}),
+    )
+    for entity_id in selected.referenced:
         entry = registry.async_get(entity_id)
         if entry is None or not entry.device_id:
             raise ServiceValidationError(f"Entity {entity_id} is not a Mammotion mower")
         device_ids.append(entry.device_id)
+    device_ids += [mowers[item] for item in selected.indirectly_referenced if item in mowers]
     return list(dict.fromkeys(device_ids))
 
 
@@ -105,15 +121,17 @@ def _accept_target(
     hass: HomeAssistant, handler: Callable[[ServiceCall], Awaitable[None]]
 ) -> Callable[[ServiceCall], Awaitable[None]]:
     async def wrapped(call: ServiceCall) -> None:
-        # Old form (a single device_id string, no entity_id): hand the call over untouched.
-        if isinstance(call.data.get("device_id"), str) and not call.data.get("entity_id"):
+        # Old form (a single device_id string and no other target): hand the call over untouched.
+        if isinstance(call.data.get("device_id"), str) and not any(
+            call.data.get(key) for key in _TARGET_KEYS[1:]
+        ):
             await handler(call)
             return
         device_ids = _target_device_ids(hass, call)
         # The handlers act on one mower; several would mean several commands at once.
         if len(device_ids) != 1:
             raise ServiceValidationError("Choose exactly one Mammotion mower")
-        data = {key: value for key, value in call.data.items() if key != "entity_id"}
+        data = {key: value for key, value in call.data.items() if key not in _TARGET_KEYS}
         data["device_id"] = device_ids[0]
         await handler(
             ServiceCall(
@@ -384,14 +402,13 @@ def _handle_select_work_areas_factory(
 ) -> Callable[[ServiceCall], Awaitable[None]]:
     async def handler(call: ServiceCall) -> None:
         from homeassistant.helpers import entity_platform
-        from homeassistant.helpers import target as target_helpers
 
         from .area_select import ImmediateAreaSelect
         from .service_permissions import async_require_entity_control
 
-        referenced = target_helpers.async_extract_referenced_entity_ids(
+        referenced = async_extract_referenced_entity_ids(
             hass,
-            target_helpers.TargetSelection(call.data),
+            TargetSelection(call.data),
             primary_entities_only=False,
         )
         wanted = referenced.referenced | referenced.indirectly_referenced

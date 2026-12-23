@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "Tâche planifiée",
+                "state": {
+                    "no_tasks": "Aucune tâche"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "Heure de début"
@@ -831,7 +834,7 @@
         },
         "end_current_job": {
             "name": "End Current Job",
-            "description": "Vendor extension: end the current mowing job. Not available on the official lawn_mower entity.",
+            "description": "Termine une tâche en pause. Utilisez mammotion.cancel_job pour arrêter aussi une tondeuse en mouvement.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
@@ -848,6 +851,10 @@
                     "description": "Noms des zones affichés dans le panneau, ou \"Toutes les zones\"."
                 }
             }
+        },
+        "cancel_job": {
+            "name": "Annuler la tâche",
+            "description": "Arrête la tondeuse et annule la tâche en cours, sans la renvoyer à la station."
         }
     },
     "notification": {

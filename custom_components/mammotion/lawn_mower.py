@@ -1,9 +1,11 @@
 """Official Home Assistant lawn_mower platform for Mammotion.
 
-Standard control entry for start / pause / dock. unique_id always uses the
+Standard control entry for start / pause / dock / stop. unique_id always uses the
 cloud device_id; Local transport must not change HA identifiers.
 """
 from __future__ import annotations
+
+import asyncio
 
 from homeassistant.components.lawn_mower import (
     LawnMowerActivity,
@@ -11,20 +13,24 @@ from homeassistant.components.lawn_mower import (
     LawnMowerEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddEntitiesCallback, async_get_current_platform
 
 from robotmower_sdk import MammotionSDK
 
 from .command_dispatch import async_execute_device_command, raise_if_firmware_upgrading
-from .const import DOMAIN, ENTITY_KEY_LAWN_MOWER
+from .const import DOMAIN, ENTITY_KEY_LAWN_MOWER, SERVICE_CANCEL_JOB
 from .coordinator import MammotionDataUpdateCoordinator
 from .entity import MammotionEntity
+from .error_messages import localized_exception
 from .firmware_upgrade import is_firmware_upgrading
 from .lawn_mower_activity import lawn_mower_activity_from_store
 from .platform_registry import setup_device_platform
 from .device_capabilities import mower_family
+
+# How long the mower may take to report that it stopped moving.
+_STOPPED_TIMEOUT_SECONDS = 60
 
 
 def _lawn_mowers_for_device(
@@ -50,10 +56,13 @@ async def async_setup_entry(
         async_add_entities,
         update_before_add=True,
     )
+    async_get_current_platform().async_register_entity_service(
+        SERVICE_CANCEL_JOB, {}, "async_stop"
+    )
 
 
 class MammotionLawnMowerEntity(MammotionEntity, LawnMowerEntity):
-    """Core lawn mower entity: activity plus start / pause / dock."""
+    """Core lawn mower entity: activity plus start / pause / dock / stop."""
 
     _attr_has_entity_name = True
     _attr_translation_key = ENTITY_KEY_LAWN_MOWER
@@ -61,6 +70,8 @@ class MammotionLawnMowerEntity(MammotionEntity, LawnMowerEntity):
         LawnMowerEntityFeature.START_MOWING
         | LawnMowerEntityFeature.PAUSE
         | LawnMowerEntityFeature.DOCK
+        # lawn_mower.stop is new in Home Assistant 2026.10; older versions use mammotion.cancel_job.
+        | getattr(LawnMowerEntityFeature, "STOP", 0)
     )
 
     def __init__(
@@ -166,3 +177,54 @@ class MammotionLawnMowerEntity(MammotionEntity, LawnMowerEntity):
             operation="return to dock",
             reauth_reason="lawn_mower_auth",
         )
+
+    async def async_stop(self) -> None:
+        """Cancel the current job without sending the mower to the dock.
+
+        A job can only be ended while the mower is paused, so stop it moving first.
+        """
+        if self.activity is None:
+            raise localized_exception(HomeAssistantError, self.hass, "offline")
+        if self.activity == LawnMowerActivity.MOWING:
+            await self.async_pause()
+            await self._async_wait_until_stopped()
+        elif self.activity == LawnMowerActivity.RETURNING:
+            await async_execute_device_command(
+                self.coordinator,
+                self.device_id,
+                self.sdk.cancel_return_to_dock(self.device_id),
+                timeout=10.0,
+                operation="cancel return to dock",
+                reauth_reason="lawn_mower_auth",
+            )
+            await self._async_wait_until_stopped()
+        if self.activity == LawnMowerActivity.DOCKED:
+            # Docked or in standby: there is no job left to end.
+            return
+        await async_execute_device_command(
+            self.coordinator,
+            self.device_id,
+            self.sdk.end_current_job(self.device_id),
+            timeout=10.0,
+            operation="end current job",
+            reauth_reason="lawn_mower_auth",
+        )
+
+    async def _async_wait_until_stopped(self) -> None:
+        """Wait until the mower reports that it is paused or in standby."""
+        stopped = asyncio.Event()
+
+        @callback
+        def _check() -> None:
+            if self.activity in (LawnMowerActivity.PAUSED, LawnMowerActivity.DOCKED):
+                stopped.set()
+
+        remove_listener = self.coordinator.async_add_listener(_check)
+        try:
+            _check()
+            async with asyncio.timeout(_STOPPED_TIMEOUT_SECONDS):
+                await stopped.wait()
+        except TimeoutError as err:
+            raise localized_exception(HomeAssistantError, self.hass, "timeout") from err
+        finally:
+            remove_listener()

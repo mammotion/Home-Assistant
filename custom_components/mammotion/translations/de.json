@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "Geplanten Auftrag auswählen",
+                "state": {
+                    "no_tasks": "Keine Aufträge"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "Startzeit"
@@ -831,7 +834,7 @@
         },
         "end_current_job": {
             "name": "Aktuellen Auftrag beenden",
-            "description": "Herstellererweiterung: aktuellen Maehauftrag beenden. Nicht auf der offiziellen lawn_mower-Entitaet verfuegbar.",
+            "description": "Beendet einen pausierten Mähauftrag. mammotion.cancel_job stoppt auch einen Mäher, der noch fährt.",
             "fields": {
                 "device_id": {
                     "name": "Geräte-ID",
@@ -848,6 +851,10 @@
                     "description": "Bereichsnamen wie im Panel angezeigt, oder \"Alle Bereiche\"."
                 }
             }
+        },
+        "cancel_job": {
+            "name": "Auftrag abbrechen",
+            "description": "Stoppt den Mäher und bricht den aktuellen Auftrag ab, ohne ihn zur Ladestation zu schicken."
         }
     },
     "notification": {

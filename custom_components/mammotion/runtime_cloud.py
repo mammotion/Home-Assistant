@@ -217,6 +217,22 @@ async def start_cloud_live(
     await _ensure_property_subscription("setup")
 
 
+async def resume_cloud_after_token_refresh(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    sdk: MammotionSDK,
+    coordinator: MammotionDataUpdateCoordinator,
+) -> None:
+    """Start again what ended on the expired token; loops that still run are left alone."""
+    bucket = hass.data[DOMAIN][entry.entry_id]
+    supervisor = bucket.get("sse_supervisor_task")
+    if supervisor is not None and supervisor.done():
+        bucket["restart_cloud_sse"]()
+    # The renewal loop sleeps before its first call, so renew now as well.
+    await coordinator._renew_subscription_after_change("token_refreshed")
+    await sdk.start_property_subscription_renewal()
+
+
 async def resume_cloud_after_reauth(
     hass: HomeAssistant,
     entry: ConfigEntry,

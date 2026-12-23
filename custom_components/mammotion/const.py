@@ -39,6 +39,7 @@ CONF_LOCAL_DEVICE_ID: Final = "local_device_id"
 CONF_LOCAL_DEVICE_NAME: Final = "local_device_name"
 CONF_LOCAL_DEVICE_HOST: Final = "local_device_host"
 CONF_LOCAL_CLIENT_IP: Final = "local_client_ip"
+# Only written by older versions; still listed where stored account data is dropped.
 CONF_LOCAL_MANUAL_SETUP: Final = "local_manual_setup"
 CONF_LOCAL_DEVICE_REGISTRY: Final = "local_device_registry"
 DEFAULT_LOCAL_PORT: Final = 7681
@@ -210,4 +211,5 @@ SERVICE_RESUME_MOWING: Final = "resume_mowing"
 SERVICE_RETURN_TO_DOCK: Final = "return_to_dock"
 SERVICE_CANCEL_RETURN_TO_DOCK: Final = "cancel_return_to_dock"
 SERVICE_END_CURRENT_JOB: Final = "end_current_job"
+SERVICE_CANCEL_JOB: Final = "cancel_job"
 SERVICE_SWITCH_LOCAL_DEVICE: Final = "switch_local_device"

@@ -477,19 +477,22 @@ class CloudWorkReportWatcher:
     async def run(self, shutdown_event: asyncio.Event) -> None:
         """Watch job reports for mowers the panel has selected."""
         while not shutdown_event.is_set():
+            delay = self._sleep_seconds()
             try:
                 await self._tick()
+                delay = self._sleep_seconds()
             except asyncio.CancelledError:
                 raise
             except AuthenticationError:
                 await async_request_reauth(
                     self._hass, self._entry, reason="work_report_auth"
                 )
-                return
+                # The token refresh or the sign-in gives the SDK a new token; keep watching.
+                delay = _STARTUP_RETRY_SECONDS
             except Exception:
                 _LOGGER.exception("Cloud work report watch failed")
             try:
-                await asyncio.wait_for(shutdown_event.wait(), timeout=self._sleep_seconds())
+                await asyncio.wait_for(shutdown_event.wait(), timeout=delay)
                 return
             except TimeoutError:
                 continue

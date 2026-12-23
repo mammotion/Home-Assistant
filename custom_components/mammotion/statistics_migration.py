@@ -31,7 +31,7 @@ async def async_migrate_sensor_statistics(hass: HomeAssistant) -> None:
     if "recorder" not in hass.config.components:
         return
 
-    from homeassistant.components.recorder import statistics
+    from homeassistant.components.recorder import get_instance, statistics
 
     entity_reg = er.async_get(hass)
     targets: dict[str, tuple[str, str]] = {}
@@ -48,7 +48,7 @@ async def async_migrate_sensor_statistics(hass: HomeAssistant) -> None:
     if not targets:
         return
 
-    metadata = await hass.async_add_executor_job(
+    metadata = await get_instance(hass).async_add_executor_job(
         partial(statistics.get_metadata, statistic_ids=set(targets)),
         hass,
     )
