@@ -1151,13 +1151,10 @@ const displayDeviceName = (name) => {
 class MammotionPanel extends HTMLElement {
   connectedCallback() {
     this.style.position = "relative";
-    this._panelVisitId = (this._panelVisitId || 0) + 1;
-    this._knifeHeightResetForVisit = null;
     this._ensureDelegation();
     this._watchRegistry();
     this._watchNavMenu();
     this._syncNavMenu();
-    this._maybeResetPanelKnifeHeights();
   }
 
   disconnectedCallback() {
@@ -1269,7 +1266,6 @@ class MammotionPanel extends HTMLElement {
 
       this._updateSelection();
       this._ensureCloudSelectionLoaded();
-      this._maybeResetPanelKnifeHeights();
       this._watchReauth();
       if (!this._authPageKey() && this._updateMapOnly(previousHass, hass)) {
         this._syncNavMenu();
@@ -1280,20 +1276,6 @@ class MammotionPanel extends HTMLElement {
       this._refreshOpenCloudDeviceSwitch();
     } catch (error) {
       console.error("Mammotion panel update failed", error);
-    }
-  }
-
-  async _maybeResetPanelKnifeHeights() {
-    const visit = this._panelVisitId;
-    if (!visit || this._knifeHeightResetForVisit === visit) return;
-    if (!this.isConnected || !this._hass?.fetchWithAuth) return;
-    this._knifeHeightResetForVisit = visit;
-    try {
-      await this._panelFetch("/api/mammotion/panel/reset_knife_height", {
-        method: "POST",
-      });
-    } catch (_) {
-      this._knifeHeightResetForVisit = null;
     }
   }
 

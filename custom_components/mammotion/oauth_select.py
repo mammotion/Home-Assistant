@@ -5,7 +5,6 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -68,8 +67,6 @@ class OAuthTaskSelect(MammotionEntity, SelectEntity):
         self._attr_has_entity_name = True
         self._attr_translation_key = "oauth_task_select"
         self._attr_icon = "mdi:calendar-check"
-        # Read by the "start planned mowing" button; not an automation action itself.
-        self._attr_entity_category = EntityCategory.CONFIG
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

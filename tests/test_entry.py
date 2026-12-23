@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -17,6 +18,7 @@ from custom_components.mammotion.config_flow import ConfigFlow
 from custom_components.mammotion.const import PLATFORMS
 from custom_components.mammotion.coordinator import MammotionDataUpdateCoordinator
 from custom_components.mammotion.data_paths import events_dir, maps_dir, task_reports_dir
+from custom_components.mammotion.work_parameters import immediate_start_parameters
 
 from .conftest import DOMAIN, INTEGRATION, MOWER, MOWER_NAME, entity_id, set_up
 
@@ -187,3 +189,44 @@ async def test_statistics_metadata_is_read_in_the_recorder_executor(
         hass.config.components.remove("recorder")
 
     recorder.async_add_executor_job.assert_awaited_once()
+
+
+async def test_job_controls_leave_the_configuration_section(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    registry = er.async_get(hass)
+    controls = [
+        entity_id(hass, "button", "start_planned_mowing"),
+        entity_id(hass, "button", "cancel_return_to_dock"),
+        entity_id(hass, "button", "end_current_job"),
+        entity_id(hass, "select", "oauth_task_select"),
+        entity_id(hass, "select", "immediate_work_area"),
+    ]
+    for control in controls:  # as earlier versions registered them
+        registry.async_update_entity(control, entity_category=EntityCategory.CONFIG)
+
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert [registry.async_get(control).entity_category for control in controls] == [None] * 5
+    height = registry.async_get(entity_id(hass, "number", "immediate_knife_height"))
+    assert height.entity_category is EntityCategory.CONFIG
+
+
+async def test_cutting_height_survives_a_restart(
+    hass: HomeAssistant, entry: MockConfigEntry, coordinator: MammotionDataUpdateCoordinator
+) -> None:
+    height = entity_id(hass, "number", "immediate_knife_height")
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": height, "value": 35}, blocking=True
+    )
+    await hass.async_block_till_done()
+    # Saving must not reload the entry: that would drop the mower's connection.
+    assert hass.data[DOMAIN][entry.entry_id]["coordinator"] is coordinator
+
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(height).state == "35"
+    reloaded = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    assert immediate_start_parameters(reloaded, MOWER)["knife_height"] == 35
