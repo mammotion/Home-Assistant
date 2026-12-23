@@ -226,7 +226,7 @@
         "abort": {
             "already_configured": "Mammotion can only be added once. Switch between Cloud and Local in the existing entry's settings.",
             "reauth_successful": "You're signed in again.",
-            "oauth_implementation_unavailable": "Sign-in isn't ready yet. Restart Home Assistant, ensure you're on version 2024.2 or later, then add the integration again.",
+            "oauth_implementation_unavailable": "Sign-in isn't ready yet. Restart Home Assistant, ensure you're on version 2026.8 or later, then add the integration again.",
             "cannot_connect": "We couldn't reach Mammotion's servers. Please check your connection and try again.",
             "invalid_auth": "We couldn't complete sign-in. Please review your Mammotion account and try again.",
             "unknown": "Something went wrong while adding Mammotion. The logs may have more detail if you'd like to try again.",

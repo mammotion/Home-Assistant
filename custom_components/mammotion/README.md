@@ -23,7 +23,7 @@ Currently supports **HM434, HM442, MN231, MN232** — more models are on the way
 
 ## Requirements
 
-- Home Assistant **2024.2 or newer**
+- Home Assistant **2026.8 or newer**
 - A Mammotion account with your mower paired in the Mammotion app
 - **Cloud mode:** outbound internet access to reach the Mammotion cloud; the mower must be online
 - **Local network mode:** the mower and Home Assistant on the same LAN, TCP port 7681 reachable, and **Local Access** enabled for the mower in the Mammotion app
@@ -99,7 +99,7 @@ Dashboards and automations get these sensors for each mower:
 
 ### Actions
 
-The mower card and the panel use the standard mower control: start mowing (resumes when paused), pause, and dock.
+The mower card and the panel use the standard mower control: start mowing (resumes when paused), pause, dock, and stop (Home Assistant 2026.10 or newer).
 
 For automations, the integration provides these actions:
 
@@ -111,7 +111,8 @@ For automations, the integration provides these actions:
 | `mammotion.resume_mowing` | Resume the job |
 | `mammotion.return_to_dock` | Send the mower home |
 | `mammotion.cancel_return_to_dock` | Cancel returning to the dock |
-| `mammotion.end_current_job` | End the running job |
+| `mammotion.cancel_job` | Stop the mower and cancel its job, without sending it home. From Home Assistant 2026.10, `lawn_mower.stop` does the same |
+| `mammotion.end_current_job` | End a job that is already paused |
 | `mammotion.select_work_areas` | Change the saved work-area selection |
 
 #### Start mowing in chosen areas
