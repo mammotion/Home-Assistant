@@ -953,13 +953,9 @@ async def async_discover_local_mowers(
         }
         found_event.set()
 
-    def _on_service(
-        _zeroconf,
-        _service_type: str,
-        name: str,
-        state: ServiceStateChange,
-    ) -> None:
-        if state not in (ServiceStateChange.Added, ServiceStateChange.Updated):
+    # zeroconf passes these by name, together with zeroconf and service_type.
+    def _on_service(*, name: str, state_change: ServiceStateChange, **_: object) -> None:
+        if state_change not in (ServiceStateChange.Added, ServiceStateChange.Updated):
             return
         task = hass.async_create_task(_resolve(name, single_fallback))
         pending.add(task)

@@ -29,7 +29,7 @@ from .const import (
 from .exceptions import as_service_error
 from .error_messages import localized_exception, mapped_error
 from .service_permissions import async_require_mower_control, require_local_ipv4
-from .task_selection import resolve_selected_task_name
+from .task_selection import list_oauth_task_names, resolve_selected_task_name
 
 _SERVICES_REGISTERED_KEY = f"{DOMAIN}_services_registered"
 
@@ -109,10 +109,9 @@ def _target_device_ids(hass: HomeAssistant, call: ServiceCall) -> list[str]:
         TargetSelection({key: value for key, value in call.data.items() if key != "device_id"}),
     )
     for entity_id in selected.referenced:
-        entry = registry.async_get(entity_id)
-        if entry is None or not entry.device_id:
+        if entity_id not in mowers:
             raise ServiceValidationError(f"Entity {entity_id} is not a Mammotion mower")
-        device_ids.append(entry.device_id)
+        device_ids.append(mowers[entity_id])
     device_ids += [mowers[item] for item in selected.indirectly_referenced if item in mowers]
     return list(dict.fromkeys(device_ids))
 
@@ -268,6 +267,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         task_name = call.data.get("task_name") or resolve_selected_task_name(coordinator, mower_id)
         if not task_name:
             raise localized_exception(ServiceValidationError, hass, "no_task")
+        if coordinator.plans_loaded(mower_id) and task_name not in list_oauth_task_names(
+            coordinator.device_data[mower_id]
+        ):
+            raise localized_exception(ServiceValidationError, hass, "invalid_task", task=task_name)
         await async_execute_device_command(
             coordinator,
             mower_id,
@@ -387,10 +390,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
     hass.data[_SERVICES_REGISTERED_KEY] = True
 
 
-# select_work_areas used to be an entity service. Its work-area select is a CONFIG entity
-# (kept out of the automation editor's device actions), and HA's entity service call skips
-# CONFIG entities when the target is a device or an area, so a device target would match
-# nothing. As a domain service it expands the target itself, CONFIG entities included.
+# A domain service, so that a device target reaches the work-area select and skips the task
+# select on the same device.
 SERVICE_SELECT_WORK_AREAS = "select_work_areas"
 _SELECT_WORK_AREAS_SCHEMA = cv.make_entity_service_schema(
     {vol.Required("areas"): vol.All(cv.ensure_list, [vol.Coerce(str)])}

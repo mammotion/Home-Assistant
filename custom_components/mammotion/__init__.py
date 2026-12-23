@@ -43,6 +43,7 @@ from .error_codes import (
 from .reauth import async_clear_reauth_pending
 from .runtime_cloud import start_cloud_live
 from .runtime_local import async_start_local_websockets_safe
+from .action_options import preload_action_descriptions
 from .services import async_setup_services, async_unload_services
 from .token_refresh import run_token_refresh_watcher
 from .utils import with_timeout
@@ -156,6 +157,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.async_add_executor_job(preload_knife_height_table)
     await hass.async_add_executor_job(preload_product_limits)
+    await hass.async_add_executor_job(preload_action_descriptions)
     # Reloading the final entry unloads shared services; register them again.
     async_setup_services(hass)
 

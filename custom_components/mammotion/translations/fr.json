@@ -787,8 +787,8 @@
                     "description": "The device identifier"
                 },
                 "task_name": {
-                    "name": "Task Name",
-                    "description": "Plan/task name to start"
+                    "name": "Nom de la tâche",
+                    "description": "La tâche enregistrée à démarrer. Vide = celle choisie dans « Tâche planifiée »."
                 }
             }
         },

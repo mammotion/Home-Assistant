@@ -798,7 +798,7 @@
                 },
                 "task_name": {
                     "name": "Task Name",
-                    "description": "Plan/task name to start"
+                    "description": "要开始的已保存任务。不填则使用“计划任务”中选择的任务。"
                 }
             }
         },

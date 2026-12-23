@@ -12,6 +12,7 @@ from robotmower_sdk.transport.local.map_data import (
     load_zone_hashes,
     map_source_absent,
 )
+from .action_options import AREAS_FIELD, async_offer_options
 from .device_bind import raise_if_device_unbound
 from .entity import MammotionEntity
 
@@ -419,6 +420,7 @@ class ImmediateAreaSelect(MammotionEntity, SelectEntity):
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        self._offer_areas()
         logging.getLogger(__name__).debug("Immediate work area selector ready: %s options=%s", self.entity_id, self.options)
 
     @property
@@ -431,6 +433,9 @@ class ImmediateAreaSelect(MammotionEntity, SelectEntity):
 
     def _display_labels(self) -> dict[str, str]:
         return display_area_labels(list(self._areas), self._area_zone_names, self._ui_language())
+
+    def _offer_areas(self) -> None:
+        async_offer_options(self.hass, AREAS_FIELD, self.device_id, list(self._display_labels().values()))
 
     @property
     def current_option(self):
@@ -508,6 +513,7 @@ class ImmediateAreaSelect(MammotionEntity, SelectEntity):
         if self._refresh_task is None or self._refresh_task.done():
             async def refresh():
                 await self.async_update()
+                self._offer_areas()
                 self.async_write_ha_state()
             self._refresh_task = self.hass.async_create_task(refresh())
 
