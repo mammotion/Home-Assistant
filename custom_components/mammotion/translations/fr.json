@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "Tâche planifiée",
+                "state": {
+                    "no_tasks": "Aucune tâche"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "Heure de début"

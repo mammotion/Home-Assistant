@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "计划任务",
+                "state": {
+                    "no_tasks": "无计划任务"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "开始时间"
