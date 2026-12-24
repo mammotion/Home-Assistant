@@ -10,7 +10,7 @@ Bring your Mammotion robot mower into Home Assistant. Sign in with your Mammotio
 
 ## Supported models
 
-Currently supports **HM434, HM442, MN231, MN232** — more models are on the way.
+Currently supports **LUBA 3 AWD, LUBA mini 2 AWD 1000, YUKA mini 2, YUKA mini Vision** — more models are on the way.
 
 ## Features
 
