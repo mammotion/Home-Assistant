@@ -1069,14 +1069,7 @@ class OptionsMenuMixin:
     ) -> FlowResult:
         """Confirm before Cloud; name mowers that keep Local Access on."""
         if user_input is not None:
-            result = await self._async_switch_to_cloud()
-            if result.get("type") == "create_entry":
-                # The shared helper finishes with empty options, which would wipe each
-                # mower's selected task; finish with the stored options instead.
-                return self.async_create_entry(
-                    title="", data=dict(self._config_entry.options)
-                )
-            return result
+            return await self._async_switch_to_cloud()
         state = await async_account_local_state_or_saved(self.hass, self._config_entry)
         enabled = [mower.label for mower in state.mowers if mower.local_access]
         placeholders = {**self._auth_page_placeholders(), "devices": _bullet_list(enabled)}

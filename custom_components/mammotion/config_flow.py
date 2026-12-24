@@ -3133,7 +3133,7 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
                 },
             )
             await self._async_reload_for_mode_switch()
-        return self.async_create_entry(title="", data={})
+        return self.async_create_entry(title="", data=dict(self._config_entry.options))
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -3253,7 +3253,7 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
                         },
                     )
                     await self._async_reload_for_mode_switch()
-                    return self.async_create_entry(title="", data={})
+                    return self.async_create_entry(title="", data=dict(self._config_entry.options))
 
         devices = await self._account_devices()
         if not devices:
@@ -3354,7 +3354,7 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
                         },
                     )
                     await self._async_reload_for_mode_switch()
-                    return self.async_create_entry(title="", data={})
+                    return self.async_create_entry(title="", data=dict(self._config_entry.options))
         return self.async_show_form(
             step_id="enter_manual_local",
             data_schema=_manual_local_schema(defaults),
