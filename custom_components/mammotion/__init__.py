@@ -144,8 +144,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # that lookup is synchronous. Warm its cache here so entity setup never reads a file
     # on the event loop.
     from .cutting_height import preload_knife_height_table
+    from .product_limits import preload_product_limits
 
     await hass.async_add_executor_job(preload_knife_height_table)
+    await hass.async_add_executor_job(preload_product_limits)
     # Reloading the final entry unloads shared services; register them again.
     async_setup_services(hass)
 
