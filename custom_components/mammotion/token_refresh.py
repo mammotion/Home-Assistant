@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -19,7 +20,11 @@ from .oauth import (
     async_get_pkce_token_dict,
 )
 from .reauth import async_request_reauth
+from .runtime_cloud import resume_cloud_after_token_refresh
 from .utils import with_timeout
+
+if TYPE_CHECKING:
+    from .coordinator import MammotionDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,10 +36,15 @@ async def run_token_refresh_watcher(
     hass: HomeAssistant,
     entry: ConfigEntry,
     sdk: MammotionSDK,
+    coordinator: MammotionDataUpdateCoordinator,
     *,
     shutdown_event: asyncio.Event,
 ) -> None:
-    """Refresh OAuth tokens before expiry; request reauth only for credential failures."""
+    """Refresh OAuth tokens before expiry; request reauth only for credential failures.
+
+    Keeps running while a sign-in is needed: that sign-in resumes this entry without a
+    reload (``async_resume_after_reauth``), and its token needs refreshing too.
+    """
     is_pkce = entry.data.get("auth_type") == AUTH_TYPE_OAUTH_PKCE
     while not shutdown_event.is_set():
         auth = sdk.auth_manager
@@ -68,10 +78,13 @@ async def run_token_refresh_watcher(
                         _LOGGER,
                     )
                 _LOGGER.debug("OAuth token refreshed for entry %s", entry.entry_id)
-            except (AuthenticationError, OAuth2TokenRequestReauthError):
-                _LOGGER.exception("OAuth token refresh failed")
+                if not coordinator.is_local:
+                    await resume_cloud_after_token_refresh(hass, entry, sdk, coordinator)
+            except (AuthenticationError, OAuth2TokenRequestReauthError) as err:
+                _LOGGER.warning("OAuth token refresh was refused; sign-in needed: %s", err)
                 await async_request_reauth(hass, entry, reason="token_refresh_failed")
-                return
+                await asyncio.sleep(_REFRESH_POLL_MAX_SECONDS)
+                continue
             except (SDKException, asyncio.TimeoutError, OSError):
                 _LOGGER.exception("OAuth token refresh failed (will retry)")
                 await asyncio.sleep(min(30.0, _REFRESH_POLL_MAX_SECONDS))
@@ -87,7 +100,8 @@ async def run_token_refresh_watcher(
             continue
         if remaining <= 0:
             await async_request_reauth(hass, entry, reason="token_expired")
-            return
+            await asyncio.sleep(_REFRESH_POLL_MAX_SECONDS)
+            continue
         if is_pkce and remaining > PKCE_TOKEN_REFRESH_SKEW_SECONDS:
             # Wake right after the token enters the refresh window. Sleeping a full
             # poll interval here could land at expiry and leave no retry margin for
