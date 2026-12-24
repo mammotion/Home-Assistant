@@ -217,8 +217,6 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         self._connection_mode = connection_mode_from_data(
             config_entry.data if config_entry is not None else None
         )
-        # Luba knife height is valid only for the current panel session. After leaving the panel, the last choice is not reused.
-        self.panel_knife_height: dict[str, int] = {}
 
         self.bind_device_names()
         for device_id in self.devices:
