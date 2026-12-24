@@ -665,19 +665,11 @@ async def start_local_websockets(
         if product_key and product_key != "Unknown" and device is not None:
             device.product_key = product_key
             coordinator.async_notify_entities(device_id)
-        await hass.async_add_executor_job(
-            coordinator.load_task_reports_from_dir, device_id, report_dir
-        )
-        await hass.async_add_executor_job(
-            coordinator.load_work_tasks_from_dir, device_id, work_task_dir
-        )
-        await hass.async_add_executor_job(
-            coordinator.load_maps_from_dir, device_id, map_dir
-        )
+        await coordinator.async_load_task_reports(device_id, report_dir)
+        await coordinator.async_load_work_tasks(device_id, work_task_dir)
+        await coordinator.async_load_maps(device_id, map_dir)
         event_path = events_dir(hass) / f"{device_id}.json"
-        if await hass.async_add_executor_job(
-            coordinator.load_event_codes, device_id, event_path
-        ):
+        if await coordinator.async_load_event_codes(device_id, event_path):
             coordinator.async_notify_entities(device_id)
 
         connected = await with_timeout(
