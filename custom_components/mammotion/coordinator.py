@@ -361,8 +361,10 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         async with self._local_bind_lock:
             if device_id not in self._unbound_device_ids:
                 return
+            from .local_fleet import _stop_local_device
+
             try:
-                await self.sdk.stop_local_api()
+                await _stop_local_device(self.sdk, device_id)
             except Exception:
                 _LOGGER.warning(
                     "Failed to stop local API after unbind for %s",
@@ -406,7 +408,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
             ):
                 return
             await async_start_local_websockets_safe(
-                self.hass, self.sdk, self, context="rebind"
+                self.hass, self.sdk, self, context="rebind", device_ids=[device_id]
             )
 
     @callback
