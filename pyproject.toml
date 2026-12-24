@@ -1,0 +1,32 @@
+[project]
+name = "mammotion-home-assistant"
+# Not used: the released version is the one in custom_components/mammotion/manifest.json.
+version = "0"
+description = "Mammotion integration for Home Assistant"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+dependencies = [
+    "homeassistant==2026.10.4",
+    # What the integration's manifest.json asks Home Assistant to install.
+    "mammotion-cloud-sdk==1.1.2",
+]
+
+[dependency-groups]
+dev = [
+    # Must pin the Home Assistant release above (0.13.375 = homeassistant 2026.10.4).
+    "pytest-homeassistant-custom-component==0.13.375",
+    # Pinned by homeassistant/components/frontend/manifest.json; our manifest depends on it.
+    "home-assistant-frontend==20260930.5",
+]
+
+[tool.uv]
+package = false
+# Newer releases break the test plugin; this is the one Home Assistant pins.
+constraint-dependencies = ["habluetooth==7.1.2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
