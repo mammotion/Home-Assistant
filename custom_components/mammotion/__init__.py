@@ -638,6 +638,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     _LOGGER.debug("Unloading Mammotion SDK integration")
 
+    # First, so an entry whose platforms refuse to unload keeps its running background work.
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+
     shutdown_event = entry_data.get("shutdown_event")
     if shutdown_event is not None:
         shutdown_event.set()
@@ -648,10 +652,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from .entity_order import async_stop_entity_order
 
     async_stop_entity_order(entry_data)
-
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if not unload_ok:
-        return False
 
     sdk = entry_data.get("sdk")
     if sdk is not None:
