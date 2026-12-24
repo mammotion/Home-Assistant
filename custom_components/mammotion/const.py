@@ -39,6 +39,7 @@ CONF_LOCAL_DEVICE_ID: Final = "local_device_id"
 CONF_LOCAL_DEVICE_NAME: Final = "local_device_name"
 CONF_LOCAL_DEVICE_HOST: Final = "local_device_host"
 CONF_LOCAL_CLIENT_IP: Final = "local_client_ip"
+# Only written by older versions; still listed where stored account data is dropped.
 CONF_LOCAL_MANUAL_SETUP: Final = "local_manual_setup"
 CONF_LOCAL_DEVICE_REGISTRY: Final = "local_device_registry"
 DEFAULT_LOCAL_PORT: Final = 7681

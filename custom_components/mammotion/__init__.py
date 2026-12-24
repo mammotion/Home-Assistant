@@ -19,7 +19,6 @@ from .const import (
     CONF_LOCAL_DEVICE_ID,
     CONF_LOCAL_DEVICE_HOST,
     CONF_LOCAL_DEVICE_NAME,
-    CONF_LOCAL_MANUAL_SETUP,
     CONNECTION_MODE_CLOUD,
     CONNECTION_MODE_LOCAL,
     DEVICE_DETAILS_REFRESH_HOURS,
@@ -43,10 +42,7 @@ from .error_codes import (
 )
 from .reauth import async_clear_reauth_pending
 from .runtime_cloud import start_cloud_live
-from .runtime_local import (
-    async_require_local_websockets_at_setup,
-    async_start_local_websockets_safe,
-)
+from .runtime_local import async_start_local_websockets_safe
 from .services import async_setup_services, async_unload_services
 from .token_refresh import run_token_refresh_watcher
 from .utils import with_timeout
@@ -489,23 +485,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 if device_id not in coordinator.device_data:
                     coordinator.device_data[device_id] = empty_device_store(device_id)
             reset_local_work_report_baseline(local_job_device_ids)
-            if entry.data.get(CONF_LOCAL_MANUAL_SETUP):
-                await async_require_local_websockets_at_setup(
-                    hass, sdk, coordinator
-                )
-            else:
-                # Not awaited: the local handshake waits up to 16-20 s per mower while the
-                # mower's Wi-Fi wakes, and the entities do not need it - the coordinator
-                # notifies them when telemetry arrives. Awaiting it here kept setup open,
-                # so a reload in that window cancelled the setup ("Setup ... cancelled")
-                # and the entry took half a minute to come up.
-                entry.async_create_background_task(
-                    hass,
-                    async_start_local_websockets_safe(
-                        hass, sdk, coordinator, context="setup"
-                    ),
-                    f"{DOMAIN}_{entry.entry_id}_local_websockets",
-                )
+            # Not awaited: the local handshake waits up to 16-20 s per mower while the
+            # mower's Wi-Fi wakes, and the entities do not need it - the coordinator
+            # notifies them when telemetry arrives. Awaiting it here kept setup open,
+            # so a reload in that window cancelled the setup ("Setup ... cancelled")
+            # and the entry took half a minute to come up.
+            entry.async_create_background_task(
+                hass,
+                async_start_local_websockets_safe(hass, sdk, coordinator, context="setup"),
+                f"{DOMAIN}_{entry.entry_id}_local_websockets",
+            )
             # Plans for the other mowers are loaded when the user switches to them. Kept
             # off the setup path for the same reason: one mower's plan list is a list
             # request plus a detail per job, up to 30 s.
