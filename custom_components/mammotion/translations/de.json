@@ -227,7 +227,7 @@
             "already_configured": "Mammotion kann nur einmal hinzugefügt werden. Wechseln Sie zwischen Cloud und Lokal in den Einstellungen des vorhandenen Eintrags.",
             "reauth_successful": "Erneute Authentifizierung war erfolgreich.",
             "missing_configuration": "Die Einrichtung ist unvollständig. Starten Sie die Einrichtung der Integration erneut.",
-            "oauth_implementation_unavailable": "Die Anmeldung ist noch nicht bereit. Starten Sie Home Assistant neu, stellen Sie sicher, dass Sie Version 2024.2 oder neuer verwenden, und fügen Sie die Integration dann erneut hinzu.",
+            "oauth_implementation_unavailable": "Die Anmeldung ist noch nicht bereit. Starten Sie Home Assistant neu, stellen Sie sicher, dass Sie Version 2026.8 oder neuer verwenden, und fügen Sie die Integration dann erneut hinzu.",
             "cannot_connect": "Die Mammotion-Server konnten nicht erreicht werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
             "invalid_auth": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte prüfen Sie Ihr Mammotion-Konto und versuchen Sie es erneut.",
             "unknown": "Beim Hinzufügen von Mammotion ist ein Fehler aufgetreten. Die Protokolle enthalten möglicherweise weitere Details, wenn Sie es erneut versuchen möchten."

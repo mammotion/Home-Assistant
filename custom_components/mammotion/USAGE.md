@@ -2,7 +2,7 @@
 
 This package adds your Mammotion mower to Home Assistant. After installation you can sign in, open the Mammotion panel, and start, pause, or send the mower home.
 
-Home Assistant **2024.2 or newer** is required. Use the same Mammotion account that is already paired with the mower in the Mammotion app. This package talks to the production cloud by default.
+Home Assistant **2026.8 or newer** is required. Use the same Mammotion account that is already paired with the mower in the Mammotion app. This package talks to the production cloud by default.
 
 You only need a command line for copying the files. Adding the integration is done in the Home Assistant interface.
 
