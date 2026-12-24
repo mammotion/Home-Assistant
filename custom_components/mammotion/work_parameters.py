@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING
 from robotmower_sdk.transport.local.start_profile import profile_parameters
 from robotmower_sdk.transport.local.work_parameters import (
     WORK_PARAMETERS,
-    model_knife_height_spec,
     validate_work_parameter,
 )
 
-from .cutting_height import device_list_model, knife_height_spec
+from .cutting_height import device_list_model, knife_height_spec, model_height_spec
 from .device_capabilities import mower_family
+from .product_limits import PATH_SPACING, within_model_range
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -72,7 +72,7 @@ def get_work_parameters(coordinator, device_id):
 
 def _cloud_knife_height(coordinator, device_id) -> int:
     """Cloud knife height has to fall inside the product range. Luba uses the panel value. Every other model uses the default inside that range."""
-    spec = model_knife_height_spec(device_list_model(coordinator, device_id))
+    spec = model_height_spec(device_list_model(coordinator, device_id))
     if mower_family(coordinator, device_id) == "luba":
         return get_work_parameters(coordinator, device_id)["knife_height"]
     if spec is not None:
@@ -101,6 +101,9 @@ def immediate_start_parameters(coordinator, device_id):
         device = coordinator.devices.get(device_id)
         params["device_name"] = str(getattr(device, "device_name", "") or "")
     params.update(profile_parameters(params["device_name"]))
+    params["path_space"] = within_model_range(
+        device_list_model(coordinator, device_id), PATH_SPACING, params["path_space"]
+    )
     return params
 
 
