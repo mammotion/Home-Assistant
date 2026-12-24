@@ -1,6 +1,6 @@
 """Button platform for Mammotion SDK integration.
 
-Vendor-extension buttons only. Standard start / pause / dock / resume
+Only commands that lawn_mower has no action for. Standard start / pause / dock / resume
 live on lawn_mower (start resumes when paused).
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ from .task_selection import resolve_selected_task_name
 
 @dataclass(frozen=True, slots=True)
 class MammotionButtonEntityDescription:
-    """Vendor-extension button metadata (unique_id key, icon, SDK method)."""
+    """Button metadata (unique_id key, icon, SDK method)."""
 
     key: str
     translation_key: str
