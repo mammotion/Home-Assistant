@@ -16,6 +16,7 @@ from .device_bind import raise_if_device_unbound
 from .error_messages import error_details, error_message, localized_exception, localize_error, mapped_error
 from .exceptions import as_entity_error
 from .firmware_upgrade import is_firmware_upgrading
+from .local_fleet import has_local_session
 from .reauth import async_request_reauth
 from .utils import cloud_command_user_message, with_timeout
 
@@ -31,6 +32,13 @@ def raise_if_firmware_upgrading(coordinator, device_id: str, map_error: MapError
     """Reject controls while an OTA update is in progress."""
     if is_firmware_upgrading(getattr(coordinator, "device_data", {}).get(device_id)):
         raise localized_exception(map_error, coordinator.hass, "firmware_upgrading")
+
+
+def raise_if_no_local_session(coordinator, device_id: str, map_error: MapError = as_entity_error) -> None:
+    """Reject a Local mode control for a mower without its own running session."""
+    if coordinator.is_local and not has_local_session(coordinator.sdk, device_id):
+        raise localized_exception(map_error, coordinator.hass, "local_disconnected")
+
 
 # Open API code from a rejected command when the mower is not reachable.
 _DEVICE_OFFLINE_API_CODE = 50503
@@ -91,11 +99,14 @@ async def async_execute_device_command(
 ) -> None:
     """Run an SDK command. After success, do not fetch device details again. Live state arrives through SSE."""
     to_error = map_error or as_entity_error
-    if is_firmware_upgrading(getattr(coordinator, "device_data", {}).get(device_id)):
+    try:
+        raise_if_firmware_upgrading(coordinator, device_id, to_error)
+        raise_if_device_unbound(coordinator, device_id)
+        raise_if_no_local_session(coordinator, device_id, to_error)
+    except Exception:
         if inspect.iscoroutine(awaitable):
             awaitable.close()
-        raise_if_firmware_upgrading(coordinator, device_id, to_error)
-    raise_if_device_unbound(coordinator, device_id)
+        raise
     _LOGGER.debug("Executing command operation=%s device=%s", operation, device_id)
     try:
         result = await with_timeout(
