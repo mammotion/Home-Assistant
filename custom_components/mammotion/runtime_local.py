@@ -75,6 +75,9 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
+_START_RETRY_SECONDS = 30.0
+_START_RETRY_MAX_SECONDS = 600.0
+
 
 def _local_connect_failed(sdk: MammotionSDK, device_id: str) -> bool:
     """True when the SDK stopped the local link for a non-reachability failure.
@@ -746,11 +749,14 @@ async def start_local_websockets(
         # One mower failing (ticket refused, timeout, TLS) must not stop the others.
         try:
             return await _start_one(device_id, host)
-        except SDKConnectionError as err:
-            # The cloud could not be reached (e.g. for the LAN ticket): a network condition.
+        except (SDKConnectionError, ConfigEntryNotReady, TimeoutError) as err:
+            # The cloud (LAN ticket, client certificate) could not be reached: a network condition.
             _LOGGER.warning("Local WebSocket start error for %s: %s", device_id, err)
             coordinator.update_local_connection_status(device_id, "disconnected")
-            _schedule_local_connect_watch(hass, sdk, coordinator, device_id)
+            if has_local_client(sdk, device_id):
+                _schedule_local_connect_watch(hass, sdk, coordinator, device_id)
+            else:
+                _schedule_local_start_retry(hass, sdk, coordinator, device_id)
         except Exception as err:  # noqa: BLE001 - isolate each mower
             _LOGGER.warning(
                 "Local WebSocket start error for %s: %s", device_id, err, exc_info=True
@@ -813,50 +819,6 @@ async def _show_local_ws_setup_failure_notification(
     )
 
 
-async def async_require_local_websockets_at_setup(
-    hass: HomeAssistant,
-    sdk: MammotionSDK,
-    coordinator: MammotionDataUpdateCoordinator,
-) -> None:
-    """Manual IP setup: fail config entry load unless authenticated local WSS connects."""
-    entry = coordinator.config_entry
-    device_id = str(entry.data.get(CONF_LOCAL_DEVICE_ID) or "")
-    host = str(entry.data.get(CONF_LOCAL_DEVICE_HOST) or "")
-    # A successful details call inside start must not start a second WebSocket.
-    coordinator.local_connect_in_progress = True
-    try:
-        await start_local_websockets(hass, sdk, coordinator)
-    except ConfigEntryNotReady:
-        raise
-    except Exception as err:
-        raise ConfigEntryNotReady(
-            f"Cannot connect to the mower at {host}. "
-            "Verify it is bound to your Mammotion account and reachable on the LAN."
-        ) from err
-    finally:
-        coordinator.local_connect_in_progress = False
-    if not device_id:
-        raise ConfigEntryNotReady("Manual local setup is missing device_id")
-    connected = await sdk.wait_for_local_api_connected(
-        timeout=SSE_SETUP_WAIT_SECONDS,
-        device_id=device_id,
-    )
-    if connected:
-        _dismiss_local_ws_setup_failure_notification(hass, entry.entry_id)
-        return
-    auth_code = sdk.local_api_auth_error(device_id=device_id)
-    if isinstance(auth_code, str):
-        message = await async_auth_failure_message(hass, auth_code)
-        raise ConfigEntryNotReady(message)
-    detail = sdk.local_api_wait_failure(device_id=device_id) or (
-        f"timed out waiting for wss://{host}:{DEFAULT_LOCAL_PORT}/"
-    )
-    raise ConfigEntryNotReady(
-        f"Cannot connect to the mower at {host} ({detail}). "
-        "The device may be unbound, blocked, or on another network."
-    )
-
-
 async def async_start_local_websockets_safe(
     hass: HomeAssistant,
     sdk: MammotionSDK,
@@ -895,18 +857,15 @@ async def async_start_local_websockets_safe(
         await start_local_websockets(hass, sdk, coordinator, device_ids=targets)
         _dismiss_local_ws_setup_failure_notification(hass, entry_id)
         return True
-    except ConfigEntryNotReady as err:
+    except (ConfigEntryNotReady, SDKConnectionError) as err:
         _LOGGER.info(
             "Local WebSocket not ready (%s): %s; will retry in background",
             context,
             err,
         )
         _mark_all("disconnected")
-        return False
-    except SDKConnectionError as err:
-        # The cloud could not be reached (e.g. for the LAN ticket): a network condition.
-        _LOGGER.warning("Local WebSocket start error (%s): %s", context, err)
-        _mark_all("disconnected")
+        for device_id in targets:
+            _schedule_local_start_retry(hass, sdk, coordinator, device_id)
         return False
     except Exception as err:
         _LOGGER.warning(
@@ -971,3 +930,50 @@ def _schedule_local_connect_watch(
         _watch_local_api_connected(hass, sdk, coordinator, device_id),
         name,
     )
+
+
+def _schedule_local_start_retry(
+    hass: HomeAssistant,
+    sdk: MammotionSDK,
+    coordinator: MammotionDataUpdateCoordinator,
+    device_id: str,
+) -> None:
+    """Try a failed local start again in the background; unloading the entry cancels it."""
+    if device_id in coordinator.local_start_retries:
+        return
+    coordinator.local_start_retries.add(device_id)
+    entry = coordinator.config_entry
+    entry.async_create_background_task(
+        hass,
+        _retry_local_start(hass, sdk, coordinator, device_id),
+        f"{DOMAIN}_{entry.entry_id}_local_start_{device_id}",
+    )
+
+
+async def _retry_local_start(
+    hass: HomeAssistant,
+    sdk: MammotionSDK,
+    coordinator: MammotionDataUpdateCoordinator,
+    device_id: str,
+) -> None:
+    """Start this mower with a growing delay until it has a client; the SDK reconnects from there."""
+    delay = _START_RETRY_SECONDS
+    try:
+        while not has_local_client(sdk, device_id):
+            await asyncio.sleep(delay)
+            if (
+                device_id not in coordinator.devices
+                or coordinator.is_device_unbound(device_id)
+                or has_local_client(sdk, device_id)
+            ):
+                return
+            await async_start_local_websockets_safe(
+                hass, sdk, coordinator, context="retry", device_ids=[device_id]
+            )
+            store = coordinator.get_device_store(device_id) or {}
+            if store.get("local_connection_status") == "failed":
+                # The mower or the cloud refused this start; waiting does not change that.
+                return
+            delay = min(delay * 2, _START_RETRY_MAX_SECONDS)
+    finally:
+        coordinator.local_start_retries.discard(device_id)
