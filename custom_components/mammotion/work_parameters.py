@@ -1,8 +1,6 @@
 """Knife height and areas for the next immediate job. Cloud and local share one selection."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from robotmower_sdk.transport.local.start_profile import profile_parameters
 from robotmower_sdk.transport.local.work_parameters import (
     WORK_PARAMETERS,
@@ -12,11 +10,6 @@ from robotmower_sdk.transport.local.work_parameters import (
 
 from .cutting_height import device_list_model, knife_height_spec
 from .device_capabilities import mower_family
-
-if TYPE_CHECKING:
-    from homeassistant.core import HomeAssistant
-
-    from .coordinator import MammotionDataUpdateCoordinator
 
 OPTION_KEY = "immediate_work_parameters"
 
@@ -31,33 +24,12 @@ def selected_zone_hashes(coordinator, device_id):
     return hashes or None
 
 
-def _resolved_knife_height(
-    coordinator: MammotionDataUpdateCoordinator,
-    device_id: str,
-    spec: tuple[int, int, int, int],
-    stored: dict,
-) -> int:
-    """Luba defaults to the median. A value changed during the session lasts only while this panel stays open."""
-    if mower_family(coordinator, device_id) == "luba":
-        raw = coordinator.panel_knife_height.get(device_id, spec[3])
-    else:
-        raw = stored.get("knife_height", spec[3])
-    try:
-        return validate_work_parameter(
-            "knife_height", raw, minimum=spec[0], maximum=spec[1]
-        )
-    except ValueError:
-        return spec[3]
-
-
 def get_work_parameters(coordinator, device_id):
     stored = coordinator.config_entry.options.get(OPTION_KEY, {}).get(device_id, {})
     result = {}
     for key, spec in WORK_PARAMETERS.items():
         if key == "knife_height":
             spec = knife_height_spec(coordinator, device_id) or spec
-            result[key] = _resolved_knife_height(coordinator, device_id, spec, stored)
-            continue
         try:
             result[key] = validate_work_parameter(
                 key, stored.get(key, spec[3]), minimum=spec[0], maximum=spec[1]
@@ -71,7 +43,7 @@ def get_work_parameters(coordinator, device_id):
 
 
 def _cloud_knife_height(coordinator, device_id) -> int:
-    """Cloud knife height has to fall inside the product range. Luba uses the panel value. Every other model uses the default inside that range."""
+    """Cloud knife height has to fall inside the product range. Luba uses the saved value. Every other model uses the default inside that range."""
     spec = model_knife_height_spec(device_list_model(coordinator, device_id))
     if mower_family(coordinator, device_id) == "luba":
         return get_work_parameters(coordinator, device_id)["knife_height"]
@@ -156,31 +128,9 @@ def set_work_parameter(coordinator, device_id, key, value):
     if spec is None:
         raise ValueError("Cutting-height range is unavailable for this product")
     value = validate_work_parameter(key, value, minimum=spec[0], maximum=spec[1])
-    if mower_family(coordinator, device_id) == "luba":
-        coordinator.panel_knife_height[device_id] = value
-        return
     entry = coordinator.config_entry
     settings = dict(entry.options.get(OPTION_KEY, {}))
     settings[device_id] = {**settings.get(device_id, {}), key: value}
     coordinator.hass.config_entries.async_update_entry(
         entry, options={**entry.options, OPTION_KEY: settings}
     )
-
-
-async def async_reset_panel_knife_heights(hass: HomeAssistant) -> None:
-    """Clear the session knife height when the panel opens, so the entity reading returns to the median of the range."""
-    from .const import DOMAIN
-
-    domain_data = hass.data.get(DOMAIN) or {}
-    for entry_data in domain_data.values():
-        if not isinstance(entry_data, dict):
-            continue
-        coordinator = entry_data.get("coordinator")
-        if coordinator is None:
-            continue
-        coordinator.panel_knife_height.clear()
-        if any(
-            mower_family(coordinator, device_id) == "luba"
-            for device_id in coordinator.devices
-        ):
-            coordinator.async_update_listeners()
