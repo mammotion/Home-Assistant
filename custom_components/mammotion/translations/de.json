@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "Geplanten Auftrag auswählen",
+                "state": {
+                    "no_tasks": "Keine Aufträge"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "Startzeit"

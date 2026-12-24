@@ -7618,9 +7618,8 @@ class MammotionPanel extends HTMLElement {
     const startNowDisabled =
       unbound || this._status(group).key !== "standby" || this._isFirmwareUpgrading(group) || this._errorBannerSecondsLeft() > 0;
 
-    const options =
-      entity?.attributes?.options ||
-      [];
+    // "no_tasks" is the select's placeholder state (oauth_select.py), not a job.
+    const options = (entity?.attributes?.options || []).filter((option) => option !== "no_tasks");
     const selected = this._selectedScheduleJob(group);
     const weekdays = this._scheduleWeekdays(selected.weekdays);
     const detailItems = [

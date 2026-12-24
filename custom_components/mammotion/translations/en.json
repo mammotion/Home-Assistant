@@ -713,6 +713,9 @@
             },
             "oauth_task_select": {
                 "name": "Scheduled task",
+                "state": {
+                    "no_tasks": "No tasks"
+                },
                 "state_attributes": {
                     "trigger_time": {
                         "name": "Start time"
