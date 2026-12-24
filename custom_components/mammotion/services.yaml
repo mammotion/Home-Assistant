@@ -2,9 +2,6 @@ select_work_areas:
   name: Select work areas
   description: Select one or more areas for the next immediate job, or all areas.
   target:
-    # The work-area select is a CONFIG entity; without this the service is not listed
-    # for a mower device in the automation editor's "By target" view.
-    primary_entities_only: false
     entity:
       integration: mammotion
       domain: select

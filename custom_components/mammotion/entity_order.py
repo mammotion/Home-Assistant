@@ -87,17 +87,7 @@ _DIAGNOSTIC_KEYS = frozenset(
 # Panel settings the entities themselves mark as CONFIG. Clearing the category would put their
 # generic select/number actions back into the automation editor's device action list, so it is kept
 # (they show in the device page's configuration card instead of the control card).
-_CONFIG_KEYS = frozenset(
-    {
-        # Buttons: their commands are listed in the automation editor as mammotion.* services.
-        "start_planned_mowing",
-        "cancel_return_to_dock",
-        "end_current_job",
-        "oauth_task_select",
-        "immediate_work_area",
-        "immediate_knife_height",
-    }
-)
+_CONFIG_KEYS = frozenset({"immediate_knife_height"})
 _KEY_ENTITY_DOMAIN: dict[str, str] = {
     "start_planned_mowing": "button",
     "cancel_return_to_dock": "button",
