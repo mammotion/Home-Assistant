@@ -13,7 +13,6 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from robotmower_sdk import MammotionSDK
@@ -113,9 +112,6 @@ class _MammotionCommandButton(MammotionEntity, ButtonEntity):
         super().__init__(coordinator, device_id, description.key)
         self.sdk = sdk
         self._attr_has_entity_name = True
-        # The same commands are listed one by one in the automation editor as mammotion.*
-        # services; CONFIG keeps the generic "Press button" action out of that list.
-        self._attr_entity_category = EntityCategory.CONFIG
         self._attr_translation_key = description.translation_key
         self._attr_icon = description.icon
         self._sdk_method = description.sdk_method
