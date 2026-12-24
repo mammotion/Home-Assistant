@@ -506,18 +506,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     ),
                     f"{DOMAIN}_{entry.entry_id}_local_websockets",
                 )
-            # Plans for the other mowers are loaded when the user switches to them. Kept
-            # off the setup path for the same reason: one mower's plan list is a list
-            # request plus a detail per job, up to 30 s.
-            entry.async_create_background_task(
-                hass,
-                _async_prefetch_device_plans(coordinator, devices),
-                f"{DOMAIN}_{entry.entry_id}_device_plans",
-            )
             _LOGGER.info("Mammotion local setup complete (%d devices)", len(devices))
         else:
             await start_cloud_live(hass, entry, sdk, coordinator, shutdown_event)
             _LOGGER.info("Mammotion SDK setup complete (%d devices)", len(devices))
+
+        # Every mower's task select needs its plans, also without opening it in the panel.
+        # Kept off the setup path: one mower's plan list is a list request plus a detail
+        # per job, up to 30 s.
+        entry.async_create_background_task(
+            hass,
+            _async_prefetch_device_plans(coordinator, devices),
+            f"{DOMAIN}_{entry.entry_id}_device_plans",
+        )
 
         if devices:
             device_ids = [str(device.device_id) for device in devices]
