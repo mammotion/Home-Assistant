@@ -201,7 +201,11 @@ async def async_reconcile_local_devices(
                 # The mower pushed enable=0 and the SDK held the session. Once the fresh
                 # account answer says Local Access is on again, restart it: a held
                 # session never reconnects on its own.
-                if allow_remove and sdk.local_session_held(device_id=device_id):
+                if (
+                    allow_remove
+                    and has_local_client(sdk, device_id)
+                    and sdk.local_session_held(device_id=device_id)
+                ):
                     _LOGGER.info(
                         "Local mower %s Local Access is back on; restarting its session",
                         device_id,
@@ -271,6 +275,22 @@ def remove_unconnected_devices(
         registry.async_remove_device(device.id)
         removed += 1
     return removed
+
+
+def has_local_client(sdk: Any, device_id: str) -> bool:
+    """Whether the SDK holds a local client, running or stopped, for this mower itself.
+
+    While only one mower has a client, every SDK call that takes a ``device_id`` falls back
+    to that client, so it reports on (and commands) the connected mower instead of this one.
+    The SDK has no public query for this. Without the attribute its own answer is used.
+    """
+    clients = getattr(sdk, "_local_clients", None)
+    return clients is None or device_id in clients
+
+
+def has_local_session(sdk: Any, device_id: str) -> bool:
+    """Whether this mower has a running local session of its own."""
+    return has_local_client(sdk, device_id) and sdk.local_api_running(device_id=device_id)
 
 
 async def _stop_local_device(sdk: Any, device_id: str) -> None:
