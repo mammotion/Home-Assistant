@@ -543,7 +543,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.async_create_background_task(
             hass,
             run_token_refresh_watcher(
-                hass, entry, sdk, shutdown_event=shutdown_event
+                hass, entry, sdk, coordinator, shutdown_event=shutdown_event
             ),
             f"{DOMAIN}_{entry.entry_id}_token_refresh",
         )

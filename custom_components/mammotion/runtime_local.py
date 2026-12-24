@@ -63,6 +63,7 @@ from .const import (
     SSE_SETUP_WAIT_SECONDS,
     connection_mode_from_data,
 )
+from .local_fleet import has_local_client
 from .panel_local_registry import normalize_local_device_registry
 from .push_bridge import apply_local_state_to_coordinator
 from .utils import with_timeout
@@ -356,7 +357,7 @@ async def async_switch_panel_local_device(
             # The mower refused this HA (ticket, TLS). The panel shows the error; the
             # mower keeps its device and its "connection failed" state.
             raise RuntimeError("Local WebSocket reconnect failed after device switch")
-        if sdk.local_session_held(device_id=new_id):
+        if has_local_client(sdk, new_id) and sdk.local_session_held(device_id=new_id):
             # The mower still pushed ticket_invalid enable=0: Local Access is off, so the
             # session stopped instead of retrying. Raise so the dialog shows the reason and
             # the previous focus is restored; the row is blocked again by the live flag.
@@ -552,6 +553,10 @@ async def start_local_websockets(
             if connected:
                 coordinator.mark_local_session_connected(_device_id)
                 _dismiss_local_network_notification(hass, coordinator, _device_id)
+            elif not has_local_client(sdk, _device_id):
+                # The session was closed. The SDK would answer for another mower below.
+                coordinator.update_local_connection_status(_device_id, "disconnected")
+                return
             elif sdk.local_session_held(device_id=_device_id):
                 # Local control is off and the ticket was dropped. Do not show this as reconnecting.
                 coordinator.live_connected = False
@@ -688,6 +693,10 @@ async def start_local_websockets(
             f"local WebSocket connection ({device_id})",
             _LOGGER,
         )
+        if not has_local_client(sdk, device_id):
+            # Closed while waiting (unbound, removed); ``connected`` is another mower's answer.
+            coordinator.update_local_connection_status(device_id, "disconnected")
+            return False
         if connected:
             coordinator.mark_local_session_connected(device_id)
             coordinator.async_notify_entities(device_id)
@@ -923,11 +932,8 @@ async def _watch_local_api_connected(
 ) -> None:
     """Mark live once the reconnecting local session authenticates."""
     last_auth_code = None
-    while True:
+    while has_local_client(sdk, device_id):
         if sdk.local_login_required(device_id=device_id):
-            return
-        failure = sdk.local_api_wait_failure(device_id=device_id)
-        if failure == "local API client is not started":
             return
         if _local_connect_failed(sdk, device_id) or sdk.local_session_held(device_id=device_id):
             return
@@ -938,6 +944,8 @@ async def _watch_local_api_connected(
         connected = await sdk.wait_for_local_api_connected(
             timeout=30.0, device_id=device_id
         )
+        if not has_local_client(sdk, device_id):
+            return
         auth_code = sdk.local_api_auth_error(device_id=device_id)
         if not connected and isinstance(auth_code, str) and auth_code != last_auth_code:
             await _show_local_auth_notification(hass, coordinator, device_id, auth_code)
