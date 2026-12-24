@@ -106,7 +106,7 @@ For automations, the integration provides these actions:
 | Action | What it does |
 |--------|--------------|
 | `mammotion.start_mowing` | Start now, optionally in chosen areas |
-| `mammotion.start_planned_mowing` | Start a saved plan |
+| `mammotion.start_planned_mowing` | Start a saved task, picked from the tasks on the mower |
 | `mammotion.pause_mowing` | Pause the job |
 | `mammotion.resume_mowing` | Resume the job |
 | `mammotion.return_to_dock` | Send the mower home |
@@ -116,12 +116,13 @@ For automations, the integration provides these actions:
 
 #### Start mowing in chosen areas
 
-`mammotion.start_mowing` accepts an optional `areas` list with area names as shown in the panel (or an all-areas name such as `All areas`):
+In the automation editor, pick the mower and tick the areas; the list comes from the mower's map. In YAML, `areas` takes the same names (or an all-areas name such as `All areas`):
 
 ```yaml
 action: mammotion.start_mowing
+target:
+  entity_id: lawn_mower.front_garden
 data:
-  device_id: <mower device id>
   areas:
     - Front yard
     - Zone 2

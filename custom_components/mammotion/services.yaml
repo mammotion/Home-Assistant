@@ -13,7 +13,10 @@ select_work_areas:
       required: true
       example: ["Zone 1", "Zone 2"]
       selector:
-        object:
+        # action_options.py fills in the areas on the mowers.
+        select:
+          multiple: true
+          options: []
 
 start_mowing:
   # A target lists this service on its own in the automation editor's "By target" view.
@@ -27,12 +30,10 @@ start_mowing:
       required: false
       example: ["Front yard", "Zone 2"]
       selector:
-        text:
+        # action_options.py fills in the areas on the mowers.
+        select:
           multiple: true
-    entry_id:
-      required: false
-      selector:
-        text:
+          options: []
 
 start_planned_mowing:
   # A target lists this service on its own in the automation editor's "By target" view.
@@ -43,12 +44,11 @@ start_planned_mowing:
       domain: lawn_mower
   fields:
     task_name:
-      selector:
-        text:
-    entry_id:
       required: false
       selector:
-        text:
+        # action_options.py fills in the tasks on the mowers.
+        select:
+          options: []
 
 pause_mowing:
   fields:
