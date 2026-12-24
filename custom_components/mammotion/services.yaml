@@ -99,6 +99,12 @@ cancel_return_to_dock:
       selector:
         text:
 
+cancel_job:
+  target:
+    entity:
+      integration: mammotion
+      domain: lawn_mower
+
 end_current_job:
   # A target lists this service on its own in the automation editor's "By target" view.
   # Old automations that pass data: device_id keep working (services.py accepts both).

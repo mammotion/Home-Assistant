@@ -841,13 +841,17 @@
         },
         "end_current_job": {
             "name": "结束当前作业",
-            "description": "厂商扩展：结束当前作业。官方 lawn_mower 实体没有此动作。",
+            "description": "结束已暂停的作业。如割草机仍在移动，请使用 mammotion.cancel_job。",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
                     "description": "The device identifier"
                 }
             }
+        },
+        "cancel_job": {
+            "name": "取消作业",
+            "description": "停止割草机并取消当前作业，不返回充电桩。"
         }
     },
     "notification": {
