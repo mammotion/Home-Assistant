@@ -787,7 +787,7 @@
         },
         "start_planned_mowing": {
             "name": "开始计划作业",
-            "description": "厂商扩展：按 Select 上的已保存计划开始。官方 lawn_mower 实体没有此动作。",
+            "description": "开始在“计划任务”中选择的已保存任务。",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
@@ -795,7 +795,7 @@
                 },
                 "task_name": {
                     "name": "Task Name",
-                    "description": "Plan/task name to start"
+                    "description": "要开始的已保存任务。不填则使用“计划任务”中选择的任务。"
                 }
             }
         },
@@ -831,7 +831,7 @@
         },
         "cancel_return_to_dock": {
             "name": "取消返回充电桩",
-            "description": "厂商扩展：取消返回充电桩。官方 lawn_mower 实体没有此动作。",
+            "description": "取消返回充电桩，割草机停在原地。",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
@@ -841,7 +841,7 @@
         },
         "end_current_job": {
             "name": "结束当前作业",
-            "description": "厂商扩展：结束当前作业。官方 lawn_mower 实体没有此动作。",
+            "description": "结束已暂停的作业。",
             "fields": {
                 "device_id": {
                     "name": "Device ID",

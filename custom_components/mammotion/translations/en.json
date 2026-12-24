@@ -787,7 +787,7 @@
         },
         "start_planned_mowing": {
             "name": "Start Planned Mowing",
-            "description": "Vendor extension: start a saved plan from the Select entity. Not available on the official lawn_mower entity.",
+            "description": "Starts the saved task chosen in “Scheduled task”.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
@@ -795,7 +795,7 @@
                 },
                 "task_name": {
                     "name": "Task Name",
-                    "description": "Plan/task name to start"
+                    "description": "The saved task to start. Leave empty to start the one chosen in “Scheduled task”."
                 }
             }
         },
@@ -831,7 +831,7 @@
         },
         "cancel_return_to_dock": {
             "name": "Cancel Return to Dock",
-            "description": "Vendor extension: cancel return to dock. Not available on the official lawn_mower entity.",
+            "description": "Stops the mower's return to the dock. It stays where it is.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
@@ -841,7 +841,7 @@
         },
         "end_current_job": {
             "name": "End Current Job",
-            "description": "Vendor extension: end the current mowing job. Not available on the official lawn_mower entity.",
+            "description": "Ends a paused mowing job.",
             "fields": {
                 "device_id": {
                     "name": "Device ID",
