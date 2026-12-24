@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable, Mapping
 
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.translation import async_get_translations
@@ -225,6 +225,7 @@ def async_setup_entity_order(hass: HomeAssistant, entry_id: str) -> None:
             timer_unsub()
         timer_unsub = async_call_later(hass, _ALIGN_DELAY_SECONDS, _align)
 
+    @callback
     def _on_registry(event: Event) -> None:
         if event.data.get("action") != "create":
             return
