@@ -23,7 +23,7 @@ Currently supports **LUBA 3 AWD, LUBA mini 2 AWD 1000, YUKA mini 2, YUKA mini Vi
 
 ## Requirements
 
-- Home Assistant **2024.2 or newer**
+- Home Assistant **2026.8 or newer**
 - A Mammotion account with your mower paired in the Mammotion app
 - **Cloud mode:** outbound internet access to reach the Mammotion cloud; the mower must be online
 - **Local network mode:** the mower and Home Assistant on the same LAN, TCP port 7681 reachable, and **Local Access** enabled for the mower in the Mammotion app

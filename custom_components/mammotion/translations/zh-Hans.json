@@ -226,7 +226,7 @@
         "abort": {
             "already_configured": "只能添加一次。请在已有条目的设置里切换云端或本地。",
             "reauth_successful": "已重新登录。",
-            "oauth_implementation_unavailable": "登录功能尚未就绪。请重启 Home Assistant，确认版本为 2024.2 或更高，然后重新添加集成。",
+            "oauth_implementation_unavailable": "登录功能尚未就绪。请重启 Home Assistant，确认版本为 2026.8 或更高，然后重新添加集成。",
             "cannot_connect": "暂时无法连接 Mammotion 服务器，请检查网络后重试。",
             "invalid_auth": "未能完成登录，请核对 Mammotion 账号后重试。",
             "unknown": "添加集成时遇到问题，您可查看日志后重试。",
