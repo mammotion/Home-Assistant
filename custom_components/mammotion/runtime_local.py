@@ -256,6 +256,16 @@ def local_cert_rejected(sdk: MammotionSDK, device_id: str) -> bool:
     return "SSL" in failure
 
 
+# Entry data a panel switch writes, and so the only keys a failed switch puts back.
+_PANEL_SWITCH_KEYS = (
+    CONF_LOCAL_DEVICE_ID,
+    CONF_LOCAL_DEVICE_NAME,
+    CONF_LOCAL_DEVICE_HOST,
+    CONF_LOCAL_CLIENT_IP,
+    CONF_LOCAL_DEVICE_REGISTRY,
+)
+
+
 async def async_switch_panel_local_device(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -305,7 +315,9 @@ async def async_switch_panel_local_device(
 
     # Kept so a failed switch can put the entry (focus mower, its host, saved IPs) back.
     previous_title = entry.title
-    previous_data = dict(entry.data)
+    previous_selection = {
+        key: entry.data[key] for key in _PANEL_SWITCH_KEYS if key in entry.data
+    }
 
     # Local mode keeps a session per mower. Switching only changes the mower the panel
     # shows; the other mowers stay connected. Only the chosen mower is (re)connected,
@@ -371,7 +383,7 @@ async def async_switch_panel_local_device(
             sdk,
             coordinator,
             previous_title=previous_title,
-            previous_data=previous_data,
+            previous_selection=previous_selection,
             device_id=new_id,
             old_host=old_host,
             new_host=new_host,
@@ -388,12 +400,15 @@ async def _async_rollback_panel_switch(
     coordinator: MammotionDataUpdateCoordinator,
     *,
     previous_title: str,
-    previous_data: dict[str, Any],
+    previous_selection: dict[str, Any],
     device_id: str,
     old_host: str,
     new_host: str,
 ) -> None:
-    """Undo a failed panel switch: restore the saved entry and the mower's old address.
+    """Undo a failed panel switch: restore the saved selection and the mower's old address.
+
+    Only the keys the switch wrote go back. Connecting can refresh the OAuth token, and
+    writing the whole old data back would replace it with a refresh token already used.
 
     A mower added by the switch keeps its device and its "connection failed" state (Local
     mode lists every mower); only the panel focus goes back. A mower that was moved to a
@@ -403,7 +418,16 @@ async def _async_rollback_panel_switch(
         "Panel switch to %s failed; restoring the previous mower selection", device_id
     )
     hass.config_entries.async_update_entry(
-        entry, title=previous_title, data=previous_data
+        entry,
+        title=previous_title,
+        data={
+            **{
+                key: value
+                for key, value in entry.data.items()
+                if key not in _PANEL_SWITCH_KEYS
+            },
+            **previous_selection,
+        },
     )
     device = coordinator.devices.get(device_id)
     if device is not None and old_host and old_host != new_host:
