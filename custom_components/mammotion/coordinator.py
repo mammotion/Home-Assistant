@@ -176,6 +176,8 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         # One panel-triggered cloud status refresh at a time; each run fans out to the device list, details and plans.
         self._cloud_status_refresh_lock = asyncio.Lock()
         self.local_connect_in_progress = False
+        # Mowers whose local start failed and is being tried again in the background.
+        self.local_start_retries: set[str] = set()
         self._details_refreshed_at: dict[str, datetime] = {}
         # Cloud details have finished (success or failure). Only then may the panel use the local mower image.
         self._device_icon_checked: set[str] = set()
