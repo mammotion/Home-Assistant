@@ -27,7 +27,7 @@ from robotmower_sdk.transport.local.work_report import parse_work_data
 
 from .const import DOMAIN
 from .data_paths import is_safe_device_component, task_reports_dir
-from .lawn_mower_activity import lawn_mower_activity_from_store
+from .lawn_mower_activity import NO_JOB_ACTIVITIES, lawn_mower_activity_from_store
 from .reauth import async_request_reauth
 from .report_http import task_report_view_url
 
@@ -37,7 +37,6 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 _WORKING = frozenset({LawnMowerActivity.MOWING, LawnMowerActivity.PAUSED})
-_STANDBY = LawnMowerActivity.DOCKED
 _RECORD_KEYS = ("records", "list", "rows", "content", "items")
 _REPORT_HINTS = ("workId", "work_id", "workResult", "work_result", "startWorkTime", "workArea")
 _FIELD_ALIASES = {
@@ -603,7 +602,7 @@ class CloudWorkReportWatcher:
                 if device_id not in self._saw_work:
                     self._work_started_wall_ms[device_id] = int(time.time() * 1000)
                 self._saw_work.add(device_id)
-            elif activity == _STANDBY and device_id in self._saw_work:
+            elif activity in NO_JOB_ACTIVITIES and device_id in self._saw_work:
                 self._saw_work.discard(device_id)
                 self._begin_wait(device_id, now)
             if store.pop("_work_report_end_requested", None):
