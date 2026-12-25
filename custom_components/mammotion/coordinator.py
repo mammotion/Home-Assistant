@@ -1375,7 +1375,14 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
         if not isinstance(jobs, list):
             return
         self._plan_snapshots[device_id] = self._copy_plan_jobs(jobs)
-        self._plans_loaded.add(device_id)
+        if device_id not in self._plans_loaded:
+            self._plans_loaded.add(device_id)
+            # An empty first list changes no store value, but the task select now knows there are none.
+            self.async_notify_entities(device_id)
+
+    def plans_loaded(self, device_id: str) -> bool:
+        """Whether this mower's plan list has arrived; until then an empty list means "not known yet"."""
+        return device_id in self._plans_loaded
 
     def _apply_saved_plans(self, device_id: str) -> bool:
         if device_id not in self._plans_loaded:
