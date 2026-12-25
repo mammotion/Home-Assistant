@@ -10,6 +10,7 @@ from robotmower_sdk.transport.local.work_parameters import (
 )
 
 from .device_capabilities import mower_family
+from .product_limits import CUTTING_HEIGHT, model_range
 
 
 def preload_knife_height_table() -> None:
@@ -49,11 +50,22 @@ def device_list_model(coordinator: Any, device_id: str) -> str | None:
     return text or None
 
 
+def model_height_spec(model: str | None) -> tuple[int, int, int, int] | None:
+    """Cutting-height min, max, step and default of the model or its product line, in mm."""
+    if spec := model_knife_height_spec(model):
+        return spec
+    if found := model_range(model, CUTTING_HEIGHT):
+        minimum, maximum = map(int, found)
+        _low, _high, step, default = WORK_PARAMETERS["knife_height"]
+        return minimum, maximum, step, min(max(default, minimum), maximum)
+    return None
+
+
 def knife_height_spec(coordinator: Any, device_id: str) -> tuple[int, int, int, int] | None:
     """Return this device's knife-height min, max, step, and default, in millimeters.
        When knife height has not been chosen by hand, the default stays at the median of that range.
     """
-    spec = model_knife_height_spec(device_list_model(coordinator, device_id))
+    spec = model_height_spec(device_list_model(coordinator, device_id))
     if spec is None and mower_family(coordinator, device_id) == "luba":
         spec = WORK_PARAMETERS["knife_height"]
     if spec is None:
