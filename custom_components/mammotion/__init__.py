@@ -136,6 +136,18 @@ async def _async_load_account_snapshot(
     return list_result, query_result
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Move entries from older versions to the current one."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        from .entity_ids import async_migrate_entity_ids
+
+        async_migrate_entity_ids(hass, entry.entry_id)
+        hass.config_entries.async_update_entry(entry, minor_version=2)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.debug("Setting up Mammotion SDK integration")
     # Before maps and fault codes are read, move old data directories from the /config root into mammotion_data.
@@ -437,15 +449,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # later reauth request, so a stuck one meant the panel never offered sign-in.
         async_clear_reauth_pending(hass, entry)
 
-        # Before the platforms load, so the entities come up under the new ids.
-        from .entity_ids import async_migrate_entity_ids
-
-        async_migrate_entity_ids(hass, entry.entry_id)
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-        # Again after setup: an entity HA had deleted (e.g. one purged on a mode switch) comes
-        # back with its remembered old entity_id when it is created, which the pass above
-        # could not see yet.
-        async_migrate_entity_ids(hass, entry.entry_id)
         # The device page follows registry order. Sort after the platforms finish creating entities, so a button added later on an old device returns to the same slot.
         from .entity_order import async_align_entity_order, async_setup_entity_order
 
