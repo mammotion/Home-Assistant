@@ -2093,6 +2093,7 @@ class MammotionDataUpdateCoordinator(DataUpdateCoordinator):
     async def async_shutdown(self) -> None:
         """Shutdown the coordinator and clean up resources."""
         _LOGGER.debug("Shutting down coordinator")
+        await super().async_shutdown()
         self._cancel_sse_notify_timers()
         self.device_data.clear()
         self.devices.clear()
