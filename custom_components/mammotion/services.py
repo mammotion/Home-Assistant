@@ -369,10 +369,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
     hass.data[_SERVICES_REGISTERED_KEY] = True
 
 
-# select_work_areas used to be an entity service. Its work-area select is a CONFIG entity
-# (kept out of the automation editor's device actions), and HA's entity service call skips
-# CONFIG entities when the target is a device or an area, so a device target would match
-# nothing. As a domain service it expands the target itself, CONFIG entities included.
+# A domain service, so that a device target reaches the work-area select and skips the task
+# select on the same device.
 SERVICE_SELECT_WORK_AREAS = "select_work_areas"
 _SELECT_WORK_AREAS_SCHEMA = cv.make_entity_service_schema(
     {vol.Required("areas"): vol.All(cv.ensure_list, [vol.Coerce(str)])}

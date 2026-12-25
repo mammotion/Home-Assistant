@@ -6,7 +6,6 @@ from pathlib import Path
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import EntityCategory
 from robotmower_sdk.transport.local.map_data import (
     cloud_map_absent,
     load_named_zones,
@@ -406,9 +405,6 @@ class ImmediateAreaSelect(MammotionEntity, SelectEntity):
     # The name comes from the translation key immediate_work_area.
     _attr_translation_key = "immediate_work_area"
     _attr_icon = "mdi:vector-polygon"
-    # Panel setting (automations pass areas to mammotion.start_mowing), not an automation action: CONFIG keeps its generic actions out of the
-    # automation editor's device action list (the panel and direct entity targets still work).
-    _attr_entity_category = EntityCategory.CONFIG
     # Marks the entity that implements select_work_areas (the service itself picks this
     # class out of a device target, so the task select is skipped).
     _attr_supported_features = AREA_SELECT_FEATURE
