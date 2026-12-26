@@ -14,7 +14,7 @@ AUTH_TYPE_OAUTH: Final = "oauth"
 AUTH_TYPE_OAUTH_PKCE: Final = "oauth_pkce"
 
 # HA OAuth callback paths (not cloud-env specific; IdP R2 + Nabu Casa exact URI).
-MY_REDIRECT_URI: Final = "https://my.home-assistant.io/redirect/mammotion"
+MY_REDIRECT_URI: Final = "https://my.home-assistant.io/redirect/oauth"
 AUTH_CALLBACK_PATH: Final = "/auth/external/callback"
 
 
