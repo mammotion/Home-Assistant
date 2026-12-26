@@ -667,7 +667,7 @@ def _bullet_list(labels: list[str]) -> str:
 
 
 # Field labels and value words of the Local Access list. Both are translated per
-# language via ``options.device_status`` (strings.json / translations); these English
+# language via ``common.device_status_*`` (strings.json / translations); these English
 # words are used when a language file or key is missing.
 _SETTINGS_VALUE_FALLBACKS = {
     "device_name": "Device",
@@ -702,8 +702,8 @@ async def _settings_value_texts(
     """Translated value words for the Local Access table, English when missing.
 
     The table itself is built in Python (one row per mower), so the words cannot
-    come from the step's description template. Reading them from the same
-    ``options`` category keeps the table in the user's language. ``language`` is the
+    come from the step's description template. Reading them from the shared
+    ``common`` section keeps the table in the user's language. ``language`` is the
     signed-in user's profile language: ``hass.config.language`` is the system language
     and showed English headers to a user whose HA UI is Chinese.
     """
@@ -711,12 +711,12 @@ async def _settings_value_texts(
 
     try:
         translations = await async_get_translations(
-            hass, language or hass.config.language, "options", integrations=[DOMAIN]
+            hass, language or hass.config.language, "common", integrations=[DOMAIN]
         )
     except Exception:
         _LOGGER.debug("Settings: device status translations unavailable", exc_info=True)
         translations = {}
-    prefix = f"component.{DOMAIN}.options.device_status."
+    prefix = f"component.{DOMAIN}.common.device_status_"
     return {
         key: str(translations.get(prefix + key) or fallback)
         for key, fallback in _SETTINGS_VALUE_FALLBACKS.items()
@@ -824,7 +824,7 @@ def _settings_availability(
     return bool(online)
 
 
-# Token -> word key for one table row. The words live in ``options.device_status``.
+# Token -> word key for one table row. The words live in ``common.device_status_*``.
 # The same tokens go to the panel, which words the table in the UI language.
 _SETTINGS_ROW_WORD_KEYS: dict[str, dict[str, str]] = {
     "support": {"yes": "supported", "no": "unsupported", "unknown": "unknown"},

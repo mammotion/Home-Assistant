@@ -13,7 +13,10 @@ LEGACY_DOMAIN: Final = "mammotion_sdk"
 AUTH_TYPE_OAUTH: Final = "oauth"
 AUTH_TYPE_OAUTH_PKCE: Final = "oauth_pkce"
 
-# HA OAuth callback paths (not cloud-env specific; IdP R2 + Nabu Casa exact URI).
+# HA OAuth callback paths (not cloud-env specific). MY_REDIRECT_URI must be
+# Home Assistant's official OAuth redirect slug (config_entry_oauth2_flow.MY_AUTH_CALLBACK_PATH),
+# because my.home-assistant.io only forwards the registered "oauth" redirect to
+# /auth/external/callback; a custom slug returns 404.
 MY_REDIRECT_URI: Final = "https://my.home-assistant.io/redirect/oauth"
 AUTH_CALLBACK_PATH: Final = "/auth/external/callback"
 

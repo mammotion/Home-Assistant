@@ -791,15 +791,15 @@ async def _show_local_ws_setup_failure_notification(
     translations = await async_get_translations(
         hass,
         hass.config.language,
-        "notification",
+        "common",
         integrations=[DOMAIN],
     )
     title = translations.get(
-        f"component.{DOMAIN}.notification.local_ws_setup_failed_title",
+        f"component.{DOMAIN}.common.notification_local_ws_setup_failed_title",
         "Mammotion local connection",
     )
     message_template = translations.get(
-        f"component.{DOMAIN}.notification.local_ws_setup_failed_message",
+        f"component.{DOMAIN}.common.notification_local_ws_setup_failed_message",
         (
             "Could not open a local WebSocket to the mower ({detail}). "
             "The integration stays loaded and will keep retrying in the background."

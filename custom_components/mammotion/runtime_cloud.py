@@ -90,15 +90,15 @@ async def start_cloud_live(
         translations = await async_get_translations(
             hass,
             hass.config.language,
-            "notification",
+            "common",
             integrations=[DOMAIN],
         )
         title = translations.get(
-            f"component.{DOMAIN}.notification.sse_connecting_title",
+            f"component.{DOMAIN}.common.notification_sse_connecting_title",
             "Mammotion - connecting to live updates",
         )
         message = translations.get(
-            f"component.{DOMAIN}.notification.sse_connecting_message",
+            f"component.{DOMAIN}.common.notification_sse_connecting_message",
             (
                 "The integration loaded successfully. Real-time status will appear "
                 "once the cloud push connection is established. Control buttons stay "

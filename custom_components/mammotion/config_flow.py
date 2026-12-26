@@ -1437,12 +1437,12 @@ def _local_device_picker_locale_files(language: str) -> list[str]:
 
 def _picker_strings_from_translation_flat(
     flat: Mapping[str, str],
-    *,
-    category: str,
 ) -> tuple[dict[str, str], str, str]:
     """Parse HA backend translation keys for ``local_device`` picker labels."""
-    prefix = f"component.{DOMAIN}.{category}.step.local_device."
-    status_prefix = f"{prefix}status."
+    # Picker labels live under ``common`` because hassfest rejects extra keys in
+    # config/options steps. The prefix keeps them apart from other shared strings.
+    prefix = f"component.{DOMAIN}.common."
+    status_prefix = f"{prefix}local_device_status_"
     status_map: dict[str, str] = {}
     lan_prefix = "LAN"
     disabled_label = _DEFAULT_LOCAL_ACCESS_DISABLED
@@ -1451,9 +1451,9 @@ def _picker_strings_from_translation_flat(
             continue
         if key.startswith(status_prefix):
             status_map[key[len(status_prefix) :].casefold()] = value
-        elif key == f"{prefix}lan_prefix":
+        elif key == f"{prefix}local_device_lan_prefix":
             lan_prefix = value
-        elif key == f"{prefix}local_access_disabled":
+        elif key == f"{prefix}local_device_local_access_disabled":
             disabled_label = value
     return status_map, lan_prefix, disabled_label
 
@@ -1466,25 +1466,27 @@ def _read_local_device_picker_strings_from_files(
     status_map: dict[str, str] = {}
     lan_prefix = "LAN"
     disabled_label = _DEFAULT_LOCAL_ACCESS_DISABLED
+    status_prefix = "local_device_status_"
 
-    def _merge_step(step: dict[str, Any] | None) -> None:
+    def _merge_common(common: dict[str, Any] | None) -> None:
         nonlocal lan_prefix, status_map, disabled_label
-        if not isinstance(step, dict):
+        if not isinstance(common, dict):
             return
         if not status_map:
-            raw_status = step.get("status")
-            if isinstance(raw_status, dict):
-                status_map = {
-                    str(key).casefold(): str(value)
-                    for key, value in raw_status.items()
-                }
-        if lan_prefix == "LAN" and step.get("lan_prefix"):
-            lan_prefix = str(step["lan_prefix"])
+            status_map = {
+                str(key)[len(status_prefix) :].casefold(): str(value)
+                for key, value in common.items()
+                if isinstance(key, str)
+                and key.startswith(status_prefix)
+                and isinstance(value, str)
+            }
+        if lan_prefix == "LAN" and common.get("local_device_lan_prefix"):
+            lan_prefix = str(common["local_device_lan_prefix"])
         if (
             disabled_label == _DEFAULT_LOCAL_ACCESS_DISABLED
-            and step.get("local_access_disabled")
+            and common.get("local_device_local_access_disabled")
         ):
-            disabled_label = str(step["local_access_disabled"])
+            disabled_label = str(common["local_device_local_access_disabled"])
 
     for locale in _local_device_picker_locale_files(language):
         path = translations_dir / f"{locale}.json"
@@ -1494,8 +1496,7 @@ def _read_local_device_picker_strings_from_files(
             root = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        for scope in ("config", "options"):
-            _merge_step(root.get(scope, {}).get("step", {}).get("local_device"))
+        _merge_common(root.get("common"))
         if status_map:
             break
 
@@ -1503,7 +1504,7 @@ def _read_local_device_picker_strings_from_files(
         strings_path = Path(__file__).resolve().parent / "strings.json"
         try:
             root = json.loads(strings_path.read_text(encoding="utf-8"))
-            _merge_step(root.get("config", {}).get("step", {}).get("local_device"))
+            _merge_common(root.get("common"))
         except (OSError, json.JSONDecodeError):
             pass
 
@@ -1514,10 +1515,9 @@ async def _async_read_local_device_picker_strings(
     hass: HomeAssistant,
     *,
     language: str,
-    category: str = "config",
 ) -> tuple[dict[str, str], str, str]:
     """Load picker strings via HA translation (same source as step title/description)."""
-    cache_key = f"g{_PICKER_I18N_GENERATION}:{category}:{language}"
+    cache_key = f"g{_PICKER_I18N_GENERATION}:{language}"
     cached = _PICKER_STRINGS_CACHE.get(cache_key)
     if cached is not None:
         return cached
@@ -1530,19 +1530,18 @@ async def _async_read_local_device_picker_strings(
             flat = await translation.async_get_translations(
                 hass,
                 locale,
-                category,
+                "common",
                 integrations=[DOMAIN],
             )
         except Exception:
             _LOGGER.debug(
-                "Picker translation load failed for %s/%s",
+                "Picker translation load failed for %s",
                 locale,
-                category,
                 exc_info=True,
             )
             continue
         status_map, lan_prefix, disabled_label = _picker_strings_from_translation_flat(
-            flat, category=category
+            flat
         )
         if status_map:
             break
@@ -2678,7 +2677,7 @@ class ConfigFlow(
             )
         flow_lang = await _resolve_config_flow_language(self.hass, self.context)
         status_map, _lan_prefix, _disabled_label = await _async_read_local_device_picker_strings(
-            self.hass, language=flow_lang, category="config"
+            self.hass, language=flow_lang
         )
         return self.async_show_form(
             step_id="cloud_device",
@@ -2783,7 +2782,7 @@ class ConfigFlow(
             return await self.async_step_local_scan_failed()
         flow_lang = await _resolve_config_flow_language(self.hass, self.context)
         status_map, lan_prefix, disabled_label = await _async_read_local_device_picker_strings(
-            self.hass, language=flow_lang, category="config"
+            self.hass, language=flow_lang
         )
         return self.async_show_form(
             step_id="local_device",
@@ -3274,7 +3273,7 @@ class MammotionOptionsFlow(OptionsMenuMixin, config_entries.OptionsFlow):
             picker = {}
         flow_lang = await _resolve_config_flow_language(self.hass, self.context)
         status_map, lan_prefix, disabled_label = await _async_read_local_device_picker_strings(
-            self.hass, language=flow_lang, category="options"
+            self.hass, language=flow_lang
         )
         return self.async_show_form(
             step_id="local_device",
