@@ -68,9 +68,6 @@
         }
     },
     "config": {
-        "auth": {
-            "description": "请在浏览器中使用 **Mammotion 账号**登录（与手机 App 为同一账号）。完成后将自动返回 Home Assistant；若浏览器未打开，请选择下方 **打开网站**。"
-        },
         "step": {
             "user": {
                 "title": "连接方式",
@@ -105,23 +102,6 @@
                     "local_device_host": "请填写与 Home Assistant 同一局域网的 IPv4 地址，并确保 7681 端口可达。",
                     "local_client_ip": "Home Assistant 运行在 Docker 或桥接网络时必填。请填写宿主机在局域网中的 IPv4 地址（如 192.168.1.20）；不填的话，割草机无法回连 Home Assistant，本地模式连不上设备。",
                     "local_device_name": "仅在发现到 IP 但未识别 Luba-… / Yuka-… 设备名时需要填写。"
-                },
-                "lan_prefix": "局域网",
-                "local_access_disabled": "(本地访问未开启)",
-                "status": {
-                    "online": "在线",
-                    "offline": "离线",
-                    "lan_unreachable": "局域网不可达",
-                    "unknown": "未知",
-                    "mowing": "割草中",
-                    "working": "作业中",
-                    "taskpaused": "任务暂停",
-                    "paused": "已暂停",
-                    "standby": "待机",
-                    "returning": "回充中",
-                    "charging": "充电中",
-                    "idle": "空闲",
-                    "docked": "在桩"
                 }
             },
             "cloud_device": {
@@ -268,23 +248,6 @@
                     "local_device_host": "请填写与 Home Assistant 同一局域网的 IPv4 地址，并确保 7681 端口可达。",
                     "local_client_ip": "Home Assistant 运行在 Docker 或桥接网络时必填。请填写宿主机在局域网中的 IPv4 地址（如 192.168.1.20）；不填的话，割草机无法回连 Home Assistant，本地模式连不上设备。",
                     "local_device_name": "仅在发现到 IP 但未识别 Luba-… / Yuka-… 设备名时需要填写。"
-                },
-                "lan_prefix": "局域网",
-                "local_access_disabled": "(本地访问未开启)",
-                "status": {
-                    "online": "在线",
-                    "offline": "离线",
-                    "lan_unreachable": "局域网不可达",
-                    "unknown": "未知",
-                    "mowing": "割草中",
-                    "working": "作业中",
-                    "taskpaused": "任务暂停",
-                    "paused": "已暂停",
-                    "standby": "待机",
-                    "returning": "回充中",
-                    "charging": "充电中",
-                    "idle": "空闲",
-                    "docked": "在桩"
                 }
             },
             "local_scan_failed": {
@@ -407,31 +370,6 @@
             "already_configured": "云端配置已存在。",
             "logged_out": "已退出登录。需要重新连接时，在 Mammotion 面板重新登录即可。",
             "already_logged_out": "该账号已退出登录，请在 Mammotion 面板中登录。"
-        },
-        "device_status": {
-            "device_name": "设备",
-            "cloud_support": "云端支持",
-            "local_access": "本地访问",
-            "iot_status": "IoT 状态",
-            "lan_status": "LAN 状态",
-            "connection_status": "连接状态",
-            "availability": "可连接",
-            "supported": "支持",
-            "unsupported": "不支持",
-            "local_on": "已启用",
-            "local_off": "未启用",
-            "online": "在线",
-            "offline": "离线",
-            "lan_available": "可用",
-            "lan_unavailable": "不可用",
-            "lan_unreachable": "不可达",
-            "lan_subnet_mismatch": "网段不匹配",
-            "connected": "已连接",
-            "disconnected": "未连接",
-            "failed": "连接失败",
-            "yes": "是",
-            "no": "否",
-            "unknown": "未知"
         }
     },
     "entity": {
@@ -850,15 +788,53 @@
             }
         }
     },
-    "notification": {
-        "no_devices_title": "Mammotion",
-        "no_devices_message": "账号已连接，暂未发现割草机。若为新账号，请先在 Mammotion App 中绑定设备。",
-        "sse_connecting_title": "Mammotion · 实时状态",
-        "sse_connecting_message": "集成已就绪。云端连接建立后将显示实时状态；割草机上线前控制项将保持不可用。",
-        "local_network_title": "本地连接暂不可用",
-        "local_network_message": "暂时无法连接 {host} 上的设备 {device_id}。请确认与 Home Assistant 处于同一 Wi‑Fi 或局域网，且隔离、VLAN 或防火墙规则允许 7681 端口。集成将在后台继续尝试。",
-        "local_ws_setup_failed_title": "本地连接",
-        "local_ws_setup_failed_message": "暂未与割草机建立本地连接（{detail}）。集成保持运行，将在后台继续尝试。"
+    "common": {
+        "notification_no_devices_title": "Mammotion",
+        "notification_no_devices_message": "账号已连接，暂未发现割草机。若为新账号，请先在 Mammotion App 中绑定设备。",
+        "notification_sse_connecting_title": "Mammotion · 实时状态",
+        "notification_sse_connecting_message": "集成已就绪。云端连接建立后将显示实时状态；割草机上线前控制项将保持不可用。",
+        "notification_local_network_title": "本地连接暂不可用",
+        "notification_local_network_message": "暂时无法连接 {host} 上的设备 {device_id}。请确认与 Home Assistant 处于同一 Wi‑Fi 或局域网，且隔离、VLAN 或防火墙规则允许 7681 端口。集成将在后台继续尝试。",
+        "notification_local_ws_setup_failed_title": "本地连接",
+        "notification_local_ws_setup_failed_message": "暂未与割草机建立本地连接（{detail}）。集成保持运行，将在后台继续尝试。",
+        "device_status_device_name": "设备",
+        "device_status_cloud_support": "云端支持",
+        "device_status_local_access": "本地访问",
+        "device_status_iot_status": "IoT 状态",
+        "device_status_lan_status": "LAN 状态",
+        "device_status_connection_status": "连接状态",
+        "device_status_availability": "可连接",
+        "device_status_supported": "支持",
+        "device_status_unsupported": "不支持",
+        "device_status_local_on": "已启用",
+        "device_status_local_off": "未启用",
+        "device_status_online": "在线",
+        "device_status_offline": "离线",
+        "device_status_lan_available": "可用",
+        "device_status_lan_unavailable": "不可用",
+        "device_status_lan_unreachable": "不可达",
+        "device_status_lan_subnet_mismatch": "网段不匹配",
+        "device_status_connected": "已连接",
+        "device_status_disconnected": "未连接",
+        "device_status_failed": "连接失败",
+        "device_status_yes": "是",
+        "device_status_no": "否",
+        "device_status_unknown": "未知",
+        "local_device_lan_prefix": "局域网",
+        "local_device_local_access_disabled": "(本地访问未开启)",
+        "local_device_status_online": "在线",
+        "local_device_status_offline": "离线",
+        "local_device_status_lan_unreachable": "局域网不可达",
+        "local_device_status_unknown": "未知",
+        "local_device_status_mowing": "割草中",
+        "local_device_status_working": "作业中",
+        "local_device_status_taskpaused": "任务暂停",
+        "local_device_status_paused": "已暂停",
+        "local_device_status_standby": "待机",
+        "local_device_status_returning": "回充中",
+        "local_device_status_charging": "充电中",
+        "local_device_status_idle": "空闲",
+        "local_device_status_docked": "在桩"
     },
     "issues": {
         "local_network_unavailable": {

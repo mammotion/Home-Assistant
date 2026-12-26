@@ -3810,12 +3810,13 @@ class MammotionPanel extends HTMLElement {
       this._hass.callWS({
         type: "frontend/get_translations", language, category, integration: ["mammotion"],
       }).then((result) => result?.resources || {}).catch(() => ({}));
-    const [options, config, selectors] = await Promise.all([
+    const [options, config, selectors, common] = await Promise.all([
       fetchCategory("options"),
       fetchCategory("config"),
       fetchCategory("selector"),
+      fetchCategory("common"),
     ]);
-    const resources = { ...selectors, ...options, ...config };
+    const resources = { ...selectors, ...options, ...config, ...common };
     this._settingsI18n = { language, resources };
     return resources;
   }
@@ -3897,7 +3898,7 @@ class MammotionPanel extends HTMLElement {
       lan_unreachable: "Unreachable", lan_subnet_mismatch: "Subnet mismatch",
       disconnected: "Disconnected", failed: "Failed", yes: "Yes", no: "No", unknown: "Unknown",
     };
-    const word = (key) => this._settingsT(`options.device_status.${key}`) || fallbacks[key] || key;
+    const word = (key) => this._settingsT(`common.device_status_${key}`) || fallbacks[key] || key;
     const tokens = {
       support: { yes: "supported", no: "unsupported", unknown: "unknown" },
       access: { on: "local_on", off: "local_off", unknown: "unknown" },

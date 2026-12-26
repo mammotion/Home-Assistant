@@ -68,9 +68,6 @@
         }
     },
     "config": {
-        "auth": {
-            "description": "Connectez-vous avec votre **compte et mot de passe Mammotion App** (comme sur le téléphone). Vous reviendrez ici automatiquement. Si le navigateur ne s’ouvre pas, appuyez sur **Ouvrir le site** ci-dessous."
-        },
         "step": {
             "user": {
                 "title": "Connexion",
@@ -105,23 +102,6 @@
                     "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) ; sans elle, la tondeuse ne peut pas joindre Home Assistant et le mode local ne se connecte pas.",
                     "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-….",
                     "local_device_host": "Utilisez une adresse IPv4 du même réseau local que Home Assistant. Le port 7681 doit être accessible."
-                },
-                "lan_prefix": "LAN",
-                "local_access_disabled": "(Accès local désactivé)",
-                "status": {
-                    "online": "En ligne",
-                    "offline": "Hors ligne",
-                    "lan_unreachable": "LAN inaccessible",
-                    "unknown": "Inconnu",
-                    "mowing": "Tonte",
-                    "working": "En cours",
-                    "taskpaused": "Tâche en pause",
-                    "paused": "En pause",
-                    "standby": "En veille",
-                    "returning": "Retour à la station",
-                    "charging": "En charge",
-                    "idle": "Au repos",
-                    "docked": "À la station"
                 }
             },
             "local_scan_failed": {
@@ -268,23 +248,6 @@
                     "local_client_ip": "Obligatoire si Home Assistant tourne dans Docker ou sur un réseau bridge. Indiquez l’adresse IPv4 LAN de la machine hôte (par ex. 192.168.1.20) ; sans elle, la tondeuse ne peut pas joindre Home Assistant et le mode local ne se connecte pas.",
                     "local_device_name": "Nécessaire uniquement si la détection a trouvé une IP sans identifiant Luba-… ou Yuka-….",
                     "local_device_host": "Utilisez une adresse IPv4 du même réseau local que Home Assistant. Le port 7681 doit être accessible."
-                },
-                "lan_prefix": "LAN",
-                "local_access_disabled": "(Accès local désactivé)",
-                "status": {
-                    "online": "En ligne",
-                    "offline": "Hors ligne",
-                    "lan_unreachable": "LAN inaccessible",
-                    "unknown": "Inconnu",
-                    "mowing": "Tonte",
-                    "working": "En cours",
-                    "taskpaused": "Tâche en pause",
-                    "paused": "En pause",
-                    "standby": "En veille",
-                    "returning": "Retour à la station",
-                    "charging": "En charge",
-                    "idle": "Au repos",
-                    "docked": "À la station"
                 }
             },
             "local_scan_failed": {
@@ -407,31 +370,6 @@
             "already_configured": "Une entrée Mammotion Cloud est déjà configurée.",
             "logged_out": "Déconnecté. Reconnectez-vous depuis le panneau Mammotion pour vous reconnecter.",
             "already_logged_out": "Ce compte est déjà déconnecté. Connectez-vous depuis le panneau Mammotion."
-        },
-        "device_status": {
-            "device_name": "Appareil",
-            "cloud_support": "Prise en charge Cloud",
-            "local_access": "Local Access",
-            "iot_status": "État IoT",
-            "lan_status": "État LAN",
-            "connection_status": "Connexion",
-            "availability": "Disponibilité",
-            "supported": "Pris en charge",
-            "unsupported": "Non pris en charge",
-            "local_on": "Activé",
-            "local_off": "Désactivé",
-            "online": "En ligne",
-            "offline": "Hors ligne",
-            "lan_available": "Disponible",
-            "lan_unavailable": "Indisponible",
-            "lan_unreachable": "Injoignable",
-            "lan_subnet_mismatch": "Autre sous-réseau",
-            "connected": "Connecté",
-            "disconnected": "Déconnecté",
-            "failed": "Échec",
-            "yes": "Oui",
-            "no": "Non",
-            "unknown": "Inconnu"
         }
     },
     "entity": {
@@ -850,15 +788,53 @@
             }
         }
     },
-    "notification": {
-        "no_devices_title": "Mammotion SDK",
-        "no_devices_message": "Le compte Mammotion est configuré, mais aucun appareil n’a été trouvé. Si le compte est nouveau ou si les appareils ne sont pas encore associés, vérifiez qu’ils ont été ajoutés dans l’application Mammotion.",
-        "sse_connecting_title": "Mammotion – connexion aux mises à jour en direct",
-        "sse_connecting_message": "L’intégration est chargée. L’état en temps réel s’affichera une fois la connexion aux notifications du cloud établie. Les commandes restent désactivées jusqu’à ce que la tondeuse soit en ligne.",
-        "local_network_title": "Connexion locale Mammotion indisponible",
-        "local_network_message": "Home Assistant ne peut pas se connecter à la tondeuse {device_id} à l’adresse {host}. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation des clients, les règles VLAN ou le pare-feu ne bloquent pas le port TCP 7681. L’intégration continue les tentatives en arrière-plan.",
-        "local_ws_setup_failed_title": "Connexion locale",
-        "local_ws_setup_failed_message": "Impossible d’ouvrir une liaison locale vers la tondeuse ({detail}). L’intégration reste active et réessaiera en arrière-plan."
+    "common": {
+        "notification_no_devices_title": "Mammotion SDK",
+        "notification_no_devices_message": "Le compte Mammotion est configuré, mais aucun appareil n’a été trouvé. Si le compte est nouveau ou si les appareils ne sont pas encore associés, vérifiez qu’ils ont été ajoutés dans l’application Mammotion.",
+        "notification_sse_connecting_title": "Mammotion – connexion aux mises à jour en direct",
+        "notification_sse_connecting_message": "L’intégration est chargée. L’état en temps réel s’affichera une fois la connexion aux notifications du cloud établie. Les commandes restent désactivées jusqu’à ce que la tondeuse soit en ligne.",
+        "notification_local_network_title": "Connexion locale Mammotion indisponible",
+        "notification_local_network_message": "Home Assistant ne peut pas se connecter à la tondeuse {device_id} à l’adresse {host}. Vérifiez que Home Assistant et la tondeuse sont sur le même sous-réseau Wi-Fi/LAN et que l’isolation des clients, les règles VLAN ou le pare-feu ne bloquent pas le port TCP 7681. L’intégration continue les tentatives en arrière-plan.",
+        "notification_local_ws_setup_failed_title": "Connexion locale",
+        "notification_local_ws_setup_failed_message": "Impossible d’ouvrir une liaison locale vers la tondeuse ({detail}). L’intégration reste active et réessaiera en arrière-plan.",
+        "device_status_device_name": "Appareil",
+        "device_status_cloud_support": "Prise en charge Cloud",
+        "device_status_local_access": "Local Access",
+        "device_status_iot_status": "État IoT",
+        "device_status_lan_status": "État LAN",
+        "device_status_connection_status": "Connexion",
+        "device_status_availability": "Disponibilité",
+        "device_status_supported": "Pris en charge",
+        "device_status_unsupported": "Non pris en charge",
+        "device_status_local_on": "Activé",
+        "device_status_local_off": "Désactivé",
+        "device_status_online": "En ligne",
+        "device_status_offline": "Hors ligne",
+        "device_status_lan_available": "Disponible",
+        "device_status_lan_unavailable": "Indisponible",
+        "device_status_lan_unreachable": "Injoignable",
+        "device_status_lan_subnet_mismatch": "Autre sous-réseau",
+        "device_status_connected": "Connecté",
+        "device_status_disconnected": "Déconnecté",
+        "device_status_failed": "Échec",
+        "device_status_yes": "Oui",
+        "device_status_no": "Non",
+        "device_status_unknown": "Inconnu",
+        "local_device_lan_prefix": "LAN",
+        "local_device_local_access_disabled": "(Accès local désactivé)",
+        "local_device_status_online": "En ligne",
+        "local_device_status_offline": "Hors ligne",
+        "local_device_status_lan_unreachable": "LAN inaccessible",
+        "local_device_status_unknown": "Inconnu",
+        "local_device_status_mowing": "Tonte",
+        "local_device_status_working": "En cours",
+        "local_device_status_taskpaused": "Tâche en pause",
+        "local_device_status_paused": "En pause",
+        "local_device_status_standby": "En veille",
+        "local_device_status_returning": "Retour à la station",
+        "local_device_status_charging": "En charge",
+        "local_device_status_idle": "Au repos",
+        "local_device_status_docked": "À la station"
     },
     "issues": {
         "local_network_unavailable": {

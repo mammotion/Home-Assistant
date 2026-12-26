@@ -371,15 +371,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             translations = await async_get_translations(
                 hass,
                 hass.config.language,
-                "notification",
+                "common",
                 integrations=[DOMAIN],
             )
             title = translations.get(
-                f"component.{DOMAIN}.notification.no_devices_title",
+                f"component.{DOMAIN}.common.notification_no_devices_title",
                 "Mammotion SDK",
             )
             message = translations.get(
-                f"component.{DOMAIN}.notification.no_devices_message",
+                f"component.{DOMAIN}.common.notification_no_devices_message",
                 (
                     "Mammotion account setup completed, but no devices were found. "
                     "If this is a new account, confirm devices are added in the Mammotion app."

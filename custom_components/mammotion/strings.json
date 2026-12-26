@@ -68,9 +68,6 @@
         }
     },
     "config": {
-        "auth": {
-            "description": "Use your **Mammotion account** in the browser—the same one you use in the mobile app. When you're finished, you'll return here automatically. If the browser didn't open, select **Open website** below."
-        },
         "step": {
             "user": {
                 "title": "Connection",
@@ -105,23 +102,6 @@
                     "local_device_host": "Use an IPv4 address on the same LAN as Home Assistant. Port 7681 should be reachable.",
                     "local_client_ip": "Required if Home Assistant runs in Docker or on a bridged network. Enter your host machine's LAN IPv4 address (e.g. 192.168.1.20); without it, the mower can't reach Home Assistant and local mode won't connect.",
                     "local_device_name": "Only needed when discovery found an IP but not a Luba-… or Yuka-… device name."
-                },
-                "lan_prefix": "LAN",
-                "local_access_disabled": "(Local Access Disabled)",
-                "status": {
-                    "online": "Online",
-                    "offline": "Offline",
-                    "lan_unreachable": "LAN unreachable",
-                    "unknown": "Unknown",
-                    "mowing": "Mowing",
-                    "working": "Working",
-                    "taskpaused": "Task paused",
-                    "paused": "Paused",
-                    "standby": "Standby",
-                    "returning": "Returning",
-                    "charging": "Charging",
-                    "idle": "Idle",
-                    "docked": "Docked"
                 }
             },
             "cloud_device": {
@@ -268,23 +248,6 @@
                     "local_device_host": "Use an IPv4 address on the same LAN as Home Assistant. Port 7681 should be reachable.",
                     "local_client_ip": "Required if Home Assistant runs in Docker or on a bridged network. Enter your host machine's LAN IPv4 address (e.g. 192.168.1.20); without it, the mower can't reach Home Assistant and local mode won't connect.",
                     "local_device_name": "Only needed when discovery found an IP but not a Luba-… or Yuka-… device name."
-                },
-                "lan_prefix": "LAN",
-                "local_access_disabled": "(Local Access Disabled)",
-                "status": {
-                    "online": "Online",
-                    "offline": "Offline",
-                    "lan_unreachable": "LAN unreachable",
-                    "unknown": "Unknown",
-                    "mowing": "Mowing",
-                    "working": "Working",
-                    "taskpaused": "Task paused",
-                    "paused": "Paused",
-                    "standby": "Standby",
-                    "returning": "Returning",
-                    "charging": "Charging",
-                    "idle": "Idle",
-                    "docked": "Docked"
                 }
             },
             "local_scan_failed": {
@@ -407,31 +370,6 @@
             "already_configured": "A Mammotion Cloud entry is already set up.",
             "logged_out": "Logged out. Sign in again from the Mammotion panel when you want to reconnect.",
             "already_logged_out": "This account is already signed out. Sign in from the Mammotion panel."
-        },
-        "device_status": {
-            "device_name": "Device",
-            "cloud_support": "Cloud Support",
-            "local_access": "Local Access",
-            "iot_status": "IoT Status",
-            "lan_status": "LAN Status",
-            "connection_status": "Connection Status",
-            "availability": "Availability",
-            "supported": "Supported",
-            "unsupported": "Unsupported",
-            "local_on": "Enabled",
-            "local_off": "Disabled",
-            "online": "Online",
-            "offline": "Offline",
-            "lan_available": "Available",
-            "lan_unavailable": "Unavailable",
-            "lan_unreachable": "Unreachable",
-            "lan_subnet_mismatch": "Subnet mismatch",
-            "connected": "Connected",
-            "disconnected": "Disconnected",
-            "failed": "Failed",
-            "yes": "Yes",
-            "no": "No",
-            "unknown": "Unknown"
         }
     },
     "entity": {
@@ -850,15 +788,53 @@
             }
         }
     },
-    "notification": {
-        "no_devices_title": "Mammotion",
-        "no_devices_message": "Your account is connected, but we don't see any mowers yet. If you're setting up a new account, link your device in the Mammotion app first.",
-        "sse_connecting_title": "Mammotion · Live updates",
-        "sse_connecting_message": "The integration is ready. Status will update once the cloud connection is established. Controls stay inactive until your mower is online.",
-        "local_network_title": "Local connection paused",
-        "local_network_message": "We couldn't reach mower {device_id} at {host}. Please confirm Home Assistant and the mower share the same Wi‑Fi or LAN, and that isolation, VLAN, or firewall rules allow TCP port 7681. We'll keep trying quietly in the background.",
-        "local_ws_setup_failed_title": "Local connection",
-        "local_ws_setup_failed_message": "We couldn't open a local link to the mower ({detail}). The integration remains active and will retry in the background."
+    "common": {
+        "notification_no_devices_title": "Mammotion",
+        "notification_no_devices_message": "Your account is connected, but we don't see any mowers yet. If you're setting up a new account, link your device in the Mammotion app first.",
+        "notification_sse_connecting_title": "Mammotion · Live updates",
+        "notification_sse_connecting_message": "The integration is ready. Status will update once the cloud connection is established. Controls stay inactive until your mower is online.",
+        "notification_local_network_title": "Local connection paused",
+        "notification_local_network_message": "We couldn't reach mower {device_id} at {host}. Please confirm Home Assistant and the mower share the same Wi‑Fi or LAN, and that isolation, VLAN, or firewall rules allow TCP port 7681. We'll keep trying quietly in the background.",
+        "notification_local_ws_setup_failed_title": "Local connection",
+        "notification_local_ws_setup_failed_message": "We couldn't open a local link to the mower ({detail}). The integration remains active and will retry in the background.",
+        "device_status_device_name": "Device",
+        "device_status_cloud_support": "Cloud Support",
+        "device_status_local_access": "Local Access",
+        "device_status_iot_status": "IoT Status",
+        "device_status_lan_status": "LAN Status",
+        "device_status_connection_status": "Connection Status",
+        "device_status_availability": "Availability",
+        "device_status_supported": "Supported",
+        "device_status_unsupported": "Unsupported",
+        "device_status_local_on": "Enabled",
+        "device_status_local_off": "Disabled",
+        "device_status_online": "Online",
+        "device_status_offline": "Offline",
+        "device_status_lan_available": "Available",
+        "device_status_lan_unavailable": "Unavailable",
+        "device_status_lan_unreachable": "Unreachable",
+        "device_status_lan_subnet_mismatch": "Subnet mismatch",
+        "device_status_connected": "Connected",
+        "device_status_disconnected": "Disconnected",
+        "device_status_failed": "Failed",
+        "device_status_yes": "Yes",
+        "device_status_no": "No",
+        "device_status_unknown": "Unknown",
+        "local_device_lan_prefix": "LAN",
+        "local_device_local_access_disabled": "(Local Access Disabled)",
+        "local_device_status_online": "Online",
+        "local_device_status_offline": "Offline",
+        "local_device_status_lan_unreachable": "LAN unreachable",
+        "local_device_status_unknown": "Unknown",
+        "local_device_status_mowing": "Mowing",
+        "local_device_status_working": "Working",
+        "local_device_status_taskpaused": "Task paused",
+        "local_device_status_paused": "Paused",
+        "local_device_status_standby": "Standby",
+        "local_device_status_returning": "Returning",
+        "local_device_status_charging": "Charging",
+        "local_device_status_idle": "Idle",
+        "local_device_status_docked": "Docked"
     },
     "issues": {
         "local_network_unavailable": {

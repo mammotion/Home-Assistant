@@ -68,9 +68,6 @@
         }
     },
     "config": {
-        "auth": {
-            "description": "Melden Sie sich mit **Mammotion App-Konto und Passwort** an (wie in der App). Danach kehren Sie automatisch hierher zurück. Falls sich kein Browser öffnet, tippen Sie unten auf **Website öffnen**."
-        },
         "step": {
             "user": {
                 "title": "Verbindung",
@@ -105,23 +102,6 @@
                     "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20); ohne sie kann der Mäher Home Assistant nicht erreichen und der lokale Modus verbindet sich nicht.",
                     "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat.",
                     "local_device_host": "Verwenden Sie eine IPv4-Adresse im selben LAN wie Home Assistant. Port 7681 sollte erreichbar sein."
-                },
-                "lan_prefix": "LAN",
-                "local_access_disabled": "(Lokaler Zugriff deaktiviert)",
-                "status": {
-                    "online": "Online",
-                    "offline": "Offline",
-                    "lan_unreachable": "LAN nicht erreichbar",
-                    "unknown": "Unbekannt",
-                    "mowing": "Mäht",
-                    "working": "In Arbeit",
-                    "taskpaused": "Aufgabe pausiert",
-                    "paused": "Pausiert",
-                    "standby": "Bereit",
-                    "returning": "Kehrt zur Ladestation zurück",
-                    "charging": "Lädt",
-                    "idle": "Leerlauf",
-                    "docked": "An der Ladestation"
                 }
             },
             "local_scan_failed": {
@@ -268,23 +248,6 @@
                     "local_client_ip": "Erforderlich, wenn Home Assistant in Docker oder einem Bridge-Netzwerk läuft. Geben Sie die LAN-IPv4-Adresse des Host-Rechners an (z. B. 192.168.1.20); ohne sie kann der Mäher Home Assistant nicht erreichen und der lokale Modus verbindet sich nicht.",
                     "local_device_name": "Nur erforderlich, wenn die Suche eine IP ohne Luba-…-/Yuka-…-Kennung gefunden hat.",
                     "local_device_host": "Verwenden Sie eine IPv4-Adresse im selben LAN wie Home Assistant. Port 7681 sollte erreichbar sein."
-                },
-                "lan_prefix": "LAN",
-                "local_access_disabled": "(Lokaler Zugriff deaktiviert)",
-                "status": {
-                    "online": "Online",
-                    "offline": "Offline",
-                    "lan_unreachable": "LAN nicht erreichbar",
-                    "unknown": "Unbekannt",
-                    "mowing": "Mäht",
-                    "working": "In Arbeit",
-                    "taskpaused": "Aufgabe pausiert",
-                    "paused": "Pausiert",
-                    "standby": "Bereit",
-                    "returning": "Kehrt zur Ladestation zurück",
-                    "charging": "Lädt",
-                    "idle": "Leerlauf",
-                    "docked": "An der Ladestation"
                 }
             },
             "local_scan_failed": {
@@ -407,31 +370,6 @@
             "already_configured": "Ein Mammotion-Cloud-Eintrag ist bereits eingerichtet.",
             "logged_out": "Abgemeldet. Melden Sie sich im Mammotion-Panel erneut an, wenn Sie wieder verbinden möchten.",
             "already_logged_out": "Dieses Konto ist bereits abgemeldet. Melden Sie sich im Mammotion-Panel an."
-        },
-        "device_status": {
-            "device_name": "Gerät",
-            "cloud_support": "Cloud-Unterstützung",
-            "local_access": "Local Access",
-            "iot_status": "IoT-Status",
-            "lan_status": "LAN-Status",
-            "connection_status": "Verbindungsstatus",
-            "availability": "Verbindbar",
-            "supported": "Unterstützt",
-            "unsupported": "Nicht unterstützt",
-            "local_on": "Aktiviert",
-            "local_off": "Deaktiviert",
-            "online": "Online",
-            "offline": "Offline",
-            "lan_available": "Verfügbar",
-            "lan_unavailable": "Nicht verfügbar",
-            "lan_unreachable": "Nicht erreichbar",
-            "lan_subnet_mismatch": "Anderes Subnetz",
-            "connected": "Verbunden",
-            "disconnected": "Getrennt",
-            "failed": "Fehlgeschlagen",
-            "yes": "Ja",
-            "no": "Nein",
-            "unknown": "Unbekannt"
         }
     },
     "entity": {
@@ -850,15 +788,53 @@
             }
         }
     },
-    "notification": {
-        "no_devices_title": "Mammotion SDK",
-        "no_devices_message": "Das Mammotion-Konto wurde eingerichtet, aber es wurden keine Geräte gefunden. Prüfen Sie bei einem neuen Konto oder noch nicht verknüpften Geräten, ob diese in der Mammotion-App hinzugefügt wurden.",
-        "sse_connecting_title": "Mammotion – Verbindung zu Live-Aktualisierungen",
-        "sse_connecting_message": "Die Integration wurde geladen. Der Echtzeitstatus erscheint, sobald die Cloud-Push-Verbindung hergestellt ist. Die Steuertasten bleiben deaktiviert, bis der Mäher online ist.",
-        "local_network_title": "Lokale Mammotion-Verbindung nicht verfügbar",
-        "local_network_message": "Home Assistant kann den Mäher {device_id} unter {host} nicht erreichen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob Client-Isolation, VLAN- oder Firewall-Regeln den TCP-Port 7681 blockieren. Die Integration versucht die Verbindung im Hintergrund erneut.",
-        "local_ws_setup_failed_title": "Lokale Verbindung",
-        "local_ws_setup_failed_message": "Die lokale Verbindung zum Mäher konnte nicht hergestellt werden ({detail}). Die Integration bleibt aktiv und versucht es im Hintergrund erneut."
+    "common": {
+        "notification_no_devices_title": "Mammotion SDK",
+        "notification_no_devices_message": "Das Mammotion-Konto wurde eingerichtet, aber es wurden keine Geräte gefunden. Prüfen Sie bei einem neuen Konto oder noch nicht verknüpften Geräten, ob diese in der Mammotion-App hinzugefügt wurden.",
+        "notification_sse_connecting_title": "Mammotion – Verbindung zu Live-Aktualisierungen",
+        "notification_sse_connecting_message": "Die Integration wurde geladen. Der Echtzeitstatus erscheint, sobald die Cloud-Push-Verbindung hergestellt ist. Die Steuertasten bleiben deaktiviert, bis der Mäher online ist.",
+        "notification_local_network_title": "Lokale Mammotion-Verbindung nicht verfügbar",
+        "notification_local_network_message": "Home Assistant kann den Mäher {device_id} unter {host} nicht erreichen. Prüfen Sie, ob Home Assistant und der Mäher im selben WLAN-/LAN-Subnetz sind und ob Client-Isolation, VLAN- oder Firewall-Regeln den TCP-Port 7681 blockieren. Die Integration versucht die Verbindung im Hintergrund erneut.",
+        "notification_local_ws_setup_failed_title": "Lokale Verbindung",
+        "notification_local_ws_setup_failed_message": "Die lokale Verbindung zum Mäher konnte nicht hergestellt werden ({detail}). Die Integration bleibt aktiv und versucht es im Hintergrund erneut.",
+        "device_status_device_name": "Gerät",
+        "device_status_cloud_support": "Cloud-Unterstützung",
+        "device_status_local_access": "Local Access",
+        "device_status_iot_status": "IoT-Status",
+        "device_status_lan_status": "LAN-Status",
+        "device_status_connection_status": "Verbindungsstatus",
+        "device_status_availability": "Verbindbar",
+        "device_status_supported": "Unterstützt",
+        "device_status_unsupported": "Nicht unterstützt",
+        "device_status_local_on": "Aktiviert",
+        "device_status_local_off": "Deaktiviert",
+        "device_status_online": "Online",
+        "device_status_offline": "Offline",
+        "device_status_lan_available": "Verfügbar",
+        "device_status_lan_unavailable": "Nicht verfügbar",
+        "device_status_lan_unreachable": "Nicht erreichbar",
+        "device_status_lan_subnet_mismatch": "Anderes Subnetz",
+        "device_status_connected": "Verbunden",
+        "device_status_disconnected": "Getrennt",
+        "device_status_failed": "Fehlgeschlagen",
+        "device_status_yes": "Ja",
+        "device_status_no": "Nein",
+        "device_status_unknown": "Unbekannt",
+        "local_device_lan_prefix": "LAN",
+        "local_device_local_access_disabled": "(Lokaler Zugriff deaktiviert)",
+        "local_device_status_online": "Online",
+        "local_device_status_offline": "Offline",
+        "local_device_status_lan_unreachable": "LAN nicht erreichbar",
+        "local_device_status_unknown": "Unbekannt",
+        "local_device_status_mowing": "Mäht",
+        "local_device_status_working": "In Arbeit",
+        "local_device_status_taskpaused": "Aufgabe pausiert",
+        "local_device_status_paused": "Pausiert",
+        "local_device_status_standby": "Bereit",
+        "local_device_status_returning": "Kehrt zur Ladestation zurück",
+        "local_device_status_charging": "Lädt",
+        "local_device_status_idle": "Leerlauf",
+        "local_device_status_docked": "An der Ladestation"
     },
     "issues": {
         "local_network_unavailable": {
