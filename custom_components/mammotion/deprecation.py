@@ -6,6 +6,7 @@ Matching domain services remain as a compatibility layer, not a second standard 
 from __future__ import annotations
 
 import logging
+from functools import partial
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -13,9 +14,11 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import (
     DOMAIN,
+    ENTITY_KEY_BAT_CYCLES,
     ENTITY_KEY_FOUR_G_ENABLE,
     ENTITY_KEY_USED_NETWORK,
 )
+from .device_capabilities import has_removable_battery
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -141,6 +144,16 @@ def async_purge_sensors_unsupported_by_mode(
         unsupported,
         "Removed sensor unsupported by the active communication mode %s (%s)",
     )
+
+
+def async_purge_unsupported_battery_cycles(hass: HomeAssistant, coordinator: Any) -> None:
+    """Remove the battery cycles sensor of mowers with a removable battery."""
+    registry = er.async_get(hass)
+    for device_id in filter(partial(has_removable_battery, coordinator), coordinator.devices):
+        if entity_id := registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{device_id}_{ENTITY_KEY_BAT_CYCLES}"
+        ):
+            registry.async_remove(entity_id)
 
 
 def _is_removed_standard_button_unique_id(unique_id: str) -> bool:

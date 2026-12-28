@@ -24,6 +24,7 @@ from .deprecation import (
     async_purge_job_status_sensors,
     async_purge_removed_network_sensors,
     async_purge_sensors_unsupported_by_mode,
+    async_purge_unsupported_battery_cycles,
 )
 from .statistics_migration import async_migrate_sensor_statistics
 from .const import (
@@ -73,6 +74,7 @@ from .entity import (
 from .job_ui import job_ui_mode, show_job_metrics
 from .platform_registry import setup_device_platform
 from .utils import normalize_nickname_display, safe_float, safe_int
+from .device_capabilities import has_removable_battery
 from .device_status import device_status_from_store
 from .error_codes import describe_error, preload_error_map
 
@@ -386,6 +388,10 @@ def _sensors_for_device(
         _sensor_from_description(coordinator, device_id, description)
         for description in _STORE_KEY_SENSORS
         if description.mode in (_SENSOR_MODE_BOTH, mode)
+        and not (
+            description.key == ENTITY_KEY_BAT_CYCLES
+            and has_removable_battery(coordinator, device_id)
+        )
     ]
     entities.extend(
         cls(coordinator, device_id)
@@ -411,6 +417,7 @@ async def async_setup_entry(
     async_purge_sensors_unsupported_by_mode(
         hass, entry.entry_id, is_local=coordinator.is_local
     )
+    async_purge_unsupported_battery_cycles(hass, coordinator)
 
     setup_device_platform(
         hass,

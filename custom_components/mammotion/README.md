@@ -94,7 +94,7 @@ Dashboards and automations get these sensors for each mower:
 - **Faults** — whether a fault or self-check is blocking mowing, the fault code, and the self-check code.
 - **Connectivity** — Wi-Fi state, Wi-Fi signal strength, 4G signal strength, and whether the local connection is up.
 - **Job** — progress in percent, job area and remaining area, elapsed and remaining time (elapsed time is cloud only).
-- **Usage** — total mileage, total work time, battery cycles, and blade usage time (local only).
+- **Usage** — total mileage, total work time, battery cycles (not on models with a removable battery), and blade usage time (local only).
 - **Location** — the mower's GPS position, shown on the Home Assistant map.
 
 ### Actions
