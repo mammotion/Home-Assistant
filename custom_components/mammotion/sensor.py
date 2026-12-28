@@ -17,7 +17,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
-from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
   
@@ -407,15 +406,6 @@ async def async_setup_entry(
         hass.data[f"{DOMAIN}_statistics_migrated"] = True
 
     coordinator: MammotionDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
-    registry = er.async_get(hass)
-    for device_id in coordinator.devices:
-        unique_id = f"{device_id}_{ENTITY_KEY_ERROR_CODE}"
-        existing_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
-        if existing_id and not existing_id.endswith(f"_{ENTITY_KEY_ERROR_CODE}"):
-            registry.async_update_entity(
-                existing_id,
-                new_entity_id=f"{existing_id}_{ENTITY_KEY_ERROR_CODE}",
-            )
     async_purge_job_status_sensors(hass, entry.entry_id)
     async_purge_removed_network_sensors(hass, entry.entry_id)
     async_purge_sensors_unsupported_by_mode(
