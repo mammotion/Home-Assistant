@@ -16,7 +16,7 @@ _MOWING_STATUSES = frozenset({"mowing", "working"})
 _PAUSED_STATUSES = frozenset({"taskpaused", "paused"})
 _RETURNING_STATUSES = frozenset({"returning", "return"})
 _DOCKED_STATUSES = frozenset({"docked", "charging", "standby", "idle"})
-_FAULT_STATUSES = frozenset({"error", "fault"})
+_FAULT_STATUSES = frozenset({"abnormal", "error", "fault"})
 
 
 def _normalized_main_status(store: dict[str, Any]) -> str | None:
