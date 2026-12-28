@@ -27,7 +27,7 @@ from .const import (
 from .exceptions import as_service_error
 from .error_messages import localized_exception, mapped_error
 from .service_permissions import async_require_mower_control, require_local_ipv4
-from .task_selection import resolve_selected_task_name
+from .task_selection import list_oauth_task_names, resolve_selected_task_name
 
 _SERVICES_REGISTERED_KEY = f"{DOMAIN}_services_registered"
 
@@ -250,6 +250,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         task_name = call.data.get("task_name") or resolve_selected_task_name(coordinator, mower_id)
         if not task_name:
             raise localized_exception(ServiceValidationError, hass, "no_task")
+        if coordinator.plans_loaded(mower_id) and task_name not in list_oauth_task_names(
+            coordinator.device_data[mower_id]
+        ):
+            raise localized_exception(ServiceValidationError, hass, "invalid_task", task=task_name)
         await async_execute_device_command(
             coordinator,
             mower_id,

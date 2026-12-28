@@ -108,6 +108,9 @@ def reconcile_and_persist_selected_task(
     store = coordinator.device_data.get(device_id)
     if not isinstance(store, dict):
         return False
+    if not coordinator.plans_loaded(device_id):
+        # The list is empty because it has not arrived; keep the saved choice.
+        return False
     if not reconcile_oauth_selected_task(store):
         return False
     coordinator.persist_oauth_selected_task(device_id, store.get("oauth_selected_task"))
@@ -118,6 +121,7 @@ def reconcile_and_persist_selected_task(
 def resolve_selected_task_name(
     coordinator: "MammotionDataUpdateCoordinator", device_id: str
 ) -> str | None:
-    """Return the task name that is currently selected. An invalid option falls back to the first item in the list."""
+    """Return the listed task that is currently selected. An invalid option falls back to the first item in the list."""
     reconcile_and_persist_selected_task(coordinator, device_id)
-    return get_selected_task_name(coordinator, device_id)
+    selected = get_selected_task_name(coordinator, device_id)
+    return selected if selected in list_oauth_task_names(coordinator.device_data.get(device_id) or {}) else None
