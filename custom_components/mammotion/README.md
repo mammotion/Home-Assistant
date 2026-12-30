@@ -25,8 +25,9 @@ Currently supports **LUBA 3 AWD, LUBA mini 2 AWD 1000, YUKA mini 2, YUKA mini Vi
 
 - Home Assistant **2024.2 or newer**
 - A Mammotion account with your mower paired in the Mammotion app
+- **Mower firmware:** 2.3.35.201 or newer for Cloud and Local network mode. The integration currently requires the beta firmware: join the beta program at [developer.mammotion.com/beta-plan](https://developer.mammotion.com/beta-plan) and update the mower first
 - **Cloud mode:** outbound internet access to reach the Mammotion cloud; the mower must be online
-- **Local network mode:** the mower and Home Assistant on the same LAN, TCP port 7681 reachable, and **Local Access** enabled for the mower in the Mammotion app
+- **Local network mode:** the mower and Home Assistant on the same LAN, TCP port 7681 reachable, and **Local Access** enabled for the mower on the Mammotion authorization page during sign-in (see [Connection modes](#connection-modes))
 
 ## Install Home Assistant
 
@@ -57,8 +58,10 @@ The connection mode applies to every mower on the account. Choose it when adding
 |---|---|---|
 | How it connects | Through the Mammotion cloud | Directly to the mower over your LAN |
 | Where it works | Anywhere Home Assistant has internet access | Home Assistant and the mower on the same LAN, TCP port 7681 reachable |
-| Mower setup | The mower is online in the Mammotion app | **Local Access** is enabled for the mower in the Mammotion app |
+| Mower setup | The mower is online in the Mammotion app | **Local Access** is enabled for the mower on the Mammotion authorization page during sign-in |
 
+- Local Access is not set in the Mammotion app. It is turned on for a mower on the Mammotion authorization page (`auth.mammotion.com`) that opens during sign-in when you add the integration.
+- To change it later, open **Configure → Local Access**, which links to the authorization page, and sign in again.
 - In **Cloud** mode, a mower that is offline does not appear until it comes online.
 - In **Local network** mode, at least one supported mower must have Local Access enabled. A mower that is unreachable right now keeps retrying, and the panel can switch between the account's local mowers.
 - In Local mode, if the Home Assistant LAN address changes, sign in again.
@@ -72,7 +75,7 @@ The connection mode applies to every mower on the account. Choose it when adding
 
 1. Go to **Settings → Devices & services → Add integration** and search for **Mammotion**.
 2. Choose **Cloud** or **Local network** mode (see [Connection modes](#connection-modes)).
-3. Sign in with the same Mammotion account as the Mammotion app and keep the browser tab open until it returns to Home Assistant.
+3. Sign in with the same Mammotion account as the Mammotion app. On the Mammotion authorization page, enable **Local Access** for your mower when using **Local network** mode, and keep the browser tab open until it returns to Home Assistant.
 4. Pick your mower.
 
 [![Open your Home Assistant instance and start setting up the Mammotion integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mammotion)
@@ -135,6 +138,7 @@ The areas apply to this job only; the saved selection is unchanged. Leave `areas
 
 - **Connection settings** — switch the account between **Cloud** and **Local network** mode. Local mode requires at least one supported mower with Local Access enabled.
 - **Mowers on this account** — show each mower's Local Access state.
+- **Local Access** — show each mower's Local Access state and link to the Mammotion authorization page where it is turned on or off.
 - **Log out** — sign out and close all mower connections.
 
 ## Troubleshooting
@@ -143,7 +147,7 @@ The areas apply to this job only; the saved selection is unchanged. Leave `areas
 |---------|---------------|
 | Integration does not load | Confirm Home Assistant can reach the internet, then restart Home Assistant |
 | Mower shows offline in Cloud mode | The mower must be online in the Mammotion app |
-| Local mode switch is blocked | Enable Local Access for a supported mower in the Mammotion app |
+| Local mode switch is blocked | Enable Local Access for a supported mower on the Mammotion authorization page (open **Configure → Local Access** for the link) and sign in again |
 | Local mode cannot connect | Home Assistant and the mower are on the same LAN and port 7681 is reachable |
 | Sign-in expired | Sign in again from the repair notification or the integration entry |
 | Automations stopped after an update | Entity ids changed; update the entity ids in the automation |
