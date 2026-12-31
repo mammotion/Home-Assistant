@@ -10,6 +10,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 
+# Shown while the mower has no scheduled tasks. Never stored as a selection or sent.
+_NO_TASKS = "no_tasks"
+
 _SELECTED_TASK_ATTRIBUTES: tuple[str, ...] = (
     "trigger_time",
     "weekdays",
@@ -19,6 +22,7 @@ _SELECTED_TASK_ATTRIBUTES: tuple[str, ...] = (
     "cutting_height_mm",
     "path_spacing_cm",
 )
+from .action_options import TASK_FIELD, async_offer_options
 from .coordinator import MammotionDataUpdateCoordinator
 from .deprecation import async_purge_connection_mode_select
 from .entity import MammotionEntity
@@ -72,6 +76,12 @@ class OAuthTaskSelect(MammotionEntity, SelectEntity):
         await super().async_added_to_hass()
         if reconcile_and_persist_selected_task(self.coordinator, self.device_id):
             self.async_write_ha_state()
+        self._offer_tasks()
+
+    def _offer_tasks(self) -> None:
+        async_offer_options(
+            self.hass, TASK_FIELD, self.device_id, list_oauth_task_names(self.get_device_data())
+        )
 
     @property
     def available(self) -> bool:
@@ -79,14 +89,20 @@ class OAuthTaskSelect(MammotionEntity, SelectEntity):
 
     @property
     def options(self) -> list[str]:
-        """Names of the scheduled tasks that can be selected."""
-        return list_oauth_task_names(self.get_device_data())
+        """Names of the scheduled tasks that can be selected, or the "no tasks" placeholder."""
+        names = list_oauth_task_names(self.get_device_data())
+        if not names and self.coordinator.plans_loaded(self.device_id):
+            return [_NO_TASKS]
+        return names
 
     @property
     def current_option(self) -> str | None:
         """Return the selected planned task name without mutating config entry state."""
+        options = self.options
+        if options == [_NO_TASKS]:
+            return _NO_TASKS
         selected_task = get_selected_task_name(self.coordinator, self.device_id)
-        return selected_task if selected_task in self.options else None
+        return selected_task if selected_task in options else None
 
     @property
     def extra_state_attributes(self) -> dict[str, object]:
@@ -113,6 +129,7 @@ class OAuthTaskSelect(MammotionEntity, SelectEntity):
         if not self.coordinator.should_handle_update(self.device_id):
             return
         reconcile_and_persist_selected_task(self.coordinator, self.device_id)
+        self._offer_tasks()
         super()._handle_coordinator_update()
 
     async def async_select_option(self, option: str) -> None:
@@ -123,6 +140,8 @@ class OAuthTaskSelect(MammotionEntity, SelectEntity):
             from .error_messages import localized_exception
 
             raise localized_exception(HomeAssistantError, self.hass, "invalid_task", task=option)
+        if options == [_NO_TASKS]:
+            return
         self.get_device_data()["oauth_selected_task"] = option
         self.coordinator.persist_oauth_selected_task(self.device_id, option)
         self.async_write_ha_state()

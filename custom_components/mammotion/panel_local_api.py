@@ -31,7 +31,6 @@ from .panel_local_devices import (
 
 from .reauth import async_request_reauth
 from .service_permissions import require_local_ipv4
-from .work_parameters import async_reset_panel_knife_heights
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -202,19 +201,6 @@ class MammotionPanelLocalProbeView(HomeAssistantView):
             host, hass, device_name
         )
         return self.json({"host": host, "reachable": reachable, "reason": reason})
-
-
-class MammotionPanelResetKnifeHeightView(HomeAssistantView):
-    """POST: each time the Mammotion panel opens, set the Luba knife height back to the median of its range."""
-
-    url = f"/api/{DOMAIN}/panel/reset_knife_height"
-    name = f"{DOMAIN}:panel_reset_knife_height"
-    requires_auth = True
-
-    async def post(self, request: web.Request) -> web.Response:
-        hass: HomeAssistant = request.app[KEY_HASS]
-        await async_reset_panel_knife_heights(hass)
-        return self.json({"ok": True}, headers={"Cache-Control": "no-store"})
 
 
 class MammotionErrorDescriptionsView(HomeAssistantView):
@@ -600,7 +586,6 @@ def register_panel_local_api(hass: HomeAssistant) -> None:
         return
     hass.http.register_view(MammotionPanelLocalDevicesView())
     hass.http.register_view(MammotionPanelLocalProbeView())
-    hass.http.register_view(MammotionPanelResetKnifeHeightView())
     hass.http.register_view(MammotionErrorDescriptionsView())
     hass.http.register_view(MammotionPanelCloudStatusView())
     hass.http.register_view(MammotionPanelCloudStatusRefreshView())

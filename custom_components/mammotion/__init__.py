@@ -47,6 +47,7 @@ from .runtime_local import (
     async_require_local_websockets_at_setup,
     async_start_local_websockets_safe,
 )
+from .action_options import preload_action_descriptions
 from .services import async_setup_services, async_unload_services
 from .token_refresh import run_token_refresh_watcher
 from .utils import with_timeout
@@ -156,8 +157,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # that lookup is synchronous. Warm its cache here so entity setup never reads a file
     # on the event loop.
     from .cutting_height import preload_knife_height_table
+    from .product_limits import preload_product_limits
 
     await hass.async_add_executor_job(preload_knife_height_table)
+    await hass.async_add_executor_job(preload_product_limits)
+    await hass.async_add_executor_job(preload_action_descriptions)
     # Reloading the final entry unloads shared services; register them again.
     async_setup_services(hass)
 
